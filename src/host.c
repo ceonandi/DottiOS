@@ -60,10 +60,12 @@ static void str(JNIEnv *e,jbyteArray a,char *o,int max){ int n=a?(*e)->GetArrayL
 static ANativeWindow *win; static int wasV=-1;
 J(void,surface,jobject s){ if(win) ANativeWindow_release(win); win=s?ANativeWindow_fromSurface(e,s):0; wasV=-1; a_redraw(); }
 static inline unsigned cv(unsigned c){ return 0xff000000u|((c&255)<<16)|(c&0xff00)|((c>>16)&255); } static inline unsigned kv(unsigned c){ unsigned r=c>>16&255,g=c>>8&255,b=c&255,a=r>g?r:g; if(b>a) a=b; return a<<24|b<<16|g<<8|r; }
+/* over the camera only pure black lets the picture through, so the buttons stay solid */
+static inline unsigned kc(unsigned c){ unsigned q=kv(c),a=(q>>24)*8; return (q&0xffffff)|(a>255?255:a)<<24; }
 /* returns 1 when the video layer below should show */
 J(jint,present){ if(!win) return 0; int v=a_video(); int *r,n=a_nrect(&r),w,h; unsigned *px=a_pixels(&w,&h); int x0=w,y0=h,x1=0,y1=0; for(int i=0;i<n;i++){ if(r[i*4]<x0) x0=r[i*4]; if(r[i*4+1]<y0) y0=r[i*4+1]; if(r[i*4+2]>x1) x1=r[i*4+2]; if(r[i*4+3]>y1) y1=r[i*4+3]; } if(v!=wasV){ wasV=v; x0=y0=0; x1=w; y1=h; } if(x1<=x0||y1<=y0) return v;
   if(ANativeWindow_getWidth(win)!=w||ANativeWindow_getHeight(win)!=h||ANativeWindow_getFormat(win)!=1) ANativeWindow_setBuffersGeometry(win,w,h,1); ARect d={x0,y0,x1,y1}; ANativeWindow_Buffer b; if(ANativeWindow_lock(win,&b,&d)) return v; if(d.left<0) d.left=0; if(d.top<0) d.top=0; if(d.right>w) d.right=w; if(d.bottom>h) d.bottom=h; if(d.right>b.width) d.right=b.width; if(d.bottom>b.height) d.bottom=b.height;
-  for(int y=d.top;y<d.bottom;y++){ unsigned *o=(unsigned*)b.bits+y*b.stride,*s=px+y*w; if(v) for(int x=d.left;x<d.right;x++) o[x]=kv(s[x]); else for(int x=d.left;x<d.right;x++) o[x]=cv(s[x]); } ANativeWindow_unlockAndPost(win); return v; }
+  for(int y=d.top;y<d.bottom;y++){ unsigned *o=(unsigned*)b.bits+y*b.stride,*s=px+y*w; if(v==2) for(int x=d.left;x<d.right;x++) o[x]=kc(s[x]); else if(v) for(int x=d.left;x<d.right;x++) o[x]=kv(s[x]); else for(int x=d.left;x<d.right;x++) o[x]=cv(s[x]); } ANativeWindow_unlockAndPost(win); return v; }
 
 /* ---------- sound: a small mixer, the same sounds as in the browser ---------- */
 typedef struct { _Atomic int on; int k; float f0,f1,v,len,t,ph,z,pz; } Vo; static Vo vo[32]; static AAudioStream *as; static _Atomic int asBad; static int asRun; static unsigned lastSnd,seed=7;

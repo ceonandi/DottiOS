@@ -101,7 +101,7 @@ void a_caps(int c){ acaps=c; if(scr.w) os_setcaps(c); } void a_name(const char *
 int a_frame(u32 ms,int local){ lx_work(); if(scr.w) xsync(0); return os_frame(ms,local); }
 int a_idle(int used){ if(anim||dirty||dqn) return used<15?15-used:0; int w=1000-(int)(now%1000); if(alarmN&&w>40) w=40; if((saveAt||diskAt)&&w>200) w=200; return w; }
 int a_nrect(int **r){ *r=&dR[0].x0; return nR; } u32 *a_pixels(int *w,int *h){ *w=scr.w; *h=scr.h; return scr.px; } void a_redraw(void){ allDirty=1; dirty=1; } int a_thumb(void){ return TS; }
-int a_video(void){ if(app==A_CAM&&apSt==2&&camOn==2&&spA<0) return 1; return md.node&&md.vid&&vOpen==md.node&&app==A_VIDEO&&apSt==2&&spA<0&&md.st>=2&&md.st<=4; }
+int a_video(void){ if(app==A_CAM&&apSt==2&&camOn==2&&spA<0) return 2; return md.node&&md.vid&&vOpen==md.node&&app==A_VIDEO&&apSt==2&&spA<0&&md.st>=2&&md.st<=4; }
 /* Android plays the video on a layer below; DottiOS leaves that part black and the app makes black see-through */
 void a_media(int st,int pos,int dur){ if(md.vid&&st>=2&&st<=4){ for(int i=0;i<4;i++) picb[2][i]=0; os_media(st,pos,dur,2,2); } else os_media(st,pos,dur,0,0); }
 u8 *os_big(void){ return (u8*)picb; } int os_bigsize(void){ return sizeof picb; } u8 *os_buf(void){ return qbuf; } int os_bufsize(void){ return sizeof qbuf; }

@@ -12,4 +12,4 @@ adb reboot; sleep 10; up; sleep 25
 adb shell dumpsys package $P > out/package.txt; grep -q 'PRIVILEGED' out/package.txt; ok $? "DottiOS is a system app"; grep -q 'PACKAGE_USAGE_STATS: granted=true' out/package.txt; ok $? "its system permission is accepted"
 adb shell cmd role get-role-holders android.app.role.HOME | tee out/home.txt | grep -q $P; ok $? "DottiOS is the home screen by itself"
 adb shell input keyevent 3; sleep 6; adb exec-out screencap -p > out/first-start.png; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "the phone starts in DottiOS"
-adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" > out/crash.txt; [ ! -s out/crash.txt ]; ok $? "no crash"; exit $BAD
+adb logcat -d | grep -E "FATAL EXCEPTION|Fatal signal" > out/crash.txt; [ ! -s out/crash.txt ]; ok $? "no crash"; ! grep -q FAIL out/checks.txt

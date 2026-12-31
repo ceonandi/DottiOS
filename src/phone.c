@@ -15,7 +15,7 @@ static void xpage(int a){
   const char *p=pgt; char t[8],c1[260],c2[300],c3[1300],c4[300],c5[60]; float bot=H; int hasy=0; for(const char *q=pgt;*q;){ if(q[0]=='Y') hasy=1; while(*q&&*q!='\n') q++; if(*q) q++; }
   float kt=kbA>0?kbTop():H; if(hasy) bot=fmn(H-14,kt)-60; else bot=fmn(H,kt);
   int hb=0; for(const char *f=pgFl;*f;f++) if(*f=='b') hb=1; float top=34; Clip c=clip(0,top,W,bot-top); int o2=ion; if(In.sy>bot&&In.own!=O_SCROLL&&!hasy) ; scroll(&pgS,0,top,W,bot-top,pgH);
-  float o=OY; OY-=pgS.y; float y; if(hb){ if(back()){ blur(); h_java(202,a,0,""); OY=o; unclip(c); return; } ufit(24,122,28,1,cFg,0,312,pgTi); y=142; } else { atitle(a,312); y=118; }
+  float o=OY; OY-=pgS.y; float y; if(hb){ if(back()){ blur(); h_java(202,a,0,""); OY=o; unclip(c); return; } tfit(24,122,28,1,cFg,0,312,pgTi); y=142; } else { atitle(a,312); y=118; }
   if(!pgt[0]){ if(now-pgT>250) tfit(180,H*.45f,15,0,cSub,1,300,"One moment"); anim=1; }
   static char act[260]; act[0]=0; char ycell[260]={0},yh[80]={0};
   while(*p){ char k=*p; const char *q=p+1; if(*q==' ') q++; while(*p&&*p!='\n') p++; if(*p) p++; float sy=y-pgS.y; int off=sy>H+80||sy<-420;

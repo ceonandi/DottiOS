@@ -954,3 +954,139 @@ The browser engine in DottiSearch|A DottiSearch böngészőmotorja|Die Browser-E
 NetSurf licence|NetSurf-licenc|NetSurf-Lizenz
 Source code|Forráskód|Quellcode
 All of DottiOS and NetSurf on GitHub|A teljes DottiOS és NetSurf a GitHubon|DottiOS und NetSurf komplett auf GitHub
+Android did not allow this. Check the permissions of DottiOS in Android’s settings.|Az Android ezt nem engedte. Nézd meg a DottiOS engedélyeit az Android beállításaiban.|Android hat das nicht erlaubt. Prüfe die Berechtigungen von DottiOS in den Android-Einstellungen.
+Call|Hívás|Anrufen
+Save as contact|Mentés névjegyként|Als Kontakt speichern
+Calls|Hívások|Anrufe
+Recent calls|Legutóbbi hívások|Letzte Anrufe
+Show recent calls|Legutóbbi hívások mutatása|Letzte Anrufe zeigen
+Android asks you first|Az Android előbb megkérdez|Android fragt dich zuerst
+No calls yet.|Még nincs hívás.|Noch keine Anrufe.
+DottiMessages shows the text messages on this phone and sends new ones. Your phone’s own messages app stays in charge and keeps receiving them.|A DottiMessages mutatja a telefonon lévő SMS-eket, és újakat is küld. Az üzeneteket továbbra is a telefon saját üzenetküldője fogadja.|DottiMessages zeigt die SMS auf diesem Telefon und sendet neue. Die eigene Nachrichten-App des Telefons empfängt sie weiterhin.
+Show my messages|Üzeneteim mutatása|Meine Nachrichten zeigen
+Phone number|Telefonszám|Telefonnummer
+Write a message|Írj üzenetet|Nachricht schreiben
+New message|Új üzenet|Neue Nachricht
+No messages yet.|Még nincs üzenet.|Noch keine Nachrichten.
+Show my phone’s contacts|A telefon névjegyeinek mutatása|Kontakte des Telefons zeigen
+Kept in DottiOS|A DottiOS-ben tárolva|In DottiOS gespeichert
+Contacts you added here before|Amiket korábban itt vettél fel|Kontakte, die du hier angelegt hast
+New contact|Új névjegy|Neuer Kontakt
+No contacts with a phone number yet.|Még nincs telefonszámos névjegy.|Noch keine Kontakte mit Telefonnummer.
+Your notes, files and settings stay|A jegyzetek, fájlok és beállítások megmaradnak|Notizen, Dateien und Einstellungen bleiben
+Download and install|Letöltés és telepítés|Laden und installieren
+Look for a new version|Új verzió keresése|Nach neuer Version suchen
+You have the newest version|A legújabb verziód van|Du hast die neueste Version
+Look once a day|Keresés naponta egyszer|Einmal am Tag suchen
+Only asks GitHub for the version number|Csak a verziószámot kérdezi le a GitHubról|Fragt GitHub nur nach der Versionsnummer
+Every day by itself|Minden nap magától|Jeden Tag von selbst
+Kept in DottiOS, Backups on this phone|A telefonon, a DottiOS, Backups mappában|Auf diesem Telefon in DottiOS, Backups
+Back up now|Mentés most|Jetzt sichern
+Allow access to all files first. Otherwise nothing can be saved.|Előbb engedélyezd az összes fájl elérését, különben nem lehet menteni.|Erlaube zuerst den Zugriff auf alle Dateien, sonst kann nichts gesichert werden.
+Backups on this phone|Mentések ezen a telefonon|Sicherungen auf diesem Telefon
+None yet.|Még nincs.|Noch keine.
+A backup is not encrypted. It holds DottiOS’s notes, settings and own files, not your photos.|A mentés nincs titkosítva. A DottiOS jegyzetei, beállításai és saját fájljai vannak benne, a fotóid nem.|Die Sicherung ist nicht verschlüsselt. Sie enthält Notizen, Einstellungen und eigene Dateien von DottiOS, nicht deine Fotos.
+Replace and restart|Csere és újraindítás|Ersetzen und neu starten
+Nothing is set to ring.|Nincs beállítva semmi.|Es ist nichts gestellt.
+Test: ring in 10 seconds|Próba: csengés 10 másodperc múlva|Test: in 10 Sekunden klingeln
+Allowed|Engedélyezve|Erlaubt
+Needed to show the alarm. Tap to allow|Az ébresztő megjelenítéséhez kell. Koppints az engedélyezéshez|Nötig, um den Wecker zu zeigen. Zum Erlauben tippen
+Over the lock screen|A lezárt képernyő felett|Über dem Sperrbildschirm
+Tap to allow|Koppints az engedélyezéshez|Zum Erlauben tippen
+Battery limits|Akkumulátor-korlátok|Akku-Beschränkungen
+On Samsung, keep DottiOS out of sleeping apps|Samsungon ne legyen az alvó alkalmazások között|Bei Samsung nicht zu den schlafenden Apps
+Alarms ring when DottiOS is closed, the screen is off or battery saver is on, and again after a restart. Force stop in Android’s settings turns them off until you open DottiOS.|Az ébresztő akkor is csörög, ha a DottiOS be van zárva, ki van kapcsolva a kijelző vagy energiatakarékos mód van, és újraindítás után is. Ha az Android beállításaiban leállásra kényszeríted, a DottiOS következő megnyitásáig nem csörög.|Wecker klingeln auch, wenn DottiOS zu ist, der Bildschirm aus ist oder der Energiesparmodus läuft, und nach einem Neustart. „Beenden erzwingen“ schaltet sie aus, bis du DottiOS öffnest.
+Hold an app on the home screen and tap Lock or unlock. DottiOS then asks for your fingerprint or the phone’s PIN before it opens the app. It only protects apps opened from DottiOS: Android’s own home screen and notifications still open them.|Tarts lenyomva egy appot a kezdőképernyőn, és koppints a Zárolás vagy feloldás gombra. A DottiOS ezután ujjlenyomatot vagy a telefon PIN-kódját kéri a megnyitás előtt. Csak a DottiOS-ből megnyitott appokat védi: az Android saját kezdőképernyőjéről és az értesítésekből továbbra is megnyílnak.|Halte eine App auf dem Startbildschirm gedrückt und tippe auf Sperren oder entsperren. DottiOS fragt dann vor dem Öffnen nach Fingerabdruck oder Telefon-PIN. Das schützt nur Apps, die aus DottiOS geöffnet werden: Androids eigener Startbildschirm und Benachrichtigungen öffnen sie weiterhin.
+DottiOS stopped last time|A DottiOS legutóbb leállt|DottiOS wurde zuletzt beendet
+See the report|Jelentés megnézése|Bericht ansehen
+Updates|Frissítések|Updates
+A new version is ready|Kész az új verzió|Eine neue Version ist bereit
+Backups|Mentések|Sicherungen
+Every day, on this phone|Minden nap, ezen a telefonon|Jeden Tag, auf diesem Telefon
+Alarms|Ébresztők|Wecker
+Check and test them|Ellenőrzés és próba|Prüfen und testen
+Calls and messages|Hívások és üzenetek|Anrufe und Nachrichten
+DottiOS answers calls|A DottiOS fogadja a hívásokat|DottiOS nimmt Anrufe an
+DottiOS is your phone app|A DottiOS a telefonappod|DottiOS ist deine Telefon-App
+Off. Your normal phone app stays in charge|Ki. A megszokott telefonapp marad|Aus. Deine normale Telefon-App bleibt
+Emergency calls always go through the phone’s own app. Text messages are received by your own messages app, and DottiMessages shows the same ones.|A segélyhívás mindig a telefon saját appján megy át. Az SMS-eket a saját üzenetküldőd fogadja, a DottiMessages ugyanazokat mutatja.|Notrufe laufen immer über die eigene App des Telefons. SMS empfängt deine Nachrichten-App, DottiMessages zeigt dieselben.
+Keyboard|Billentyűzet|Tastatur
+Use the phone’s keyboard|A telefon billentyűzete|Tastatur des Telefons
+Autocorrect, swipe, emoji, voice, any language|Javítás, húzás, emoji, hang, bármilyen nyelv|Korrektur, Wischen, Emoji, Sprache, jede Sprache
+Suggest words|Szójavaslatok|Wörter vorschlagen
+Above DottiOS’s own keyboard|A DottiOS saját billentyűzete felett|Über der Tastatur von DottiOS
+Privacy|Adatvédelem|Privatsphäre
+App lock|Alkalmazászár|App-Sperre
+Fingerprint before an app opens|Ujjlenyomat az app megnyitása előtt|Fingerabdruck, bevor eine App öffnet
+Notifications of all apps|Minden app értesítései|Benachrichtigungen aller Apps
+Everything DottiOS may use|Minden, amit a DottiOS használhat|Alles, was DottiOS nutzen darf
+App use and storage|Használat és tárhely|App-Nutzung und Speicher
+What you use and what takes space|Mit használsz, és mi foglal helyet|Was du nutzt und was Platz braucht
+Browser, home screen, phone|Böngésző, kezdőképernyő, telefon|Browser, Startbildschirm, Telefon
+Android settings|Android-beállítások|Android-Einstellungen
+Everything else|Minden más|Alles andere
+Which apps use the battery|Melyik app fogyaszt|Welche Apps den Akku nutzen
+Show time per app|Idő appok szerint|Zeit pro App zeigen
+Allow DottiOS in Android’s list|Engedélyezd a DottiOS-t az Android listájában|DottiOS in Androids Liste erlauben
+Nothing yet today.|Ma még semmi.|Heute noch nichts.
+Looking up the version|Verzió keresése|Version wird gesucht
+F-Droid did not answer. Go back and try again.|Az F-Droid nem válaszolt. Lépj vissza, és próbáld újra.|F-Droid hat nicht geantwortet. Geh zurück und versuche es noch einmal.
+Update or install again|Frissítés vagy újratelepítés|Aktualisieren oder neu installieren
+More about this app|Több az appról|Mehr über diese App
+Opens in your browser|A böngésződben nyílik meg|Öffnet im Browser
+Android asks you before anything is installed. The app comes from F-Droid, a catalogue of open-source apps, and not from DottiOS.|Telepítés előtt az Android megkérdez. Az app az F-Droidról jön, ami nyílt forráskódú appok gyűjteménye, nem a DottiOS-től.|Android fragt dich vor jeder Installation. Die App kommt von F-Droid, einem Katalog für Open-Source-Apps, nicht von DottiOS.
+Find an open-source app|Nyílt forráskódú app keresése|Open-Source-App suchen
+Search F-Droid|Keresés: F-Droid|F-Droid durchsuchen
+DottiOS apps|DottiOS-appok|DottiOS-Apps
+Apps from F-Droid are free and open source. For all other apps, use the Play Store: whatever you install there shows up in DottiOS by itself.|Az F-Droid appjai ingyenesek és nyílt forráskódúak. Minden máshoz használd a Play Áruházat: amit ott telepítesz, magától megjelenik a DottiOS-ben.|Apps von F-Droid sind kostenlos und Open Source. Für alle anderen nimm den Play Store: Was du dort installierst, erscheint von selbst in DottiOS.
+Messages|Üzenetek|Nachrichten
+Camera|Kamera|Kamera
+Restore this backup?|Visszaállítod ezt a mentést?|Diese Sicherung zurückspielen?
+Problem report|Hibajelentés|Problembericht
+This phone|Ez a telefon|Dieses Telefon
+One moment|Egy pillanat|Einen Moment
+QR code|QR-kód|QR-Code
+The camera is not allowed yet|A kamera még nincs engedélyezve|Die Kamera ist noch nicht erlaubt
+Allow camera|Kamera engedélyezése|Kamera erlauben
+The camera is busy or missing|A kamera foglalt vagy hiányzik|Die Kamera ist belegt oder fehlt
+Try again|Újra|Noch einmal
+Light on|Fény be|Licht an
+Light off|Fény ki|Licht aus
+Point at a QR code|Irányítsd egy QR-kódra|Auf einen QR-Code richten
+See and answer the notifications of all your apps here.|Itt láthatod és válaszolhatod meg minden appod értesítéseit.|Sieh und beantworte hier die Benachrichtigungen aller Apps.
+Turn on|Bekapcsolás|Einschalten
+Reply|Válasz|Antworten
+Send|Küldés|Senden
+Saver|Takarék|Sparen
+Calls off|Ne zavarj|Nicht stören
+That answer could not be sent|A választ nem sikerült elküldeni|Die Antwort konnte nicht gesendet werden
+A new DottiOS version is ready|Új DottiOS-verzió érhető el|Eine neue DottiOS-Version ist bereit
+DottiOS stopped last time. See This phone|A DottiOS legutóbb leállt. Nézd meg: Ez a telefon|DottiOS wurde zuletzt beendet. Siehe Dieses Telefon
+That backup is damaged. Nothing was changed|Ez a mentés sérült. Semmi nem változott|Diese Sicherung ist beschädigt. Nichts wurde geändert
+Set a PIN in Android first|Előbb állíts be PIN-kódot az Androidban|Lege zuerst eine PIN in Android fest
+That file could not be read|A fájlt nem sikerült beolvasni|Die Datei konnte nicht gelesen werden
+Saved in Download, DottiOS|Mentve ide: Download, DottiOS|Gespeichert in Download, DottiOS
+Type a phone number first|Előbb írj be egy telefonszámot|Gib zuerst eine Telefonnummer ein
+Rings in 10 seconds. You can close DottiOS|10 másodperc múlva csörög. Bezárhatod a DottiOS-t|Klingelt in 10 Sekunden. Du kannst DottiOS schließen
+This phone has no voice typing|Ezen a telefonon nincs hangbevitel|Dieses Telefon hat keine Spracheingabe
+Your apps|Appjaid|Deine Apps
+Search the web|Keresés a weben|Im Web suchen
+Lock or unlock|Zárolás vagy feloldás|Sperren oder entsperren
+App info|Appinfó|App-Info
+Uninstall|Eltávolítás|Deinstallieren
+Widgets from your apps|Appjaid widgetjei|Widgets deiner Apps
+Show my calendar|Naptáram mutatása|Meinen Kalender zeigen
+Phone calendar|Telefon naptára|Telefonkalender
+Your Android apps are in the App Library and in Find.|Az Android-appjaid az Alkalmazástárban és a Keresőben vannak.|Deine Android-Apps sind in der App-Bibliothek und in der Suche.
+Updates, calls, alarms, locks, backups|Frissítés, hívás, ébresztő, zár, mentés|Updates, Anrufe, Wecker, Sperren, Sicherung
+Eight app widgets are the most|Legfeljebb nyolc appwidget lehet|Höchstens acht App-Widgets
+Remove one first|Előbb vegyél le egyet|Entferne zuerst eins
+All of DottiOS on GitHub|A teljes DottiOS a GitHubon|Ganz DottiOS auf GitHub
+Calls and the call list|Hívások és hívásnapló|Anrufe und Anrufliste
+Text messages|SMS-ek|SMS
+Photos, video and QR codes|Fotó, videó és QR-kód|Fotos, Video und QR-Codes
+Settings, This phone, Updates looks for a new version and installs it over this one. Notes, files and settings stay.|A Beállítások, Ez a telefon, Frissítések megkeresi az új verziót, és erre telepíti. A jegyzetek, fájlok és beállítások megmaradnak.|Einstellungen, Dieses Telefon, Updates sucht eine neue Version und installiert sie über diese. Notizen, Dateien und Einstellungen bleiben.
+The Android app rings by itself, also when it is closed. In a browser, alarms only work while DottiOS is open.|Az Android-app magától csörög, bezárva is. Böngészőben az ébresztő csak nyitott DottiOS mellett működik.|Die Android-App klingelt von selbst, auch wenn sie zu ist. Im Browser geht der Wecker nur, solange DottiOS offen ist.
+After Force stop, open DottiOS once. Check that Android lets DottiOS send notifications.|Kényszerített leállítás után nyisd meg egyszer a DottiOS-t. Nézd meg, küldhet-e értesítést.|Öffne DottiOS nach „Beenden erzwingen“ einmal. Prüfe, ob Benachrichtigungen erlaubt sind.
+From Open-Meteo.com, looked up without your location.|Forrás: Open-Meteo.com, a helyzeted nélkül lekérdezve.|Von Open-Meteo.com, ohne deinen Standort abgefragt.
+The forecast comes from Open-Meteo.com. Your location is not used.|Az előrejelzés az Open-Meteo.com-ról jön. A helyzetedet nem használja.|Die Vorhersage kommt von Open-Meteo.com. Dein Standort wird nicht verwendet.

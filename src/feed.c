@@ -34,7 +34,7 @@ void os_feed(int k,char *d){ dirty=1; const char *p=d;
   else if(k==18){ int v=xnum(d); kbIme=v>0?v/S:280; }
   else if(k==19){ char c[16]; p=cell(p,c,16); int ok=xnum(c),*q=(int*)qbuf; memset(qbuf,0,600); if(ok){ for(int i=0;i<34;i++){ p=cell(p,c,16); q[i]=xnum(c); } int n=slen(p); if(n>80)n=80; memcpy(qbuf+512,p,n); } os_wx(ok); }
   else if(k==20){ if(kbSys) blur(); }
-  else if(k==21){ char c[12]; p=cell(p,c,12); notify(xnum(c),p,"",0); }
+  else if(k==21){ char c[12]; p=cell(p,c,12); notify(xnum(c),tr(p),"",0); }
   else if(k==22){ if(app>=0) nextApp=xnum(d); else switch_app(xnum(d)); }
 }
 /* the words and buttons on the screen, for a screen reader: x y w h, 1 when it can be tapped, the words */
