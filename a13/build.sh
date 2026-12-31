@@ -2,14 +2,16 @@
 # Takes an open-source Android system image that anyone can install (a GSI, built by TrebleDroid from AOSP) and puts DottiOS in it
 # as part of the system and as the home screen. Nothing else in the image is changed. It only makes a file: it never touches a phone.
 set -euxo pipefail
+# The A13 is sold with 32-bit Android on a 64-bit kernel, some builds may differ, so both kinds are made. DottiOS tells which one a phone needs.
+BITS=$1; case $BITS in 32) KIND=arm32_binder64-ab-vanilla;; 64) KIND=arm64-ab-vanilla;; esac
 TAG=${TAG:-ci-20250415}; REPO=TrebleDroid/treble_experimentations; mkdir -p out m
 gh api repos/$REPO/releases/tags/$TAG --jq '.assets[]|.name+" "+(.size|tostring)' | tee out/base-files.txt
-N=$(gh api repos/$REPO/releases/tags/$TAG --jq '.assets[].name' | grep -E 'arm64' | grep -E 'vanilla' | grep -vE 'arm32|binder64|old|secure|vndklite' | head -1); [ -n "$N" ]
-gh release download $TAG -R $REPO -p "$N" -O base.img.xz; sha256sum base.img.xz | tee out/base-sha256.txt; echo "$REPO $TAG $N" > out/base.txt
+N=$(gh api repos/$REPO/releases/tags/$TAG --jq '.assets[].name' | grep -E -- "td-$KIND\.img\.xz$" | head -1); [ -n "$N" ]
+gh release download $TAG -R $REPO -p "$N" -O base.img.xz --clobber; sha256sum base.img.xz | tee -a out/base-sha256.txt; echo "$REPO $TAG $N" | tee -a out/base.txt
 xz -dT0 base.img.xz; file base.img | tee -a out/base.txt
 if file base.img | grep -qi sparse; then simg2img base.img raw.img; mv raw.img base.img; fi
 A=$(stat -c %s DottiOS.apk); [ "$A" -gt 1000000 ]
-file base.img | grep -q ext4
+file base.img | grep -qE 'ext[234] filesystem'
 e2fsck -fy base.img || [ $? -le 2 ]
 truncate -s $(( $(stat -c %s base.img) + 400*1024*1024 )) base.img; resize2fs base.img; e2fsck -fy -E unshare_blocks base.img || [ $? -le 2 ]
 sudo mount -o loop,rw base.img m; R=m/system; [ -f $R/build.prop ]; grep -E 'ro.build.version.(release|security_patch)=|ro.system.build.fingerprint=' $R/build.prop | tee -a out/base.txt
@@ -24,8 +26,8 @@ python3 a13/boot.py bootanimation.zip; put bootanimation.zip media/bootanimation
 # the image has its own helper that runs after the start; DottiOS's line goes at its end
 S=$(sudo find $R/bin $R/etc -name 'phh-on-boot.sh' | head -1); [ -n "$S" ]; X=$(sudo getfattr --only-values -n security.selinux $S | tr -d '\0'); sudo tail -c 400 $S
 sudo sh -c "sed -i '/^exit 0\$/d' $S; printf '\n# DottiOS\nsh /system/bin/dottios-home.sh &\n' >> $S"; sudo setfattr -n security.selinux -v "$X" $S; sudo sh -n $S
-sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added.txt
+sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added-$BITS.txt
 cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
 sudo umount m; e2fsck -fy base.img || [ $? -le 1 ]; resize2fs -M base.img; e2fsck -fn base.img
-truncate -s %4096 base.img; mv base.img DottiOS-0.5-A13-system.img; ls -l DottiOS-0.5-A13-system.img | tee out/image.txt; sha256sum DottiOS-0.5-A13-system.img | tee out/sha256.txt
-xz -T0 -6 DottiOS-0.5-A13-system.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.5-A13-system.img.xz) -lt 2000000000 ]
+truncate -s %4096 base.img; mv base.img DottiOS-0.5-A13-system-${BITS}bit.img; ls -l DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/image.txt; sha256sum DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/sha256.txt
+xz -T0 -6 DottiOS-0.5-A13-system-${BITS}bit.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.5-A13-system-${BITS}bit.img.xz) -lt 2000000000 ]

@@ -16,6 +16,10 @@ It has no Google Play. Banking apps and Google Wallet usually refuse to work on 
 - People who put this kind of image on this phone before [reported that calls did not work](https://github.com/phhusson/treble_experimentations/wiki/Samsung-Galaxy-A13-(Exynos-850)). Do not use it as your only phone.
 - DottiOS's image only goes into the *system* part. Never flash anything to the bootloader (BL), EFS or modem (CP) yourself.
 
+## 32-bit or 64-bit
+
+There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F.
+
 ## Before you start
 
 1. Copy photos, contacts, messages and two-factor codes to another place.
@@ -37,7 +41,7 @@ It has no Google Play. Banking apps and Google Wallet usually refuse to work on 
 2. In Odin, flash the recovery (and the matching vbmeta) in the AP field, with Auto Reboot off. Then go straight into recovery: Volume up and Power, cable plugged in.
 3. In TWRP: **Backup**, and copy the backup to an SD card or PC.
 4. Wipe, Format Data, type yes. Reboot to recovery.
-5. Unpack `DottiOS-0.5-A13-system.img.xz` on the PC (7-Zip) and copy the `.img` to the SD card. Check its SHA-256 against `sha256.txt`.
+5. Unpack the right `DottiOS-0.5-A13-system-…bit.img.xz` on the PC (7-Zip) and copy the `.img` to the SD card. Check its SHA-256 against `sha256.txt`.
 6. Install, Install Image, pick the file, choose **System Image**, swipe.
 7. Many guides for this phone also flash Samsung's "multidisabler" so that the phone does not put its own software back.
 8. Wipe Dalvik and Cache, then Reboot, System. The first start can take 10 minutes.
