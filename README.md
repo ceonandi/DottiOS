@@ -6,9 +6,9 @@ The same source runs in three places:
 
 | Where | What it is | State |
 |---|---|---|
-| **Android app** (`android/`) | DottiOS as an app, with your real files and photos. Can also be the home screen | 0.4 preview |
+| **Android app** (`android/`) | DottiOS as an app, with your real files and photos. Can also be the home screen | 0.5 |
 | Browser (`web/`) | A preview without access to your storage | Works |
-| Samsung Galaxy A13, SM-A135F (`devices/`) | DottiOS flashed to the recovery partition | Never tested on a real phone |
+| Samsung Galaxy A13, SM-A135F ([`a13/`](a13/README.md)) | Open-source Android with DottiOS as its home and system app | Never tested on a real phone |
 
 ## Install the Android app
 
@@ -20,7 +20,7 @@ Needs Android 11 or newer. A newer APK installs over the old one and keeps your 
 
 ## Your files
 
-- DottiOS never sends your files anywhere. The internet is only used by DottiSearch, for the pages you open.
+- DottiOS never sends your files anywhere. The internet is only used to look for updates (GitHub), for the weather (Open-Meteo) and for DottiStore (F-Droid), and only the words you type or a version number are sent. Web pages open in your own browser.
 - Photos and files are only read, unless you copy, move, rename, edit or delete them yourself.
 - Deleting always asks first and moves the file to `DottiOS/Trash` on the same storage. From there you can put it back.
 - A copied or saved file only gets its final name once it is complete, and nothing is replaced.
@@ -34,19 +34,19 @@ Needs Android 11 or newer. A newer APK installs over the old one and keeps your 
 | `src/gfx.c`, `core.c`, `fs.c`, `look.c`, `shell.c`, `settings.c`, `setup.c`, `apps*.c` | The system and its apps |
 | `src/android.c`, `src/host.c`, `android/` | The Android app |
 | `src/web.c`, `web/index.html` | The browser version: `sh build.sh` |
-| `src/linux.c`, `build-phone.sh`, `build-a13-image.sh` | The A13 image |
+| `a13/` | The A13 system image, its guide and its test |
+| `src/linux.c`, `build-phone.sh`, `build-a13-image.sh` | The first A13 version, without Android. No longer continued |
 | `src/kernel.c`, `build-image.sh` | The PC image |
 | `tools/apptest/run.sh` | Tests the app's native half on a computer |
 
-## DottiSearch and NetSurf
+## What the app may ask for
 
-In the Android app, DottiSearch shows pages with [NetSurf](https://www.netsurf-browser.org/), a small browser engine in C. Its full source, with the few changes marked, is in `netsurf/`, and DottiOS's own front end for it is in `netsurf/dotti/`. Android makes the connections and checks the certificates. NetSurf runs without JavaScript here, so pages that need it can be opened in another browser.
+Everything is asked when it is first used. Notifications of other apps, contacts, messages, the call list and the calendar are read on the phone, shown, and never stored or sent. DottiOS only becomes the phone app when you choose it, and emergency calls always go through the phone's own app. DottiMessages never becomes the default: your own messages app keeps receiving everything.
 
 ## Licence
 
-NetSurf is under the GNU General Public License, version 2. The Android app contains NetSurf, so the app as a whole is distributed under the same licence: see [LICENSE](LICENSE). NetSurf's libraries are under the MIT licence.
+GNU General Public License, version 2: see [LICENSE](LICENSE). Versions 0.4.10 and 0.4.11 contained the NetSurf browser engine; its source is in this repository's history at those versions.
 
 ## Credits
 
-NetSurf and its libraries: Copyright The NetSurf Browser Project and contributors. 
-Fonts: Poppins, Anonymous Pro, Lora, Roboto and Comic Relief (SIL Open Font License). Pictures: stb_image and stb_image_write by Sean Barrett (public domain). Map: Natural Earth (public domain). Not affiliated with Google or Samsung.
+Fonts: Poppins, Anonymous Pro, Lora, Roboto and Comic Relief (SIL Open Font License). Pictures: stb_image and stb_image_write by Sean Barrett (public domain). Map: Natural Earth (public domain). QR codes: ZXing (Apache License 2.0). Word lists: wordfreq by Robyn Speer (CC BY-SA 4.0). Weather: Open-Meteo.com (CC BY 4.0). Not affiliated with Google or Samsung.

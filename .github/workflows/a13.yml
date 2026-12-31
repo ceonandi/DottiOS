@@ -20,7 +20,7 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq android-sdk-libsparse-utils attr xz-utils e2fsprogs
           pip install --quiet --break-system-packages pillow || pip install --quiet pillow
       - name: The newest DottiOS app
-        run: gh release download -R ${{ github.repository }} -p DottiOS.apk -O DottiOS.apk && ls -l DottiOS.apk
+        run: gh release download -R ${{ github.repository }} -p DottiOS.apk -O DottiOS.apk --clobber && ls -l DottiOS.apk && gh release view -R ${{ github.repository }} --json tagName -q .tagName | tee app-version.txt | grep -q '^v0\.5'
       - name: Put DottiOS into open-source Android
         run: (bash a13/build.sh 32 && bash a13/build.sh 64) 2>&1 | tee build.log
         shell: bash -eo pipefail {0}
@@ -41,7 +41,7 @@ jobs:
       - name: Keep the results
         if: always()
         run: |
-          mkdir -p out; cp build.log out/ 2>/dev/null || true; cd out; git init -q -b a13-results; git config user.name "DottiOS build"; git config user.email "actions@users.noreply.github.com"
+          mkdir -p out; cp build.log app-version.txt out/ 2>/dev/null || true; cd out; git init -q -b a13-results; git config user.name "DottiOS build"; git config user.email "actions@users.noreply.github.com"
           echo "Run ${{ github.run_number }}, result so far: ${{ job.status }}" > README.md; git add -A; git commit -qm "A13 run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" a13-results
       - name: Publish as a test version
