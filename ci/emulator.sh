@@ -12,10 +12,11 @@ home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
 open(){ swipe 180 300 180 520 180; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep 2; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
+adb shell settings put global hide_error_dialogs 1
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
 for i in 1 2 3; do F=0; for d in DCIM Download Pictures Documents Music; do adb push /tmp/ph/$d $S/ > /dev/null || F=1; done; [ $F = 0 ] && break; sleep 10; done; ok $F "sample files copied"
-adb logcat -c
+adb logcat -G 16M; adb logcat -c
 adb install -r results/DottiOS.apk; ok $? "installs"
 adb shell am start -W -n $P/.Host; sleep 6; shot welcome
 tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; shot why

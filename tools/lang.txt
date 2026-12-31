@@ -887,7 +887,7 @@ in a straight line from|légvonalban innen:|Luftlinie von
 selected|kijelölve|ausgewählt
 Photos, music and other files you added are not in it.|A hozzáadott fotók, zenék és fájlok nincsenek benne.|Hinzugefügte Fotos, Musik und Dateien sind nicht dabei.
 Show Dotti on system apps|Dotti a rendszerappok nevében|Dotti bei System-Apps zeigen
-DottiOS 0.4 preview is ready|Kész a DottiOS 0.4 előzetes|DottiOS 0.4 Vorschau ist bereit
+DottiOS 0.5 is ready|Kész a DottiOS 0.4 előzetes|DottiOS 0.4 Vorschau ist bereit
 New in 0.4 so far|Eddigi újdonságok a 0.4-ben|Bisher neu in 0.4
 Dotti only on the nine system apps|Dotti csak a kilenc rendszerapp nevében|Dotti nur bei den neun System-Apps
 Big buttons to add photos and folders|Nagy gombok fotókhoz és mappákhoz|Große Tasten für Fotos und Ordner

@@ -22,7 +22,7 @@ final class Keys {
     Keys(Host a, FrameLayout f) {
         this.a = a;
         box = new EditText(a) { @Override protected void onSelectionChanged(int s, int e) { super.onSelectionChanged(s, e); if (Keys.this.open && !own) send(); } };
-        box.setAlpha(0); box.setCursorVisible(false); box.setFocusableInTouchMode(true); box.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        box.setAlpha(0); box.setCursorVisible(false); box.setFocusable(false); box.setShowSoftInputOnFocus(true); box.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         f.addView(box, 0, new FrameLayout.LayoutParams(2, 2));
         box.addTextChangedListener(new TextWatcher() { public void beforeTextChanged(CharSequence s, int x, int y, int z) { } public void onTextChanged(CharSequence s, int x, int y, int z) { } public void afterTextChanged(Editable e) { if (open && !own) send(); } });
         box.setOnEditorActionListener((v, act, e) -> { if (act == EditorInfo.IME_ACTION_DONE) { Core.post(() -> Core.key('\n')); return true; } return false; });
@@ -35,10 +35,10 @@ final class Keys {
         box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES | InputType.TYPE_TEXT_FLAG_AUTO_CORRECT | (lines == 1 ? 0 : InputType.TYPE_TEXT_FLAG_MULTI_LINE));
         box.setImeOptions((lines == 1 ? EditorInfo.IME_ACTION_DONE : EditorInfo.IME_FLAG_NO_ENTER_ACTION) | EditorInfo.IME_FLAG_NO_EXTRACT_UI);
         box.setText(text); final byte[] b = Core.b(text); box.setSelection(Math.min(text.length(), Core.s(Arrays.copyOf(b, Math.min(b.length, Math.max(0, caret)))).length()));
-        own = false; open = true; box.requestFocus();
+        own = false; open = true; box.setFocusable(true); box.setFocusableInTouchMode(true); box.requestFocus();
         final InputMethodManager m = (InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE); m.restartInput(box); box.post(() -> m.showSoftInput(box, 0));
     }
-    void hide() { open = false; ((InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(box.getWindowToken(), 0); box.clearFocus(); }
+    void hide() { open = false; ((InputMethodManager) a.getSystemService(Context.INPUT_METHOD_SERVICE)).hideSoftInputFromWindow(box.getWindowToken(), 0); box.setFocusable(false); }
 
     void voice(int lang) { try { a.startActivityForResult(new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM).putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang == 1 ? "hu-HU" : lang == 2 ? "de-DE" : "en-GB"), Host.VOICE); } catch (Exception e) { Core.tell(21, "7\tThis phone has no voice typing"); } }
 

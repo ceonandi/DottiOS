@@ -163,7 +163,7 @@ static void klog(void){ u8 *b=(u8*)picb; int n=(int)sc(N_syslog,3,P_(b),4<<20,0,
 __attribute__((used)) void lmain(void){
   static const char *DIRS[]={"/dev","/proc","/sys","/sd","/usb"}; for(int i=0;i<5;i++) sc(N_mkdirat,-100,P_(DIRS[i]),0755,0,0,0);
   sc(N_mount,P_("devtmpfs"),P_("/dev"),P_("devtmpfs"),2,0,0); sc(N_mount,P_("proc"),P_("/proc"),P_("proc"),2|4|8,0,0); sc(N_mount,P_("sysfs"),P_("/sys"),P_("sysfs"),2|4|8,0,0);
-  put("/proc/sys/kernel/hung_task_timeout_secs","0"); { char r[80]; geti("/proc/sys/kernel/osrelease",r,80); lo("DottiOS 0.4 preview on " DEV_NAME "\nkernel: "); lo(r); int k=0; while(r[k]&&r[k]!='-'&&r[k]>' ') k++; r[k]=0; if(k&&k<18){ cat(kname," "); cat(kname,r); } }
+  put("/proc/sys/kernel/hung_task_timeout_secs","0"); { char r[80]; geti("/proc/sys/kernel/osrelease",r,80); lo("DottiOS 0.5 on " DEV_NAME "\nkernel: "); lo(r); int k=0; while(r[k]&&r[k]!='-'&&r[k]>' ') k++; r[k]=0; if(k&&k<18){ cat(kname," "); cat(kname,r); } }
   int ok=fb_open(); if(ok){ hal_light(60); put(DEV_TOUCH_ON,"1"); } for(int t=0;t<25&&!sd;t++){ mount_sd(); if(!sd) nap(100,0,0); } lov("card found: ",sd); if(sd) hcaps|=CAP_EXPORT|CAP_BACKUP|CAP_SD; klog(); logsave();
   if(!ok){ nap(4000,0,0); hal_power(1); for(;;) nap(1000,0,0); }                  /* nothing to show: go back to Android */
   static const char *VP[]={"/sys/class/timed_output/vibrator/enable","/sys/class/leds/vibrator/activate"}; char t_[8]; for(int i=0;i<2&&!vibp;i++) if(geti(VP[i],t_,8)) vibp=VP[i]; if(vibp){ hcaps|=CAP_VIB; lo("vibration: "); lo(vibp); lo("\n"); }

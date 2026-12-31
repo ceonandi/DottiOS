@@ -23,7 +23,7 @@ static void bubbles(void){ float t=now*.0004f; u32 b=0x0b5351; rect(0,0,W,H,b); 
 static void hello(void){
   bubbles(); if(hw<0||now-hT>2100) hello_word(hw<0?0:(hw+1)%NHELLO); static const u32 C[8]={0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0xffd166,0xffb3c7,0xff8f76};
   for(int j=0;j<ND;j++){ float k=1-fexp_neg((3.4f+(j*37%50)*.09f)*fdt); hx[j]+=(tx_[j]-hx[j])*k; hy[j]+=(ty_[j]-hy[j])*k; hr[j]+=(trr[j]-hr[j])*k; if(hr[j]>.25f) disc(hx[j],hy[j],hr[j],C[(j*7+j/9)%8]); }
-  float y=H-128,p=(now%1800)/1800.f; ALPHA=(1-p)*.5f; disc(180,y,40+p*34,0xffffff); ALPHA=1; disc(180,y,held(130,y-50,100,100)?37:40,0xffffff); line(168,y,191,y,5,0x0b5351); line(183,y-9,192,y,5,0x0b5351); line(183,y+9,192,y,5,0x0b5351); utext(180,H-46,14,0,0xcfe5e2,1,"DottiOS 0.4 preview"); if(tap(110,y-60,140,130)) step(1); anim=1;
+  float y=H-128,p=(now%1800)/1800.f; ALPHA=(1-p)*.5f; disc(180,y,40+p*34,0xffffff); ALPHA=1; disc(180,y,held(130,y-50,100,100)?37:40,0xffffff); line(168,y,191,y,5,0x0b5351); line(183,y-9,192,y,5,0x0b5351); line(183,y+9,192,y,5,0x0b5351); utext(180,H-46,14,0,0xcfe5e2,1,"DottiOS 0.5"); if(tap(110,y-60,140,130)) step(1); anim=1;
 }
 static int nextb(const char *s){ return button(24,H-80,312,56,s,1); }
 static void sample(float y){ rrect(20,y,320,104,24,cCard); rrect(38,y+18,116,38,19,cAcc); tfit(96,y+42.5f,15,1,cOn,1,100,"Button"); toggle(170,y+23,1); disc(250,y+37,15,cAcc); check(250,y+37,13,cOn); ring(296,y+37,14,3,cAcc); rrect(38,y+74,284,12,6,cSoft); rrect(38,y+74,180,12,6,cAcc); disc(218,y+80,11,cAcc); }
