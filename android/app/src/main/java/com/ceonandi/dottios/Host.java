@@ -85,6 +85,7 @@ public final class Host extends Activity {
         Pictures.cache = new File(getCacheDir(), "small");
         Pictures.cache.mkdirs();
         work.execute(() -> { Pictures.tidy(); final File[] l = new File(cache()).listFiles(); if (l != null) for (File f : l) f.delete(); });
+        getWindow().setDecorFitsSystemWindows(false);
         getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         box = new FrameLayout(this);
         box.setBackgroundColor(0xff000000);
@@ -117,6 +118,7 @@ public final class Host extends Activity {
         final FrameLayout.LayoutParams all = new FrameLayout.LayoutParams(-1, -1);
         box.addView(movie, new FrameLayout.LayoutParams(-1, -1));
         box.addView(view, all);
+        view.setOnTouchListener((v, e) -> touched(e));
         setContentView(box);
         try { final CameraManager c = (CameraManager) getSystemService(CAMERA_SERVICE); for (String id : c.getCameraIdList()) if (Boolean.TRUE.equals(c.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) { torch = id; break; } } catch (Exception ignored) { }
         registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -312,7 +314,8 @@ public final class Host extends Activity {
     }
 
     /* ---------- touch, keys, battery ---------- */
-    @Override public boolean onTouchEvent(MotionEvent e) {
+    /** positions are measured from the drawing itself, wherever it is on the screen */
+    private boolean touched(MotionEvent e) {
         if (view.getWidth() == 0) return true;
         final float k = bw / (float) view.getWidth(); final int i = e.getActionIndex();
         switch (e.getActionMasked()) {
