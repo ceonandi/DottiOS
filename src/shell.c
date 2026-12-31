@@ -40,7 +40,7 @@ static void ntopen(int i){ Nt n=nts[i]; ntdel(i); qsT=0; if(n.app<0||!hasapp(n.a
 /* one card; returns 1 opened, 2 dismissed */
 static int ntcard(int i,float x,float y,float w){ Nt *n=nts+i; static int drag=-1; if(ion&&In.down&&!In.own&&In.moved&&fab(In.x-In.sx)>fab(In.y-In.sy)&&inside(In.sx,In.sy,x,y,w,62)){ In.own=O_CARD; drag=i; }
   if(ion&&In.own==O_CARD&&drag==i){ n->dx=In.x-In.sx; if(In.rel){ drag=-1; if(fab(n->dx)>90||fab(In.vx)>500) n->gone=n->dx>0?1:-1; } } else { if(n->gone){ n->dx+=n->gone*1600*fdt; anim=1; if(fab(n->dx)>W) { ntdel(i); return 2; } } else ease(&n->dx,0,16); }
-  float a=ALPHA; ALPHA*=1-fmn(1,fab(n->dx)/W); x+=n->dx; rrect(x,y,w,62,24,held(x,y,w,62)?mix(cCard,cFg,.07f):cCard); if(n->app>=0) icon(n->app,x+34,y+31,18); else { disc(x+34,y+31,18,cAcc); disc(x+34,y+31,6,cOn); }
+  float a=ALPHA; ALPHA*=1-fmn(1,fab(n->dx)/W); x+=n->dx; panel(x,y,w,62,24,held(x,y,w,62)?mix(cCard,cFg,.07f):cCard); if(n->app>=0) icon(n->app,x+34,y+31,18); else { disc(x+34,y+31,18,cAcc); disc(x+34,y+31,6,cOn); }
   char b[16]; ago(b,n->t); utext(x+w-18,y+27,12,0,cSub,2,b); float tw=utextw(12,0,b); ufit(x+62,y+28,15,1,cFg,0,w-90-tw,n->a); if(n->app>=0){ float e=ufit(x+62,y+47,13.5f,1,cSub,0,w*.42f,aname(n->app)); if(n->b[0]) ufit(e+7,y+47,13.5f,0,cSub,0,x+w-20-e-7,n->b); } else ufit(x+62,y+47,13.5f,0,cSub,0,w-82,n->b); ALPHA=a; return tap(x,y,w,62); }
 
 /* ---------- running apps ---------- */
@@ -102,52 +102,57 @@ static int nextApp=-1; static void switch_app(int id){ nextApp=id; dirty=1; } st
 /* ---------- home layout ---------- */
 static HI rt[72]; static int nrt,npage=1;
 static int cols(void){ return sv.cols<3||sv.cols>5?4:sv.cols; }
-static int rows(void){ int r=(int)((H-300-50+18)/100); return r<2?2:r>5?5:r; }
-static float cellw(void){ return 328.f/cols(); } static float cellh(void){ return (H-300-50)/rows(); }
-static int occ(const HI *a,int n,int skip,int pg,int x,int y,int w,int h){ int R_=pg<0?2:rows(); if(x<0||y<0||x+w>cols()||y+h>R_) return 1; for(int i=0;i<n;i++) if(i!=skip&&a[i].page==pg&&x<a[i].x+a[i].w&&a[i].x<x+w&&y<a[i].y+a[i].h&&a[i].y<y+h) return 1; return 0; }
+static float gbot(void);
+static int rows(void){ int r=(int)((gbot()-50+18)/100); return r<2?2:r>(sv.x.y.dk?8:5)?(sv.x.y.dk?8:5):r; }
+
+/* the dock: 0 two rows as before, 1 one row, 2 none, 3 a floating bar */
+static int dkrows(void){ int d=sv.x.y.dk; return d==0?2:d==2?0:1; } static int pcols(int pg){ int n=sv.x.y.dkn; return pg<0&&n>2&&n<7?n:cols(); }
+static float dtop(void){ int d=sv.x.y.dk; return d==0?H-272:d==1?H-148:d==3?H-120:H; } static float dcellh(void){ return sv.x.y.dk==3?86:104; } static float gbot(void){ int d=sv.x.y.dk; return d==0?H-300:d==2?H-58:dtop()-28; } static int dnames(void){ return sv.labels&&!sv.x.y.dkl&&sv.x.y.dk!=3; }
+static int rows(void); static float cellw(void){ return 328.f/cols(); } static float cellh(void){ return (gbot()-50)/rows(); }
+static int occ(const HI *a,int n,int skip,int pg,int x,int y,int w,int h){ int R_=pg<0?dkrows():rows(); if(x<0||y<0||x+w>pcols(pg)||y+h>R_) return 1; for(int i=0;i<n;i++) if(i!=skip&&a[i].page==pg&&x<a[i].x+a[i].w&&a[i].x<x+w&&y<a[i].y+a[i].h&&a[i].y<y+h) return 1; return 0; }
 static int freecell(const HI *a,int n,int from,int w,int h,int *p,int *x,int *y){ for(int g=from<0?0:from;g<8;g++) for(int j=0;j+h<=rows();j++) for(int i=0;i+w<=cols();i++) if(!occ(a,n,-1,g,i,j,w,h)){ *p=g; *x=i; *y=j; return 1; } return 0; }
 /* the saved layout may not fit this screen or grid: place what fits first, then find room for the rest */
 static void layout_fix(void){
   nrt=0; static HI late[72]; int nl=0; npage=1;
-  for(int i=0;i<sv.nhome&&i<72;i++){ HI a=sv.home[i]; if(a.type==1&&!showapp(a.id)) continue; if(a.w>cols()) a.w=cols(); if(a.type==3&&a.id>=NWG){ if(a.h>rows()) a.h=rows(); } else if(a.type==3){ int fits=a.h<=rows(); for(int k=0;k<4&&!fits;k++) if(WGS[a.id][k][0]&&WGS[a.id][k][1]<=rows()){ a.w=WGS[a.id][k][0]>cols()?cols():WGS[a.id][k][0]; a.h=WGS[a.id][k][1]; fits=1; } if(!fits) a.h=rows(); } if(occ(rt,nrt,-1,a.page,a.x,a.y,a.w,a.h)) late[nl++]=a; else rt[nrt++]=a; }
-  for(int i=0;i<nl;i++){ int p,x,y; if(late[i].page<0){ int ok=0; for(int k=0;k<2*cols()&&!ok;k++) if(!occ(rt,nrt,-1,-1,k%cols(),k/cols(),1,1)){ late[i].x=k%cols(); late[i].y=k/cols(); ok=1; } if(ok){ rt[nrt++]=late[i]; continue; } } if(freecell(rt,nrt,late[i].page<0?2:late[i].page,late[i].w,late[i].h,&p,&x,&y)){ late[i].page=p; late[i].x=x; late[i].y=y; rt[nrt++]=late[i]; } }
+  for(int i=0;i<sv.nhome&&i<72;i++){ HI a=sv.home[i]; if(a.type==1&&!showapp(a.id)) continue; if(a.page<0&&!a.pad) a.pad=1+a.y*8+a.x; else if(a.page>=0&&a.pad&&a.w==1&&a.h==1){ int dx=(a.pad-1)&7,dy=(a.pad-1)>>3; if(!occ(rt,nrt,-1,-1,dx,dy,1,1)){ a.page=-1; a.x=dx; a.y=dy; } } if(a.w>cols()) a.w=cols(); if(a.type==3&&a.id>=NWG){ if(a.h>rows()) a.h=rows(); } else if(a.type==3){ int fits=a.h<=rows(); for(int k=0;k<4&&!fits;k++) if(WGS[a.id][k][0]&&WGS[a.id][k][1]<=rows()){ a.w=WGS[a.id][k][0]>cols()?cols():WGS[a.id][k][0]; a.h=WGS[a.id][k][1]; fits=1; } if(!fits) a.h=rows(); } if(occ(rt,nrt,-1,a.page,a.x,a.y,a.w,a.h)) late[nl++]=a; else rt[nrt++]=a; }
+  for(int i=0;i<nl;i++){ int p,x,y; if(late[i].page<0){ int ok=0; int C_=pcols(-1); for(int k=0;k<dkrows()*C_&&!ok;k++) if(!occ(rt,nrt,-1,-1,k%C_,k/C_,1,1)){ late[i].x=k%C_; late[i].y=k/C_; ok=1; } if(ok){ rt[nrt++]=late[i]; continue; } } if(freecell(rt,nrt,late[i].page<0?0:late[i].page,late[i].w,late[i].h,&p,&x,&y)){ late[i].page=p; late[i].x=x; late[i].y=y; rt[nrt++]=late[i]; } }
   for(int i=0;i<nrt;i++) if(rt[i].page+1>npage) npage=rt[i].page+1; if(pageT>npage) pageT=npage; dirty=1;
 }
 static void layout_save(void){ memset(sv.home,0,sizeof sv.home); memcpy(sv.home,rt,nrt*sizeof(HI)); sv.nhome=nrt; layout_fix(); changed(); }
-static Box cellbox(const HI *a){ float cw=cellw(); if(a->page<0) return (Box){16+a->x*cw,H-271+a->y*104,a->w*cw,104}; return (Box){16+a->x*cw+a->page*W,50+a->y*cellh(),a->w*cw,a->h*cellh()}; }
+static Box cellbox(const HI *a){ float cw=cellw(); if(a->page<0){ float iw=(sv.x.y.dk==3?300.f:328.f),dw=iw/pcols(-1); return (Box){180-iw/2+a->x*dw,dtop()+1+a->y*dcellh(),a->w*dw,dcellh()}; } return (Box){16+a->x*cw+a->page*W,50+a->y*cellh(),a->w*cw,a->h*cellh()}; }
 static float lsz(void){ return cols()==5?11:sv.x.plain?13:12.1f; }      /* names under icons: one size for all */
 static float irad(void){ static const float Z[3]={1,.84f,1.15f}; return (cols()==5?25:29)*Z[sv.x.isz%3]; }
-static void icenter(Box b,int tray,float *x,float *y){ *x=b.x+b.w/2; *y=tray?b.y+(sv.labels?52:58):b.y+b.h/2-(sv.labels?10:0); }
+static void icenter(Box b,int tray,float *x,float *y){ *x=b.x+b.w/2; *y=tray?b.y+(sv.x.y.dk==3?42:dnames()?52:58):b.y+b.h/2-(sv.labels?10:0); }
 static Box libB; static Fold libF; static int libO;
 static Box icon_box(int id){
   if(pageT>=npage&&page>npage-.6f&&libB.w>0) return libB;
   for(int i=0;i<nrt;i++) if((rt[i].type==1&&rt[i].id==id)||(rt[i].type==2)){ if(rt[i].type==2){ int in=0; Fold *f=sv.fold+rt[i].id; for(int k=0;k<f->n;k++) in|=f->app[k]==id; if(!in) continue; } float x,y,r=irad(); Box b=cellbox(rt+i); if(rt[i].page>=0) b.x-=(float)pageT*W; if(rt[i].page>=0&&rt[i].page!=pageT) continue; icenter(b,rt[i].page<0,&x,&y); return (Box){x-r,y-r,r*2,r*2}; }
   return (Box){W/2-29,H-160,58,58};
 }
-static void foldicon(Fold *f,float x,float y,float r){ rrect(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
+static void foldicon(Fold *f,float x,float y,float r){ panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
 static void drawitem(HI *a,Box b,u32 on,int press_){
   if(a->type==3){ widget(a->id,b.x,b.y,b.w,b.h,on); return; } float x,y,r=irad(); icenter(b,a->page<0,&x,&y); if(press_) r*=.92f;
   if(a->type==1){ icon(a->id,x,y,r); badge(a->id,x,y,r); } else foldicon(sv.fold+a->id,x,y,r);
-  if(sv.labels){ u32 c=a->page<0?cFg:on; float yy=a->page<0?y+fmx(48,irad()+17):y+irad()+17; const char *nm=a->type==1?aname(a->id):sv.fold[a->id].name[0]?tr(sv.fold[a->id].name):tr("Folder"); if(a->page>=0){ float A=ALPHA; ALPHA=A*.38f; for(int k=0;k<4;k++) ufit(x+(k&1?.9f:-.9f),yy+(k&2?1.2f:-.5f),lsz(),0,wbg(0),1,b.w-4,nm); ALPHA=A; } if(a->type==1) ufit(x,yy,lsz(),0,c,1,b.w-4,aname(a->id)); else tfit(x,yy,lsz(),0,c,1,b.w-4,sv.fold[a->id].name[0]?sv.fold[a->id].name:"Folder"); }
+  if(a->page<0?dnames():sv.labels){ u32 c=a->page<0?cFg:on; float yy=a->page<0?y+fmx(48,irad()+17):y+irad()+17; const char *nm=a->type==1?aname(a->id):sv.fold[a->id].name[0]?tr(sv.fold[a->id].name):tr("Folder"); if(a->page>=0){ float A=ALPHA; ALPHA=A*.38f; for(int k=0;k<4;k++) ufit(x+(k&1?.9f:-.9f),yy+(k&2?1.2f:-.5f),lsz(),0,wbg(0),1,b.w-4,nm); ALPHA=A; } if(a->type==1) ufit(x,yy,lsz(),0,c,1,b.w-4,aname(a->id)); else tfit(x,yy,lsz(),0,c,1,b.w-4,sv.fold[a->id].name[0]?sv.fold[a->id].name:"Folder"); }
 }
 static void startdrag(int idx,HI it){ hd.on=1; hd.lst=0; hd.idx=idx; hd.it=it; hd.eT=now; hal_vib(18); mn.on=0; In.own=O_DRAG; dirty=1; }
 static int infold(int id){ for(int i=0;i<nrt;i++) if(rt[i].type==2) for(int k=0;k<sv.fold[rt[i].id].n;k++) if(sv.fold[rt[i].id].app[k]==id) return 1; return 0; }
 static void foldout(int fi,int k){ Fold *f=sv.fold+fi; for(;k<f->n-1;k++) f->app[k]=f->app[k+1]; f->n--; if(f->n<2) for(int i=0;i<nrt;i++) if(rt[i].type==2&&rt[i].id==fi){ if(f->n==1){ rt[i].type=1; rt[i].id=f->app[0]; } else { for(;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; } f->n=0; break; } }
 /* which cell is under the finger */
-static int undercell(int w,int h,int *pg,int *x,int *y){ float cw=cellw(); if(In.y>H-280&&w==1&&h==1){ *pg=-1; *x=(int)clampf((In.x-16)/cw,0,cols()-1); *y=In.y>H-167; return 1; } if(In.y>H-285) return 0; *pg=pageT; *x=(int)clampf((In.x-16)/cw-(w-1)*.5f,0,cols()-w); *y=(int)clampf((In.y-50)/cellh()-(h-1)*.5f,0,rows()-h); return 1; }
+static int undercell(int w,int h,int *pg,int *x,int *y){ float cw=cellw(); if(dkrows()&&In.y>dtop()-8&&w==1&&h==1){ int C_=pcols(-1); *pg=-1; *x=(int)clampf((In.x-16)*C_/328.f,0,C_-1); *y=(int)clampf((In.y-dtop())/dcellh(),0,dkrows()-1); return 1; } if(dkrows()&&In.y>dtop()-13) return 0; *pg=pageT; *x=(int)clampf((In.x-16)/cw-(w-1)*.5f,0,cols()-w); *y=(int)clampf((In.y-50)/cellh()-(h-1)*.5f,0,rows()-h); return 1; }
 static void drop2(void){
   int pg,x,y,tgt=-1; hd.on=0; if(In.y<64){ if(hd.it.type==2) sv.fold[hd.it.id].n=0; layout_save(); click(); return; }                     /* removed: still in the app list */
   if(undercell(hd.it.w,hd.it.h,&pg,&x,&y)){ if(hd.it.type==1) for(int i=0;i<nrt;i++) if(rt[i].type<3&&rt[i].page==pg&&rt[i].x==x&&rt[i].y==y) tgt=i;
     if(tgt>=0){ if(rt[tgt].type==2){ Fold *f=sv.fold+rt[tgt].id; if(f->n<12){ f->app[f->n++]=hd.it.id; layout_save(); click(); return; } } else for(int f=0;f<10;f++) if(!sv.fold[f].n){ memset(sv.fold+f,0,sizeof(Fold)); sv.fold[f].n=2; sv.fold[f].app[0]=rt[tgt].id; sv.fold[f].app[1]=hd.it.id; rt[tgt].type=2; rt[tgt].id=f; layout_save(); click(); return; } }
-    float bd=1e9f; int bx=-1,by=0; int R_=pg<0?2:rows(); for(int j=0;j<R_;j++) for(int i=0;i<cols();i++) if(!occ(rt,nrt,-1,pg,i,j,hd.it.w,hd.it.h)){ float d=(i-x)*(i-x)+(j-y)*(j-y); if(d<bd){ bd=d; bx=i; by=j; } }
-    if(bx>=0){ hd.it.page=pg; hd.it.x=bx; hd.it.y=by; if(nrt<72) rt[nrt++]=hd.it; layout_save(); click(); return; } }
+    float bd=1e9f; int bx=-1,by=0; int R_=pg<0?dkrows():rows(); for(int j=0;j<R_;j++) for(int i=0;i<pcols(pg);i++) if(!occ(rt,nrt,-1,pg,i,j,hd.it.w,hd.it.h)){ float d=(i-x)*(i-x)+(j-y)*(j-y); if(d<bd){ bd=d; bx=i; by=j; } }
+    if(bx>=0){ hd.it.pad=0; hd.it.page=pg; hd.it.x=bx; hd.it.y=by; if(nrt<72) rt[nrt++]=hd.it; layout_save(); click(); return; } }
   int p,a,b; if(hd.it.page>=-1&&!occ(rt,nrt,-1,hd.it.page,hd.it.x,hd.it.y,hd.it.w,hd.it.h)) rt[nrt++]=hd.it; else if(freecell(rt,nrt,pageT,hd.it.w,hd.it.h,&p,&a,&b)&&nrt<72){ hd.it.page=p; hd.it.x=a; hd.it.y=b; rt[nrt++]=hd.it; } layout_save();
 }
 static void dropitem(void){ if(hd.lst&&!In.moved){ hd.on=0; layout_fix(); mn.on=1; mn.idx=-1; mn.app=hd.it.id; mn.x=In.sx; mn.y=In.sy; mn.t=now; click(); return; } drop2(); if(pageT>=npage) pageT=npage-1; }
 /* lift an app from a list and carry it to the home screen */
 static void pickup(int id){ HI it={1,(u8)id,1,1,-9,0,0,0}; for(int k=0;k<nrt;k++) if(rt[k].type==1&&rt[k].id==id){ it=rt[k]; for(;k<nrt-1;k++) rt[k]=rt[k+1]; nrt--; break; } if(pageT>=npage) pageT=npage-1; startdrag(-1,it); hd.lst=1; }
 static void dragtick(void){
-  if(!hd.on) return; anim=1; int ed=In.y<H-285&&In.y>64?(In.x<20?-1:In.x>W-20?1:0):0; if(!ed) hd.eT=now; else if(now-hd.eT>480){ hd.eT=now; int m=npage; if(m>7) m=7; pageT=(int)clampf(pageT+ed,0,m); hal_vib(8); }
+  if(!hd.on) return; anim=1; int ed=In.y<gbot()+15&&In.y>64?(In.x<20?-1:In.x>W-20?1:0):0; if(!ed) hd.eT=now; else if(now-hd.eT>480){ hd.eT=now; int m=npage; if(m>7) m=7; pageT=(int)clampf(pageT+ed,0,m); hal_vib(8); }
   if(In.rel) dropitem(); else if(!In.down) dropitem();
 }
 static void dragdraw(void){
@@ -184,9 +189,9 @@ static void home_draw(void){
   float lf=lowHome||hd.on?0:clampf(pg-(npage-1),0,1); if(lf>0){ float a=ALPHA; ALPHA=a*.86f*lf; rect(0,0,W,H,cBg); ALPHA=a; }
   int press_=-1; int st=app>=0&&apSt&&!lowHome&&!sv.x.astyle?app:-1;
   for(int pass=0;pass<2;pass++){
-    if(pass){ if(lf>=1) break; OX=o-lf*W; int n=npage+1; float x=180-(n-1)*5.f-7,dy=H<650?H-284:H-290; for(int i=0;i<n;i++){ float d=1-clampf(fab(pg-i),0,1); rrect(x,dy,6+14*d,6,3,mix(mix(wbg(0),on,.6f),on,d)); x+=10+14*d; } rrect(16,H-272,328,240,40,cBg); }
+    if(pass){ if(lf>=1) break; OX=o-lf*W; int n=npage+1; float x=180-(n-1)*5.f-7,dy=sv.x.y.dk==2?H-38:H<650?dtop()-12:dtop()-18; for(int i=0;i<n;i++){ float d=1-clampf(fab(pg-i),0,1); rrect(x,dy,6+14*d,6,3,mix(mix(wbg(0),on,.6f),on,d)); x+=10+14*d; } if(dkrows()){ float r=sv.x.y.dkr?(sv.x.y.dkr-1)*.5f:sv.x.y.dk==3?43:40,al=ALPHA; ALPHA=al*(sv.x.y.dka?1-(sv.x.y.dka-1)/100.f:1); if(ALPHA>.02f) panel(16,dtop(),328,sv.x.y.dk==0?240:sv.x.y.dk==1?116:86,r,cBg); ALPHA=al; } }
     for(int i=0;i<nrt;i++){ HI *a=rt+i; if((a->page<0)!=pass) continue; Box b=cellbox(a); if(!pass){ OX=o-ifl(pg*W*S)/S; if(b.x+b.w<pg*W||b.x>pg*W+W) continue; }
-      int h=held(b.x,b.y,b.w,b.h); if(h) press_=i; if(a->type==1&&a->id==st) { if(sv.labels){ float x,y; icenter(b,pass,&x,&y); ufit(x,pass?y+48:y+irad()+17,lsz(),0,pass?cFg:on,1,b.w-4,aname(a->id)); } } else drawitem(a,b,on,h);
+      int h=held(b.x,b.y,b.w,b.h); if(h) press_=i; if(a->type==1&&a->id==st) { if(pass?dnames():sv.labels){ float x,y; icenter(b,pass,&x,&y); ufit(x,pass?y+48:y+irad()+17,lsz(),0,pass?cFg:on,1,b.w-4,aname(a->id)); } } else drawitem(a,b,on,h);
       if(h&&hold(b.x,b.y,b.w,b.h,430)&&!mn.on){ mn.on=1; mn.idx=i; mn.app=-1; mn.x=b.x+b.w/2-(pass?0:pg*W); mn.y=b.y; mn.t=now; hal_vib(18); }
       if(!mn.on&&tap(b.x,b.y,b.w,b.h)){ OX=o; float x,y,r=irad(); if(!pass) b.x-=pg*W; icenter(b,pass,&x,&y); Box f={x-r,y-r,r*2,r*2}; if(a->type==1) open_app(a->id,f); else if(a->type==2){ fo=a->id; foA=0; foRen=0; click(); } 
 #ifdef PHONEAPP
@@ -196,7 +201,7 @@ static void home_draw(void){
   }
   OX=o; if(lf>0){ int q=ion; ion=ion&&lf>.9f; OX=o+(1-lf)*W; library(); OX=o; ion=q; if(lf>.5f) return; } if(lowHome||!ion) return;
   if(mn.on&&In.down&&In.moved&&In.own!=O_DRAG&&mn.idx<nrt&&mn.idx>=0&&(now-In.t0)>380){ HI it=rt[mn.idx]; for(int i=mn.idx;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; startdrag(mn.idx,it); }
-  if(press_<0&&!mn.on&&In.down&&!In.moved&&!In.own&&In.sy>50&&In.sy<H-290){ anim=1; if(now-In.t0>480){ sheetT=1; hal_vib(18); In.own=O_CARD; } }
+  if(press_<0&&!mn.on&&In.down&&!In.moved&&!In.own&&In.sy>50&&In.sy<gbot()+10){ anim=1; if(now-In.t0>480){ sheetT=1; hal_vib(18); In.own=O_CARD; } }
 }
 static void menu_draw(void){                                          /* long-press menu on a home item, or on an app in a list */
   if(!mn.on||(mn.app<0&&mn.idx>=nrt)) { mn.on=0; return; } static HI none; HI *a=mn.app>=0?&none:rt+mn.idx; int ty=mn.app>=0?1:a->type,id=mn.app>=0?mn.app:a->id; static const char *M1[]={"Rename","Edit icon","Remove"},*M2[]={"Rename","Remove"},*M3[]={"Resize","Remove"}; const char **m=ty==1?M1:ty==2?M2:M3; int n=mn.app>=0?2:ty==1?3:2,rem=mn.app>=0?9:n-1;
@@ -204,7 +209,7 @@ static void menu_draw(void){                                          /* long-pr
   static const char *M4[]={"Rename","Lock or unlock","App info","Uninstall","Remove"}; static const char *M5[]={"Rename","Edit icon","Lock or unlock","Remove"}; int xm=ty==1&&id>=XB; if(xm){ m=M4; n=mn.app>=0?4:5; rem=mn.app>=0?9:4; } else if(ty==1&&id!=A_SET){ m=M5; n=mn.app>=0?3:4; rem=mn.app>=0?9:3; }
 #endif
   float w=168,h=n*52.f,x=clampf(mn.x-w/2,14,W-14-w),y=mn.y>H*.45f?mn.y-h-6:mn.y+(mn.app>=0?20:fmn(a->h*cellh(),200)+2); y=clampf(y,40,H-h-20);
-  shadow(x,y,w,h,24,18,.35f); rrect(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; 
+  shadow(x,y,w,h,24,18,.35f); panel(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; 
 #ifdef PHONEAPP
         if(xm&&i>0&&i!=rem){ if(i==1) h_java(241,id,0,aname(id)); else h_java(i==2?214:213,id-XB,0,""); return; } if(ty==1&&!xm&&id!=A_SET&&i==2){ h_java(241,id,0,aname(id)); return; } if(ty==3&&i==rem&&a->id>=NWG){ int k=a->id-NWG; h_java(252,k,xr()->wid[k],""); xr()->wid[k]=0; xws[k].w=0; }
 #endif
@@ -214,17 +219,17 @@ static void menu_draw(void){                                          /* long-pr
 }
 /* rename any app. The new name shows everywhere while you type */
 static void ren_draw(void){
-  ease(&renS,renA>=0,18); if(renA<0) return; float a=ALPHA; ALPHA=a*.45f*renS; rect(0,0,W,H,0); ALPHA=a*renS; float y=fmx(44,H*.12f); rrect(8,y,344,214,34,cBg); icon(renA,64,y+44,22); tfit(100,y+38,19,1,cFg,0,220,"Rename app"); ufit(100,y+59,14,0,cSub,0,220,aname(renA)); namefield(y+80,renA);
+  ease(&renS,renA>=0,18); if(renA<0) return; float a=ALPHA; ALPHA=a*.45f*renS; rect(0,0,W,H,0); ALPHA=a*renS; float y=fmx(44,H*.12f); panel(8,y,344,214,34,cBg); icon(renA,64,y+44,22); tfit(100,y+38,19,1,cFg,0,220,"Rename app"); ufit(100,y+59,14,0,cSub,0,220,aname(renA)); namefield(y+80,renA);
   int own=ownname(renA)!=0; if(button(40,y+152,134,46,"Original name",0)&&own){ memset(nmbuf(renA),0,24); fCar=0; changed(); } int done=button(186,y+152,134,46,"Done",1); if(done||fBuf!=nmbuf(renA)){ if(!ownname(renA)) memset(nmbuf(renA),0,24); blur(); renA=-1; changed(); } ALPHA=a; if(kbA>0||fBuf) keyboard(); if(ion&&In.tap&&(In.sy<y||In.sy>y+214)){ In.tap=0; blur(); }
 }
 static void fold_draw(void){
-  if(fo<0){ return; } Fold *f=fo==100?&libF:sv.fold+fo; if(!f->n){ fo=-1; return; } ease(&foA,1,18); float a=ALPHA; ALPHA=a*.45f*foA; rect(0,0,W,H,0); ALPHA=a*foA; int rw=(f->n+2)/3; float h=86+rw*104,y=(H-h)/2-(kbA>0?90*kbA:0),k=.9f+.1f*foA; (void)k; rrect(24,y,312,h,40,cBg);
+  if(fo<0){ return; } Fold *f=fo==100?&libF:sv.fold+fo; if(!f->n){ fo=-1; return; } ease(&foA,1,18); float a=ALPHA; ALPHA=a*.45f*foA; rect(0,0,W,H,0); ALPHA=a*foA; int rw=(f->n+2)/3; float h=86+rw*104,y=(H-h)/2-(kbA>0?90*kbA:0),k=.9f+.1f*foA; (void)k; panel(24,y,312,h,40,cBg);
   if(fBuf==f->name){ Clip c=clip(44,y,220,60); float e=utext(48,y+46,22,1,cFg,0,f->name); if(((now-fT0)/530)%2==0) rect(e+1,y+25,2,26,cAcc); unclip(c); anim=1; } else { ufit(48,y+46,22,1,cFg,0,250,f->name[0]?tr(f->name):tr("Folder")); if(fo<100&&tap(24,y,312,64)) focus(f->name,19,1); }
   for(int i=0;i<f->n;i++){ float x=24+52+(i%3)*104,yy=y+108+(i/3)*104; int h_=held(x-48,yy-40,96,98); icon(f->app[i],x,yy,h_?27:29.5f); if(!hasapp(f->app[i])){ disc(x+20,yy-20,9,0xe5472d); cross(x+20,yy-20,3.4f,2,0xffffff); } ufit(x,yy+48,sv.x.plain?13:12.5f,0,cFg,1,96,aname(f->app[i])); if(fo==100&&hold(x-48,yy-40,96,98,430)){ int id=f->app[i]; fo=-1; ALPHA=a; pickup(id); return; } if(hold(x-48,yy-40,96,98,430)){ HI it={1,f->app[i],1,1,-9,0,0,0}; int fi=fo; fo=-1; blur(); foldout(fi,i); startdrag(-1,it); ALPHA=a; return; } if(tap(x-48,yy-40,96,98)){ int id=f->app[i]; ALPHA=a; blur(); changed(); libB=(Box){x-29,yy-29,58,58}; open_app(id,libB); return; } }
   ALPHA=a; if(kbA>0||fBuf) keyboard(); if(ion&&In.tap){ In.tap=0; blur(); fo=-1; changed(); }
 }
 static void sheet_draw(void){                                         /* add widgets, change the wallpaper, open home settings */
-  ease(&sheet,sheetT,17); if(sheet<=0) return; float a=ALPHA; ALPHA=a*.35f*sheet; rect(0,0,W,H,0); ALPHA=a; float h=caps&CAP_PHONE?404:352,y=H-h*sheet; rrect(0,y,W,h+60,36,cBg); text(24,y+40,20,1,cFg,0,"Add a widget"); static float sx; static Scr s_; (void)s_;
+  ease(&sheet,sheetT,17); if(sheet<=0) return; float a=ALPHA; ALPHA=a*.35f*sheet; rect(0,0,W,H,0); ALPHA=a; float h=caps&CAP_PHONE?404:352,y=H-h*sheet; panel(0,y,W,h+60,36,cBg); text(24,y+40,20,1,cFg,0,"Add a widget"); static float sx; static Scr s_; (void)s_;
   static float x0; if(ion&&In.down&&!In.own&&In.moved&&In.sy>y+50&&In.sy<y+220){ In.own=O_SWIPE; x0=sx; } if(ion&&In.own==O_SWIPE&&In.sy>y) sx=clampf(x0-(In.x-In.sx),0,NWG*150-W+30);
   for(int i=0;i<NWG;i++){ float x=20+i*150-sx,w=138; if(x>W||x<-w) continue; if(i==WG_TODO&&!hasapp(A_TODO)) { } rrect(x,y+58,w,120,24,wbg(0)); Clip c=clip(x,y+58,w,120); float s=S,ox=OX,oy=OY,k=i==WG_DIAL||i==WG_PHOTO?.72f:.4f; int o=ion; ion=0; S=s*k; float bw=i==WG_DIAL||i==WG_PHOTO?160:328,bh=i==WG_MONTH?290:i==WG_CLOCK||i==WG_NOTE?110:i==WG_DIAL||i==WG_PHOTO?160:200; OX=(ox+x+(w-bw*k)/2)/k; OY=(oy+y+58+(120-bh*k)/2)/k; widget(i,0,0,bw,bh,won(0)); S=s; OX=ox; OY=oy; ion=o; unclip(c); tfit(x+w/2,y+200,14,0,cFg,1,w,WGN[i]);
     if(tap(x,y+58,w,150)){ int w_=WGS[i][0][0],h_=WGS[i][0][1],p,xx,yy; if(w_>cols()) w_=cols(); if(h_>rows()) h_=rows(); if(freecell(rt,nrt,pageT,w_,h_,&p,&xx,&yy)&&nrt<72){ rt[nrt++]=(HI){3,(u8)i,(u8)w_,(u8)h_,(signed char)p,(signed char)xx,(signed char)yy,0}; layout_save(); pageT=p; } sheetT=0; click(); } }
@@ -285,16 +290,33 @@ static void recents(void){
 /* ---------- lock screen and PIN ---------- */
 static u32 pinhash(const char *p){ u32 h=sv.pins^2166136261u; for(int r=0;r<4000;r++) for(const char *q=p;*q;q++){ h^=(u8)*q+r; h*=16777619u; h^=h>>13; } return h; }
 static void pin_change(void){ pinA=.01f; pinSt=sv.pinlen?2:3; pinN=0; pinB[0]=0; dirty=1; }
-static void lock_face(float al){ float a=ALPHA; ALPHA=a*al; { float o=OY; int c=sv.clk; if(sv.x.lkpos) OY+=fmx(0,fmn(H*.16f,H-(c==1?200:366)-190)); float h=lockclock(c,won(1),wbg(1)); if(sv.x.lkmsg[0]){ int m=c==1||c==2; ufit(m?180:31,h+(c==1?26:20),16,1,won(1),m,300,sv.x.lkmsg); } OY=o; } for(int k=0;k<2;k++){ int q=sv.x.sc[k]-1; if(q>=0&&hasapp(q)) icon(q,k?W-46:46,H-58,24); } if(ion==0||1){ float t=(now%2400)/2400.f; u32 on=won(1); for(int k=0;k<3;k++){ float p=fsin((t-k*.09f)*6.2831f); disc(180,H-74-k*11-fmx(0,p)*4,3.2f,on); } text(180,H-38,15,1,on,1,"Swipe up to open"); } ALPHA=a; }
+static float lkBot; static int ckE,ckWant,fpS,fpBad,fpWant=-1; void hal_x(int op,int a,int b,const void *p,int n);
+static void fp_run(int on){ (void)on;
+#ifdef PHONEAPP
+  if(on!=fpWant){ fpWant=on; h_java(270,on,0,""); }
+#endif
+}
+static void lock_face(float al){ float a=ALPHA; ALPHA=a*al; { float o=OY; int c=sv.clk; if(sv.x.lkpos&&!sv.x.y.clkh) OY+=fmx(0,fmn(H*.16f,H-(c==1?200:366)-190)); float h=lockclock(c,won(1),wbg(1)); lkBot=h+OY-o+(sv.x.lkmsg[0]?34:0); if(sv.x.lkmsg[0]){ int m=c==1||c==2; ufit(m?180:31,h+(c==1?26:20),16,1,won(1),m,300,sv.x.lkmsg); } OY=o; } for(int k=0;k<2;k++){ int q=sv.x.sc[k]-1; if(q>=0&&hasapp(q)) icon(q,k?W-46:46,H-58,24); } if(ion==0||1){ float t=(now%2400)/2400.f; u32 on=won(1); for(int k=0;k<3;k++){ float p=fsin((t-k*.09f)*6.2831f); disc(180,H-74-k*11-fmx(0,p)*4,3.2f,on); } text(180,H-38,15,1,on,1,sv.pinlen&&(fpS==1||fpS==2)&&al>.99f?fpS==2?"Not recognised, try again":"Touch the fingerprint reader":"Swipe up to open"); } ALPHA=a; }
+static int lknt(void){ int m=(int)((H-116-lkBot-6)/70),k=nnt<3?nnt:3; if(m<0) m=0; return k<m?k:m; }        /* the cards never cover the clock */
 static void lock_draw(void){
+  if(ion&&!unlocked&&lockA<.05f&&!ckE&&hold(ckbx-10,ckby-10,ckbw+20,ckbh+20,520)){ hal_vib(18); In.own=O_CARD; if(sv.pinlen){ ckWant=1; pinSt=1; pinN=0; pinA=.01f; pinApp=-1; } else ckE=1; return; }
   if(ion&&In.down&&In.moved&&!In.own&&!unlocked&&fab(In.y-In.sy)>=fab(In.x-In.sx)) In.own=O_LOCK;
   if(!unlocked&&lockA<.05f) for(int k=0;k<2;k++){ int q=sv.x.sc[k]-1; if(q>=0&&hasapp(q)&&tap(k?W-80:10,H-92,70,70)){ if(sv.pinlen){ pinSt=1; pinN=0; pinA=.01f; pinApp=q; } else { unlocked=1; lockA=1; open_app(q,(Box){k?W-70:22,H-82,48,48}); return; } } }
   float o=OY,a=ALPHA; if(In.own==O_LOCK){ lockA=clampf((In.sy-In.y)/(H*.62f),0,1); if(In.rel&&(lockA>.16f||In.vy<-420)){ if(sv.pinlen){ pinSt=1; pinN=0; pinA=.01f; } else unlocked=1; } } else if(!pinSt||unlocked) ease(&lockA,unlocked,11); else ease(&lockA,0,11);
-  if(sv.locknt&&nnt&&lockA<.05f){ int k=nnt<3?nnt:3; for(int i=0;i<k;i++){ float y=H-116-(i+1)*70; int r=ntcard(i,20,y,320); if(r==1){ int id=nts[i].app; ntdel(i); if(sv.pinlen){ pinSt=1; pinN=0; pinA=.01f; pinApp=id; } else { unlocked=1; lockA=1; if(id>=0) open_app(id,(Box){20,y,320,62}); } return; } if(r==2) return; } }
-  OY=o-lockA*220; float v=a*(1-smooth(lockA*1.7f)); if(v>.01f) lock_face(v); anim|=lockA<1; if(sv.locknt&&nnt>3&&lockA<.05f){ char b[24]="+"; cati(b,nnt-3); utext(180,H-332,14,1,won(1),1,b); } OY=o; ALPHA=a;
+  if(sv.locknt&&nnt&&lockA<.05f){ int k=lknt(); for(int i=0;i<k;i++){ float y=H-116-(i+1)*70; int r=ntcard(i,20,y,320); if(r==1){ int id=nts[i].app; ntdel(i); if(sv.pinlen){ pinSt=1; pinN=0; pinA=.01f; pinApp=id; } else { unlocked=1; lockA=1; if(id>=0) open_app(id,(Box){20,y,320,62}); } return; } if(r==2) return; } }
+  OY=o-lockA*220; float v=a*(1-smooth(lockA*1.7f)); if(v>.01f) lock_face(v); anim|=lockA<1; if(sv.locknt&&nnt>lknt()&&lockA<.05f){ char b[40]={0}; int m=lknt(); cat(b,m?"+":""); cati(b,nnt-m); if(!m){ cat(b," "); cat(b,tr("notifications")); } utext(180,m?H-122-m*70:H-122,14,1,won(1),1,b); } OY=o; ALPHA=a;
 }
+static void pin_ok(void){ unlocked=1; pinSt=0; pinN=0; pinB[0]=0; pinBad=0; fpBad=0; if(ckWant){ ckWant=0; ckE=1; } else if(pinApp>=0){ lockA=1; open_app(pinApp,(Box){20,H-190,320,62}); } pinApp=-1; tone(1,784,60); }
+#ifdef PHONEAPP
+/* what the fingerprint reader says: 0 listening, 1 the right finger, 2 a wrong one, 3 too many tries, 4 no reader or no finger saved, 5 the PIN is needed first */
+static void fp_said(int k){ dirty=1; if(k==0) fpS=1; else if(k==1){ if(!unlocked&&sv.pinlen&&fpBad<5){ pin_ok(); fpS=0; fpWant=0; } } else if(k==2){ fpBad++; fpS=2; hal_vib(60); if(fpBad>=5) fpS=3; } else fpS=k; if(fpS>=3&&k==3) fpBad=5; }
+#endif
 static void pin_done(void){
-  if(pinSt==1||pinSt==2){ if(pinhash(pinB)==sv.pinh){ pinBad=0; if(pinSt==1){ unlocked=1; pinSt=0; if(pinApp>=0){ lockA=1; open_app(pinApp,(Box){20,H-190,320,62}); } pinApp=-1; } else { pinSt=5; } tone(1,784,60); } else { pinBad++; pinShake=1; hal_vib(60); tone(1,160,160); if(pinBad>=5){ pinWait=now+30000; pinBad=3; } } }
+  if(pinSt==1||pinSt==2){ if(pinhash(pinB)==sv.pinh){ pinBad=0; if(pinSt==1){ pin_ok(); fpS=0;
+#ifdef PHONEAPP
+        h_java(271,0,0,"");
+#endif
+      } else { pinSt=5; tone(1,784,60); } } else { pinBad++; pinShake=1; hal_vib(60); tone(1,160,160); if(pinBad>=5){ pinWait=now+30000; pinBad=3; } } }
   else if(pinSt==3){ memcpy(pinN1,pinB,8); pinSt=4; } else if(pinSt==4){ if(seq(pinN1,pinB)){ sv.pins=rnd(); sv.pinh=pinhash(pinB); sv.pinlen=pinN; pinSt=0; changed(); tone(1,784,60); } else { pinSt=3; pinShake=1; hal_vib(60); } }
   pinN=0; pinB[0]=0;
 }
@@ -306,17 +328,23 @@ static void pinpad(float y,u32 fg,u32 key,u32 dot,int len){
 }
 static char ersB[16];
 static void erase_all(void){ defaults(); disk_format(); dchanged(); theme(); wallDirty=1; changed(); layout_fix(); while(nrun) kill_app(run[0]); pinSt=0; pinBad=0; nnt=0; blur(); setup_start(); }
+static void h112(void){
+#ifdef PHONEAPP
+  h_java(272,0,0,"");
+#endif
+}
 static void pin_draw(void){
   ease(&pinA,pinSt!=0,16); if(pinA<=0) return; float a=ALPHA; ALPHA=a*pinA;
   if(pinSt==6){ rect(0,0,W,H,cBg); tfit(180,96,24,1,cFg,1,312,"Erase everything?"); tfit(180,126,15,0,cSub,1,320,"All notes, files and settings will be gone."); tfit(180,148,15,0,cSub,1,320,"To confirm, type this word:"); text(180,184,24,1,cAcc,1,"ERASE"); field(200,"ERASE",ersB,15); const char *p=ersB,*q=tr("ERASE"); int ok=1; while(*p&&*q) if(fold1(utf8(&p))!=fold1(utf8(&q))){ ok=0; break; } ok=ok&&!*p&&!*q; if(button(20,268,154,48,"Cancel",0)){ pinSt=1; pinN=0; blur(); } if(button(186,268,154,48,"Erase",ok)&&ok){ erase_all(); ALPHA=a; return; } if(kbA>0||fBuf) keyboard(); ALPHA=a; return; }
   int lk=!unlocked&&pinSt<=1; u32 bg=lk?wbg(1):cBg,fg=lk?won(1):cFg,key=mix(bg,fg,.14f); if(lk) { rect(0,0,W,H,bg); } else rect(0,0,W,H,cBg);
-  float y=fmx(74,(H-530)*.5f+44); static const char *T[6]={"","Enter your PIN","Enter your current PIN","New PIN, 4 digits","Repeat the new PIN","PIN"}; tfit(180,y,22,1,fg,1,320,T[pinSt>5?0:pinSt]);
+  float y=fmx(74,(H-530)*.5f+44); static const char *T[6]={"","Enter your PIN","Enter your current PIN","New PIN, 4 digits","Repeat the new PIN","PIN"}; tfit(180,y,22,1,fg,1,320,T[pinSt>5?0:pinSt]); if(lk&&(int)(pinWait-now)<=0&&!sv.x.y.fpoff&&fpS) tfit(180,y+28,14.5f,0,fg,1,320,fpS==1?"or touch the fingerprint reader":fpS==2?"Fingerprint not recognised":fpS==3?"Too many wrong fingers. Enter the PIN":fpS==5?"After a restart the PIN is needed once":"");
+  if(caps&CAP_PHONE&&lk){ tfit(180,H-14,14.5f,1,fg,1,200,"Emergency call"); if(tap(80,H-34,200,30)){ h112(); click(); } }
   if(pinSt==5){ if(button(60,H*.4f,240,52,"Change PIN",1)){ pinSt=3; } if(button(60,H*.4f+66,240,52,"Remove PIN",0)){ sv.pinlen=0; pinSt=0; changed(); } }
   else { int w=(int)(pinWait-now); if(w>0){ char b[60]={0}; cat(b,tr("Try again in")); cat(b," "); cati(b,w/1000+1); cat(b," s"); utext(180,y+28,15,0,fg,1,b); anim=1; } pinpad(y+58,fg,key,lk?fg:cAcc,pinSt<=2&&sv.pinlen?sv.pinlen:4); if(pinSt&&pinN==(pinSt<=2&&sv.pinlen?sv.pinlen:4)&&ion){ static u32 t; static int arm; if(!arm){ arm=1; t=now; } anim=1; if(now-t>120){ arm=0; pin_done(); } } }
-  float by=fmn(H-34,y+58+34+4*78+24); if(pinSt==1&&pinBad>=3){ if(tap(60,by-24,240,40)){ pinSt=6; memset(ersB,0,16); focus(ersB,15,1); click(); } text(180,by,14.5f,1,fg,1,"Forgot PIN?"); } else { text(180,by,16,1,fg,1,"Cancel"); if(tap(90,by-24,180,40)){ pinSt=0; pinApp=-1; click(); } }
+  float by=fmn(H-50,y+58+34+4*78+24); if(pinSt==1&&pinBad>=3){ if(tap(60,by-24,240,40)){ pinSt=6; memset(ersB,0,16); focus(ersB,15,1); click(); } text(180,by,14.5f,1,fg,1,"Forgot PIN?"); } else { text(180,by,16,1,fg,1,"Cancel"); if(tap(90,by-24,180,40)){ pinSt=0; pinApp=-1; click(); } }
   ALPHA=a;
 }
-static void lock_now(void){ if(app>=0){ app_leave(); app=-1; apSt=0; } unlocked=0; lockA=0; qsT=0; qs=0; dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; hd.on=0; renA=-1; sheetT=0; sheet=0; blur(); dirty=1; }
+static void lock_now(void){ ckE=0; ckWant=0; if(app>=0){ app_leave(); app=-1; apSt=0; } unlocked=0; lockA=0; qsT=0; qs=0; dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; hd.on=0; renA=-1; sheetT=0; sheet=0; blur(); dirty=1; }
 
 /* ---------- quick settings and the notification list ---------- */
 #ifdef PHONEAPP
@@ -333,7 +361,7 @@ static void qs_draw(void){
   float ph=QSH,a=ALPHA; ALPHA=a*.55f*clampf(qs,0,1); rect(0,0,W,H,0); ALPHA=a; float o=OY; char b[64];
   /* notifications under the panel */
   { static Scr ns; float y0=ph+8; ALPHA=a*smooth(qs*1.8f-.8f); Clip c=clip(0,y0,W,H-y0-6); if(nnt||XNN){ scroll(&ns,0,y0,W,H-y0,nnt*70+60+XNH); OY=o-ns.y; float y=y0+8; text(28,y+17,15,1,0xffffff,0,"Notifications"); if(button(238,y-4,98,32,"Clear",0)){ nnt=0; XCLEAR } y+=36; for(int i=0;i<nnt;i++){ int r=ntcard(i,16,y,328); if(r==1){ ALPHA=a; OY=o; unclip(c); ntopen(i); return; } if(r==2) break; y+=70; } XCARDS } else if(H-y0>70) text(180,y0+40,15,0,0xffffff,1,"No notifications"); unclip(c); ALPHA=a; }
-  OY=o+(qs-1)*ph; rrect(0,-60,W,ph+60,36,cBg); clockstr(b,lt%86400); utext(28,82,44,1,cFg,0,b); Date d=civil(lt/86400); dstr(b,d,2); utext(30,108,15,0,cSub,0,b);
+  OY=o+(qs-1)*ph; panel(0,-60,W,ph+60,36,cBg); clockstr(b,lt%86400); utext(28,82,44,1,cFg,0,b); Date d=civil(lt/86400); dstr(b,d,2); utext(30,108,15,0,cSub,0,b);
   if(batt>=0){ b[0]=0; cati(b,(int)(batt*100+.5f)); cat(b,"%"); utext(332,108,15,1,cSub,2,b); }
   static int torch;
   for(int i=0;i<8;i++){ float x=57+(i&3)*82,y=162+(i>>2)*92; int t=qt_at(i),v=t==0?sv.dark:t==1?sv.sound:t==2?warmNow():t==3?quietNow():t==4?torch:0; qt_draw(t,x,y,held(x-40,y-34,80,88)?28:31,v?cAcc:cSoft,v?cOn:cFg);
@@ -368,7 +396,14 @@ static void logo(float x,float y,float k,u32 c,u32 c2,u32 bg,float t){ /* t: 0..
   for(int i=0;i<3;i++){ float p=smooth(t*4-1.9f-i*.55f); if(p>0) disc(x+25*k,y-(31+i*21)*k,8.6f*k*p,i==2?c2:c); }
 }
 static int bright_(void){ return (int)((caps&CAP_LIGHT?1:sv.bright)*256); }
-static int warmOn; static void filter(void){
+#ifdef PHONEAPP
+#define FXGL glOK
+static int a_glass_on(void);
+#else
+#define FXGL 0
+static int a_glass_on(void){ return 0; }
+#endif
+static int warmOn; static void filter(void){ if(FXGL) return;
   static const u8 WG[3][2]={{225,165},{238,205},{205,115}}; const u8 *q_=WG[sv.x.nlS%3]; int m=bright_(),wm=warmOn,g=wm?m*q_[0]/256:m,b=wm?m*q_[1]/256:m; if(m>=255&&!wm) return; for(int i=0;i<nR;i++) for(int y=dR[i].y0;y<dR[i].y1;y++){ u32 *p=scr.px+y*scr.w+dR[i].x0; for(int n=dR[i].x1-dR[i].x0;n-->0;p++){ u32 c=*p; *p=((((c>>16)&255)*m>>8)<<16)|((((c>>8)&255)*g>>8)<<8)|((c&255)*b>>8); } }
 }
 
@@ -380,6 +415,18 @@ void os_key(int c){ if(kh-kt_<63){ kq[kh&63]=c; kh++; } }
 void os_battery(float level,int charging){ if(level!=batt||charging!=battCh){ batt=level; battCh=charging; dirty=1; } }
 /* phone buttons. 1 power tapped, 2 power held, 3 volume up, 4 volume down */
 void os_button(int k){ hwk=k; lastBtn=k; }
+/* ---------- the clock's own editor: a frame with a handle, as large as half the screen ---------- */
+static void ck_edit(void){
+  blit(&wal[1],0,0,W,H,0); u32 on=won(1); int o_=ion; float h=lockclock(sv.clk,on,wbg(1)); static float sy,sh; static int gr; float x1=ckbx+ckbw,y1=ckby+ckbh,py=H-306; (void)h;
+  if(ion&&press(x1-26,y1-26,56,56)){ In.own=O_SLIDER; gr=1; sy=In.y; sh=ckhNow(); if(!sv.x.y.clkh&&sv.clk>1) sh=sv.clk==2?224:sv.clk==3?170:250; } else if(ion&&press(ckbx,ckby,ckbw,ckbh)){ In.own=O_SLIDER; gr=2; sy=In.y; sh=sv.x.y.clky; }
+  if(ion&&In.own==O_SLIDER&&gr){ if(gr==1) sv.x.y.clkh=(short)clampf(sh+In.y-sy,40,H/2); else sv.x.y.clky=(short)clampf(sh+In.y-sy,-24,H*.30f); if(In.rel){ gr=0; changed(); } dirty=1; }
+  float a=ALPHA; ALPHA=a*.9f; for(int k=0;k<4;k++){ float w=k<2?ckbw+16:2.4f,hh=k<2?2.4f:ckbh+16; rrect(k==3?x1+8:ckbx-8,k==1?y1+8:ckby-8,w,hh,1.2f,on); } ALPHA=a; disc(x1+8,y1+8,13,cAcc); line(x1+4,y1+4,x1+12,y1+12,2.4f,cOn); line(x1+12,y1+6,x1+12,y1+12,2.4f,cOn); line(x1+6,y1+12,x1+12,y1+12,2.4f,cOn);
+  panel(8,py,344,298,34,cBg); tfit(24,py+30,16,1,cFg,0,200,"Clock"); if(button(236,py+10,100,36,"Done",1)){ ckE=0; changed(); return; }
+  for(int i=0;i<NCLK;i++){ float x=20+i*65; int s_=sv.clk==i; rrect(x,py+56,60,38,16,s_?cAcc:cSoft); tfit(x+30,py+80,13,1,s_?cOn:cFg,1,54,CKN[i]); if(tap(x,py+56,60,38)){ sv.clk=i; sv.x.y.clkh=0; changed(); click(); } }
+  static const char *M[2]={"Solid","Glass"},*T[4]={"Normal","Thin","Bold","Heavy"}; int q; if(sv.clk<2){ q=seg(py+102,2,M,sv.x.y.clkg); if(q>=0){ sv.x.y.clkg=q; changed(); } q=seg(py+158,4,T,sv.x.y.clkf&3); if(q>=0){ sv.x.y.clkf=q; changed(); } } else tfit(24,py+140,14,0,cSub,0,312,"Glass and stroke width work with the first two styles.");
+  u32 C[6]={on,accent_raw(),0xffd23f,0xff8f76,0x86dba9,0x7fb2ff}; for(int i=0;i<6;i++){ float x=52+i*51; int cur=i==0?0:i==1?1:(int)(C[i]|0x1000000); disc(x,py+236,15,C[i]); ring(x,py+236,15.5f,1,cSub); if(sv.clkcol==cur) ring(x,py+236,19,2.6f,cFg); if(tap(x-25,py+214,50,44)){ sv.clkcol=cur; changed(); click(); } }
+  tfit(24,py+278,13,0,cSub,0,220,"Drag the corner or the clock"); if(button(250,py+260,86,30,"Reset",0)){ sv.x.y.clkh=sv.x.y.clky=0; sv.x.y.clkf=sv.x.y.clkg=0; changed(); } ion=o_;
+}
 static void events(void){
   static u32 pm_; static float lx,ly;
   while(et!=eh){ Ev e=eq[et&255]; et++; dirty=1; lastTouch=now;
@@ -414,6 +461,7 @@ static int endframe(void){ navbar(); int ch=rec_end(); verify(); if(ch) filter()
 
 int os_frame(u32 ms,int local){
   dt=ms-now; now=ms; lt=local; for(int i=0;i<14;i++) if(nts[i].a[0]&&!nts[i].t) nts[i].t=lt; fdt=fmn(dt*.001f,.05f); events(); tBudget=1;
+  { static float vx,vy; float k=sv.x.y.gset[5]?(sv.x.y.gset[5]-1)/100.f:.6f; if(sv.x.rm) k=0; if(In.press){ gsid=-2; gsx=In.x; gsy=In.y; } float tx=0,ty=0; if(In.down&&k>0){ tx=clampf((In.x-In.sx)*.09f,-14,14)*k; ty=clampf((In.y-In.sy)*.09f,-14,14)*k; } if(glassOn&&(fab(tx-gspx)+fab(ty-gspy)+fab(vx)+fab(vy)>.15f)){ vx+=((tx-gspx)*300-vx*20)*fdt; vy+=((ty-gspy)*300-vy*20)*fdt; gspx+=vx*fdt; gspy+=vy*fdt; dirty=1; } else { gspx=tx; gspy=ty; vx=vy=0; if(!In.down) gsid=-1; } }      /* a pulled piece of glass stretches and swings back */
   while(kt_!=kh){ int c=kq[kt_&63]; kt_++; dirty=1; lastTouch=now; if(fBuf){ if(c=='\n'&&fBuf==qry) goKey=1; else typecp(c); } else if(app==A_CALC&&apSt==2){ if(c=='\n') ckey('='); else if(c==8) ckey('<'); else if(c==',') ckey('.'); else if((c>='0'&&c<='9')||isop(c)||c=='.'||c=='%'||c=='=') ckey(c); else if(c=='('||c==')') ckey('b'); } else if(pinSt&&c>='0'&&c<='9'&&pinN<4){ pinB[pinN++]=c; pinB[pinN]=0; } else if(pinSt&&c==8&&pinN) pinB[--pinN]=0; }
   if(hwk){ int k=hwk; hwk=0; dirty=1; lastTouch=now; if(k==1){ if(scrOff) scrOff=0; else { if(!setupOn) lock_now(); scrOff=1; } } else if(k==2){ scrOff=0; pmT=1; } else if(k==5||k==6){ redraw_=3; if(!setupOn&&unlocked) nav_do(k==6,pinSt||qs>0||pmT||rcT); } else { sv.sound=k==3; changed(); } if(caps&CAP_LIGHT) hal_light(scrOff?-1:(int)(sv.bright*100)); }
   if(nextApp>=0&&spA>=0&&apSt==2&&splitok(nextApp)){ int a=nextApp; nextApp=-1; if(a==spA) spFo=0; else if(a==app) spFo=1; else { int *q=spFo?&app:&spA; app_left(*q); *q=a; run_front(a); } blur(); dirty=1; }
@@ -432,7 +480,7 @@ int os_frame(u32 ms,int local){
 #ifdef PHONEAPP
   natx=natp=nabuf=0;
 #endif
-  dirty=anim=0; frames++; warmOn=warmNow(); target(&scr); OX=OY=0; ALPHA=1; ion=1; if(wallDirty) wallpaper_cache(); rec_begin(&scr,(u32)bright_()*8+(warmOn?1+sv.x.nlS%3:0));
+  dirty=anim=0; frames++; warmOn=warmNow(); target(&scr); OX=OY=0; ALPHA=1; ion=1; if(wallDirty) wallpaper_cache(); glassOn=a_glass_on(); rec_begin(&scr,(u32)bright_()*8+(warmOn?1+sv.x.nlS%3:0));
   u32 bt=now-bt0; u32 bbg=0x0b5351;
   if(offSt){ ease(&offA,1,8); if(offA>=1){ if(offSt==2){ restart(); if(!hal_power(1)){ offSt=0; offA=0; bt0=now; nrun=0; memset(thApp,0,sizeof thApp); lock_now(); page=pageT=0; dirty=1; } } else if(offSt==1){ restart(); hal_power(0); offSt=3; } }
     if(offSt==3){ rect(0,0,W,H,0); disc(180,H*.5f,4,0x2c2c2c); text(180,H*.5f+40,14,0,0x565656,1,"Tap to turn on"); if(In.tap){ offSt=0; offA=0; bt0=now; nrun=0; memset(thApp,0,sizeof thApp); lock_now(); page=pageT=0; } anim=1; return endframe(); } }
@@ -442,8 +490,8 @@ int os_frame(u32 ms,int local){
   if(caps&CAP_LOCKED&&!sv.x.askd&&unlocked&&!ringOn){ access_page(); return endframe(); }
 
   /* which layer gets the touches: the topmost one that is open */
-  enum { L_BASE, L_MENU, L_FOLD, L_SHEET, L_REN, L_DRAW, L_REC, L_PIN, L_QS, L_POWER, L_RING }; 
-  int top=ringOn?L_RING:pmT||pm>.01f?L_POWER:qsT||qs>0?L_QS:pinSt?L_PIN:rcT?L_REC:dwT?L_DRAW:renA>=0?L_REN:sheetT?L_SHEET:fo>=0?L_FOLD:mn.on&&!(In.down&&(int)(mn.t-In.t0)>=0)?L_MENU:L_BASE;   /* the press that opened the menu can still turn into a drag */
+  enum { L_BASE, L_MENU, L_FOLD, L_SHEET, L_REN, L_DRAW, L_REC, L_PIN, L_QS, L_POWER, L_CK, L_RING }; 
+  int top=ringOn?L_RING:ckE?L_CK:pmT||pm>.01f?L_POWER:qsT||qs>0?L_QS:pinSt?L_PIN:rcT?L_REC:dwT?L_DRAW:renA>=0?L_REN:sheetT?L_SHEET:fo>=0?L_FOLD:mn.on&&!(In.down&&(int)(mn.t-In.t0)>=0)?L_MENU:L_BASE;   /* the press that opened the menu can still turn into a drag */
   /* gestures that belong to the system come before the apps */
   int bshow=bannerT&&now-bannerT<4200&&nnt&&!ringOn&&qs<=0; if(bannerT&&now-bannerT>=4200&&!alarmN) bannerT=0; if(alarmN&&!ringOn&&bannerT) bshow=1; ease(&ban,bshow,14); if(bshow) anim=1;
   if(ban>.5f&&In.press&&In.sy<104&&nnt&&top!=L_RING){ int id=nts[0].app; alarmN=0; bannerT=0; In.press=0; In.own=O_SWIPE; if(unlocked&&id>=0){ ntdel(0); if(id==A_CAL){ cSel=lt/86400; cM=0; } open_app(id,(Box){16,30,328,66}); } }
@@ -485,8 +533,10 @@ int os_frame(u32 ms,int local){
   ion=L==L_PIN; pin_draw();
   ion=L==L_QS; if(qs>0) qs_draw();
   ion=L==L_POWER; power_draw();
+  ion=L==L_CK; if(ckE) ck_edit();
   ion=L==L_RING; if(ringOn) ring_draw();
-  if(ban>0&&nnt){ float o=OY; OY=(ban-1)*110; shadow(16,30,328,66,28,16,.3f); rrect(16,30,328,66,28,cCard); if(nts[0].app>=0) icon(nts[0].app,51,63,20); else { disc(51,63,20,cAcc); disc(51,63,7,cOn); } ufit(82,59,16,1,cFg,0,246,nts[0].a); if(nts[0].app>=0){ float e=ufit(82,79,13.5f,1,cSub,0,120,aname(nts[0].app)); if(nts[0].b[0]) ufit(e+7,79,13.5f,0,cSub,0,328-e-7,nts[0].b); } else ufit(82,79,14,0,cSub,0,246,nts[0].b); OY=o; }
+  fp_run(!unlocked&&sv.pinlen&&!sv.x.y.fpoff&&fpBad<5&&fpS<4);
+  if(ban>0&&nnt){ float o=OY; OY=(ban-1)*110; shadow(16,30,328,66,28,16,.3f); panel(16,30,328,66,28,cCard); if(nts[0].app>=0) icon(nts[0].app,51,63,20); else { disc(51,63,20,cAcc); disc(51,63,7,cOn); } ufit(82,59,16,1,cFg,0,246,nts[0].a); if(nts[0].app>=0){ float e=ufit(82,79,13.5f,1,cSub,0,120,aname(nts[0].app)); if(nts[0].b[0]) ufit(e+7,79,13.5f,0,cSub,0,328-e-7,nts[0].b); } else ufit(82,79,14,0,cSub,0,246,nts[0].b); OY=o; }
   if(bt<2500){ ALPHA=1-(bt-2000)/500.f; rect(0,0,W,H,bbg); logo(172,H*.45f,1.25f,0xffffff,0xff6b4a,bbg,1); utext(180,H*.45f+92,26,1,0xffffff,1,"DottiOS"); ALPHA=1; anim=1; }
   if(shot&&pm<=0&&qs<=0){ shot=0; Surf t={picb[2],0,0}; picId[2]=-1; int sh_=snap.h; snap.h=scr.h; if(!recFull) replay(&snap,0,0,scr.w,scr.h); half(recFull?&scr:&snap,&t); snap.h=sh_; int i=save_picture(&t,"Screenshot"); flash=1; if(i>0) notify(A_GALLERY,tr("Screenshot saved"),fnm(i),i); else notify(A_FILES,tr("Storage is full"),tr("Delete some files and try again"),0); }
   if(flash>0){ ease(&flash,0,9); ALPHA=flash*.8f; rect(0,0,W,H,0xffffff); ALPHA=1; }
@@ -498,6 +548,6 @@ static void os_resize_(void){ if(scr.w) os_resize(scr.w,scr.h); }
 void os_init(int w,int h,u32 seed){
   caps=hal_caps(); NAPPS=APPCOUNT; lang_init(); defaults(); Save *t=(Save*)picb[0]; int n=hal_load(0,t,sizeof *t);
   if(n>64&&t->magic==MAGIC&&t->ver==2&&n<=(int)sizeof sv){ memcpy(&sv,t,n); if(n<=(int)__builtin_offsetof(Save,x)) sv.x.v=2; sv.size=sizeof sv; } else if(n>0&&migrate1((Save1*)t,n)) changed();
-  if(sv.bpm<60) sv.bpm=108; sv.bright=clampf(sv.bright,.25f,1); if(sv.lang<0||sv.lang>2) sv.lang=0; if(sv.clk<0||sv.clk>=NCLK) sv.clk=0; disk_load(); rs=seed|1; if(sv.seen<1&&sv.setup){ sv.seen=1; for(int a=18;a<23&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,2,0,0,0}; notify(A_HELP,tr("5 new apps"),tr("Converter, Habits, Tumble, Pairs and Help"),0); changed(); } int newer=sv.seen<2&&sv.setup; sv.seen=2; if(newer){ for(int a=23;a<A_PHONE&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,3,0,0,0}; notify(A_STORE,tr("New apps"),tr("Maps, Store and more are on your last page"),0); changed(); } if(sv.x.v<5){ sv.x.v=5; if(sv.setup&&caps&CAP_PHONE) for(int a=A_PHONE;a<=A_CAM&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,0,0,0,0}; if(sv.setup) notify(A_SET,tr("DottiOS 0.5 is ready"),tr("Your notes and settings are still here"),0); changed(); } if(sv.x.nth<0||sv.x.nth>6) sv.x.nth=0; for(int i=0;i<MAXAPP;i++){ sv.x.nm[i][23]=0; sv.x.ipic[i][39]=0; } sv.x.lkmsg[43]=0; apps_init(); theme(); os_resize(w,h); if(!sv.setup) setup_start(); if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100));
+  if(sv.bpm<60) sv.bpm=108; sv.bright=clampf(sv.bright,.25f,1); if(sv.lang<0||sv.lang>2) sv.lang=0; if(sv.clk<0||sv.clk>=NCLK) sv.clk=0; disk_load(); rs=seed|1; if(sv.seen<1&&sv.setup){ sv.seen=1; for(int a=18;a<23&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,2,0,0,0}; notify(A_HELP,tr("5 new apps"),tr("Converter, Habits, Tumble, Pairs and Help"),0); changed(); } int newer=sv.seen<2&&sv.setup; sv.seen=2; if(newer){ for(int a=23;a<A_PHONE&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,3,0,0,0}; notify(A_STORE,tr("New apps"),tr("Maps, Store and more are on your last page"),0); changed(); } if(sv.x.v<5){ sv.x.v=5; if(sv.setup&&caps&CAP_PHONE) for(int a=A_PHONE;a<=A_CAM&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,0,0,0,0}; if(sv.setup) notify(A_SET,tr("DottiOS 0.6 is ready"),tr("Your notes and settings are still here"),0); changed(); } if(sv.x.nth<0||sv.x.nth>6) sv.x.nth=0; for(int i=0;i<MAXAPP;i++){ sv.x.nm[i][23]=0; sv.x.ipic[i][39]=0; } sv.x.lkmsg[43]=0; apps_init(); theme(); os_resize(w,h); if(!sv.setup) setup_start(); if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100));
 }
 u32 *os_fb(void){ return scr.px; }

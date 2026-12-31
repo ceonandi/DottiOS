@@ -1,0 +1,4 @@
+#pragma once
+typedef void *EGLDisplay,*EGLContext,*EGLSurface,*EGLConfig; typedef int EGLint; typedef unsigned EGLBoolean;
+enum { EGL_ALPHA_SIZE=0x3021,EGL_BLUE_SIZE,EGL_GREEN_SIZE,EGL_RED_SIZE,EGL_SURFACE_TYPE=0x3033,EGL_NONE=0x3038,EGL_RENDERABLE_TYPE=0x3040,EGL_HEIGHT=0x3056,EGL_WIDTH };
+EGLDisplay eglGetPlatformDisplay(unsigned,void*,const long*); EGLBoolean eglInitialize(EGLDisplay,EGLint*,EGLint*); EGLBoolean eglChooseConfig(EGLDisplay,const EGLint*,EGLConfig*,EGLint,EGLint*); EGLContext eglCreateContext(EGLDisplay,EGLConfig,EGLContext,const EGLint*); EGLSurface eglCreatePbufferSurface(EGLDisplay,EGLConfig,const EGLint*); EGLBoolean eglMakeCurrent(EGLDisplay,EGLSurface,EGLSurface,EGLContext); EGLBoolean eglDestroySurface(EGLDisplay,EGLSurface); EGLBoolean eglDestroyContext(EGLDisplay,EGLContext); EGLint eglGetError(void);

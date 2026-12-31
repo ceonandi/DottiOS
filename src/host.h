@@ -14,3 +14,5 @@ unsigned *os_xbuf(int slot); int os_xmax(void); void os_xpic(int node,int slot,i
 unsigned char *os_buf(void); int os_bufsize(void); unsigned char *os_big(void); int os_bigsize(void); void os_rec(int n); void os_micfail(void); void os_import(int kind,int w,int h,int n); void os_xspace(void);
 int a_frame(unsigned ms,int local); int a_idle(int used); int a_nrect(int **r); unsigned *a_pixels(int *w,int *h); int a_video(void); void a_redraw(void); int a_thumb(void); void a_caps(int c); void a_name(const char *k);
 void a_root(int v,const char *path); void a_gone(int v); int a_gen(void); int a_merge(int v,Scan *s,int gen,int last); void a_media(int st,int pos,int dur); void a_scanning(int on);
+#include "gl.h"
+void a_gl(int on); void a_glms(float ms,int q); void a_gframe(GFrame *f);

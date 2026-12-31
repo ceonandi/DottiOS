@@ -15,6 +15,10 @@ static void xsync(int force){ static u32 last; static int tr0; xpack(); if(kbSys
   static char b[9000]; b[0]=0; for(int i=0;i<sv.nal;i++) if(sv.al[i].on&&slen(b)<8000){ cat(b,"A\t"); cati(b,i); cat(b,"\t"); cati(b,sv.al[i].h*60+sv.al[i].m); cat(b,"\t"); cati(b,sv.al[i].days&127); cat(b,"\t"); cat(b,sv.al[i].t); cat(b,"\n"); }
   for(int i=0;i<sv.ntd;i++) if(sv.td[i].due>lt&&!sv.td[i].done&&slen(b)<8700){ cat(b,"T\t"); cati(b,i); cat(b,"\t"); cati(b,sv.td[i].due); cat(b,"\t0\t"); cat(b,sv.td[i].t); cat(b,"\n"); } if(tmRun){ cat(b,"R\t0\t"); cati(b,(int)(tmEnd-now)); cat(b,"\t0\t"); cat(b,"\n"); } h_java(225,0,0,b); }
 void os_feed(int k,char *d){ dirty=1; const char *p=d;
+#ifdef DTEST
+  if(k==99){ char c[20]; p=cell(p,c,20); int v=xnum(p); if(seq(c,"dk")) sv.x.y.dk=v; if(seq(c,"clkh")) sv.x.y.clkh=v; if(seq(c,"clkg")) sv.x.y.clkg=v; if(seq(c,"clkf")) sv.x.y.clkf=v; if(seq(c,"clk")) sv.clk=v; if(seq(c,"wall")) sv.wallH=sv.wallL=v; if(seq(c,"dark")) sv.mode=v; if(seq(c,"gl")) sv.x.y.gl=v; if(seq(c,"lang")){ sv.lang=v; } if(seq(c,"lock")) lock_now(); if(seq(c,"home")){ app=-1; apSt=0; dwT=0; dw=0; rcT=0; qsT=0; qs=0; blur(); } if(seq(c,"go")) go(v); if(seq(c,"page")) pageT=v; if(seq(c,"pin")){ sv.pinlen=v?4:0; sv.pinh=pinhash("1234"); } if(seq(c,"cksz")){ /* where things are */ } relook(); }
+  if(k==98){ static char b[2000]; b[0]=0; for(int i=0;i<nrt;i++) if(rt[i].type==1){ cati(b,rt[i].id); cat(b,","); } else if(rt[i].type==2) for(int q=0;q<sv.fold[rt[i].id].n;q++){ cati(b,sv.fold[rt[i].id].app[q]); cat(b,","); } else { cat(b,"w"); cati(b,rt[i].id); cat(b,","); } h_java(999,0,0,b); }
+#endif
   if(k==1) pgset(d); else if(k==2) xapps(d);
   else if(k==3){ static Xn o[40]; int m=nxn; memcpy(o,xn,sizeof o); nxn=0; while(*p&&nxn<40){ Xn *n=xn+nxn; char c[24]; memset(n,0,sizeof *n); p=cell(p,c,24); n->id=xnum(c); p=cell(p,c,24); n->app=-1; { u32 h=xhex(c); for(int i=0;i<XN;i++) if(h&&xr()->h[i]==h) n->app=XB+i; } p=cell(p,c,24); n->t=xnum(c); p=cell(p,c,24); n->fl=(u8)xnum(c); p=cell(p,n->ap,32); p=cell(p,n->a,80); p=cell(p,n->b,200); while(*p&&*p!='\n') p++; if(*p) p++; for(int i=0;i<m;i++) if(o[i].id==n->id){ n->dx=o[i].dx; n->gone=o[i].gone; } nxn++; } }
   else if(k==4){ for(int i=0;i<12&&*p;i++){ char c[16]; p=cell(p,c,16); xst[i]=xnum(c); } char c[16]; p=cell(p,c,16); u32 h=xhex(c); xdef=-1; for(int i=0;i<XN;i++) if(h&&xr()->h[i]==h) xdef=XB+i; }
@@ -33,12 +37,17 @@ void os_feed(int k,char *d){ dirty=1; const char *p=d;
   else if(k==17){ /* which widgets are on the screens, so Android knows what to draw */ char b[200]={0}; for(int i=0;i<sv.nhome;i++) if(sv.home[i].type==3&&sv.home[i].id>=NWG){ int s=sv.home[i].id-NWG; cati(b,s); cat(b,"\t"); cati(b,xr()->wid[s]); cat(b,"\t"); cati(b,sv.home[i].h); cat(b,"\n"); } h_java(253,(int)(cellh()*2),0,b); }
   else if(k==18){ int v=xnum(d); kbIme=v>0?v/S:280; }
   else if(k==19){ char c[16]; p=cell(p,c,16); int ok=xnum(c),*q=(int*)qbuf; memset(qbuf,0,600); if(ok){ for(int i=0;i<34;i++){ p=cell(p,c,16); q[i]=xnum(c); } int n=slen(p); if(n>80)n=80; memcpy(qbuf+512,p,n); } os_wx(ok); }
+  else if(k==23) fp_said(xnum(d));
   else if(k==20){ if(kbSys) blur(); }
   else if(k==21){ char c[12]; p=cell(p,c,12); notify(xnum(c),tr(p),"",0); }
   else if(k==22){ if(app>=0) nextApp=xnum(d); else switch_app(xnum(d)); }
 }
 /* the words and buttons on the screen, for a screen reader: x y w h, 1 when it can be tapped, the words */
-int os_nodes(char *o,int max){ int n=0; o[0]=0; static u8 used_[400]; memset(used_,0,sizeof used_);
+int os_nodes(char *o,int max){ int n=0; o[0]=0;
+#ifdef DTEST
+  if(!unlocked){ cat(o,"LOCK\n"); n=5; }
+#endif
+  static u8 used_[400]; memset(used_,0,sizeof used_);
   #define NODE(X,Y,W_,H_,B) { char b[80]={0}; cati(b,(int)(X)); cat(b,"\t"); cati(b,(int)(Y)); cat(b,"\t"); cati(b,(int)(W_)); cat(b,"\t"); cati(b,(int)(H_)); cat(b,B?"\t1\t":"\t0\t"); int k=slen(b); if(n+k+2>=max) return n; memcpy(o+n,b,k); n+=k; }
   for(int i=0;i<natp;i++){ int any=0; for(int j=0;j<natx;j++){ float cx=atx[j].x+atx[j].w/2,cy=atx[j].y+atx[j].h/2; if(used_[j]||cx<atp[i].x||cx>atp[i].x+atp[i].w||cy<atp[i].y||cy>atp[i].y+atp[i].h) continue; if(!any){ NODE(atp[i].x,atp[i].y,atp[i].w,atp[i].h,1) any=1; } else o[n++]=' '; used_[j]=1; const char *s=abuf+atx[j].s; int k=slen(s); if(n+k+2>=max) break; memcpy(o+n,s,k); n+=k; } if(!any){ NODE(atp[i].x,atp[i].y,atp[i].w,atp[i].h,1) const char *s="Button"; memcpy(o+n,s,6); n+=6; } o[n++]='\n'; }
   for(int j=0;j<natx;j++) if(!used_[j]){ NODE(atx[j].x,atx[j].y,atx[j].w,atx[j].h,0) const char *s=abuf+atx[j].s; int k=slen(s); if(n+k+2>=max) break; memcpy(o+n,s,k); n+=k; o[n++]='\n'; } o[n]=0; return n; }

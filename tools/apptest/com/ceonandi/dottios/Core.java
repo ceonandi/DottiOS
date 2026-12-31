@@ -21,6 +21,22 @@ final class Core {
   static boolean is(String p) { return new File(p).exists(); }
   static void rest(int ms) { for (int i = 0; i < ms / 50; i++) { try { Thread.sleep(50); } catch (InterruptedException e) { } run(48); } }
   static void page(String s) { feed(1, b(s)); run(300); }
+  static void set(String k, int v) { feed(99, b(k + "\t" + v)); run(400); }
+  static Set<String> apps() { ops.clear(); feed(98, b("")); String x = ops.get(0); return new TreeSet<>(Arrays.asList(x.substring(x.lastIndexOf(':') + 1).split(","))); }
+  /** what is new in 0.6 */
+  static void six() throws Exception {
+    set("wall", 2); set("home", 1); pict("s_home"); int hh = H / 2; Set<String> all = apps(); System.out.println(all.size() + " things on the home screens");
+    for (int m : new int[]{1, 3, 2, 0, 2, 3, 1, 0}) { set("dk", m); run(300); pict("s_dock" + m); Set<String> x = apps(); Set<String> y = new TreeSet<>(all); y.removeAll(x); must(y.isEmpty(), "dock mode " + m + " keeps every app " + y); }
+    set("dk", 3); set("page", 2); run(900); pict("s_float2"); set("page", 0); set("dk", 0);
+    set("clk", 1); for (int l = 0; l < 3; l++) { set("lang", l); for (int s : new int[]{40, 200, 402}) { set("clkh", s); set("clkg", s == 402 ? 1 : 0); set("lock", 1); run(600); pict("s_ck" + l + "_" + s); touch(0, 360, 1300); run(16); touch(1, 360, 700); run(16); touch(2, 360, 300); run(900); } } set("lang", 0);
+    set("clkh", 230); set("lock", 1); run(500); touch(0, 360, 400); run(700); touch(2, 360, 400); run(500); pict("s_ckedit"); tap(286, hh - 278); run(500);
+    // fingerprint: a wrong finger, the right one, five wrong ones, then only the PIN
+    ops.clear(); set("pin", 1); set("lock", 1); run(500); must(ops.contains("270:1:0:"), "the reader is asked as soon as the screen is locked"); feed(23, b("0")); run(300); pict("s_fp"); feed(23, b("2")); run(300); pict("s_fp2"); must(locked(), "a wrong finger does not open"); feed(23, b("1")); run(900); must(!locked(), "the right finger opens"); pict("s_fpok");
+    set("lock", 1); run(400); for (int i = 0; i < 5; i++) { feed(23, b("2")); run(200); } feed(23, b("1")); run(600); must(locked(), "after five wrong fingers the right one is refused too"); drag(180, 700, 180, 200); pict("s_pin");
+    for (int[] q : new int[][]{{0, 0}, {1, 0}, {2, 0}, {0, 1}}) tap(180 + (q[0] - 1) * 88, Math.max(74, (hh - 530) * .5 + 44) + 58 + 34 + 38 + q[1] * 78); run(900); must(!locked(), "the PIN opens"); must(ops.stream().anyMatch(x -> x.startsWith("271")), "the PIN allows fingers again"); set("pin", 0);
+    set("clkh", 0); set("clkg", 0); set("clk", 0); set("home", 1); open("settings"); set("go", 24); run(500); pict("s_glass"); drag(180, 239, 215, 262); pict("s_glass2"); set("home", 1); set("dark", 1); pict("s_dark"); drag(180, 5, 180, 500); run(400); pict("s_darkqs"); button(5); run(300); set("home", 1); set("dark", 0);
+  }
+  static boolean locked() { return new String(nodes(), StandardCharsets.UTF_8).startsWith("LOCK"); }
   static void phone() throws Exception { int hh = H / 2; StringBuilder s = new StringBuilder(); String[] N = {"Chrome", "Brave", "Gmail", "YouTube", "Maps", "Spotify", "Instagram", "Discord", "Telegram", "Play Store", "Photos", "Netflix", "Émile’s app", "Зебра"}; for (int i = 0; i < N.length; i++) s.append("com.x" + i + "/.A\t0\t" + N[i] + "\n"); feed(2, b(s.toString())); run(300);
     for (int i = 0; i < N.length; i++) { BufferedImage m = new BufferedImage(96, 96, BufferedImage.TYPE_INT_RGB); java.awt.Graphics2D g = m.createGraphics(); g.setColor(java.awt.Color.getHSBColor(i / 14f, .7f, .9f)); g.fillRect(0, 0, 96, 96); g.setColor(java.awt.Color.WHITE); g.fillOval(28, 28, 40, 40); icon(i, m.getRGB(0, 0, 96, 96, null, 0, 96)); }
     int h = 0x811c9dc5; for (char c : "com.x2/.A".toCharArray()) h = (h ^ c) * 16777619; h |= 1; feed(4, b("1\t1\t0\t1\t0\t0\t1\t1\t1\t0\t2\t0\t" + Integer.toHexString(h))); feed(3, b("1\t" + Integer.toHexString(h) + "\t1799000000\t3\tGmail\tAnna 😀\tSee you at 6? Привет\n2\t0\t1799000000\t0\tSystem\tUSB debugging\tTap to turn off\n"));
@@ -50,7 +66,7 @@ final class Core {
     tap(318, r1); tap(42, hh - 60); run(400); tap(34, 62); run(300); pict("a_up"); tap(150, 134 + 6 + 66 * 2 + 29); run(500); pict("a_indocs"); tap(235, hh - 54); run(1500); pict("a_copied"); must(is(R + "/Documents/poster.png") && is(R + "/Download/poster.png"), "copied");
     tap(318, r1); tap(42 + 69 * 3, hh - 60); run(500); pict("a_more"); home();
     open("paint"); drag(60, 200, 300, 420); tap(310, 67); run(900); home(); open("20261230_000000"); run(900); tap(318, 62); run(1200); pict("a_heart"); home();
-    phone();
+    phone(); six();
     must(true, "end"); flush(); System.exit(n > 0 ? 1 : 0);
   }
 }

@@ -12,6 +12,8 @@ final class Core {
     static native int frame(int ms, int local);
     static native int idle(int used);
     static native int present();
+    static native void tilt(float x, float y);
+    static native float gpu();
     static native void surface(android.view.Surface s);
     static native void resize(int w, int h);
     static native void touch(int t, float x, float y);

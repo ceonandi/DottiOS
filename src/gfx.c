@@ -72,7 +72,7 @@ static void span(u32 *row,int a,int b,u32 c,int al){
    While RECORD is on, drawing calls for the screen are written down instead of drawn. At the end of the
    frame every small tile gets a fingerprint of the calls that touch it. Tiles whose fingerprint did not
    change since the last frame are left alone, and the calls are replayed for the rest. */
-enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE, C_FB };
+enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE, C_FB, C_GLASS };
 typedef struct { int k; short x0,y0,x1,y1; u32 c; float a[7],S,ox,oy,al; int i,j; Surf s; } Cmd;
 #ifdef BARE
 #define NCMD 5000
@@ -83,6 +83,14 @@ typedef struct { int k; short x0,y0,x1,y1; u32 c; float a[7],S,ox,oy,al; int i,j
 #define TCY 26
 static Cmd cmds[NCMD]; static int ncmd,RECORD,recFull; static Surf *recT; static float farena[8192]; static int nfa;
 static u32 th0[TCX*TCY],th1[TCX*TCY],recSeed; static int allDirty=1;
+#include "gl.h"
+/* Glass: the core only says where it lies. What is drawn before it is one layer, what is drawn after it another, and the graphics chip puts the glass in between.
+   A layer above glass has to know how see-through each pixel is. The drawing code only knows solid colours, so such a layer is painted twice, on black and on white, and the difference gives it away. */
+static int glassOn,lvR=-1,nlv=1; static u8 lvOf[NCMD]; static u32 gflat=0xffffff;
+#ifdef PHONEAPP
+static u32 *layp[GLAY]; static u32 *lt0,*lt1; void *h_map(long n); static float gset_[8]; static int gmode_; static int glOK; static float gperf;
+static int glmem(void){ if(!lt0){ long n=720L*2400*4; for(int i=1;i<GLAY;i++) layp[i]=h_map(n); lt0=h_map(n); lt1=h_map(n); } return lt0&&lt1&&layp[GLAY-1]; }
+#endif
 typedef struct { int x0,y0,x1,y1; } IR; static IR dR[TCX*TCY]; static int nR;      /* what changed in the last frame, in pixels */
 static void rec_overflow(void);
 static Cmd *rec(int k,float x0,float y0,float x1,float y1){
@@ -91,6 +99,17 @@ static Cmd *rec(int k,float x0,float y0,float x1,float y1){
 }
 #define RECORDING (RECORD&&T==recT&&(ncmd<NCMD&&nfa<7600||(rec_overflow(),0)))
 
+static float gspx,gspy,gsvx,gsvy,gsx,gsy; static int gsid=-1,gsn;               /* the pull of a finger on glass: a spring */
+static int lum8(u32 c){ return ((c>>16&255)*3+(c>>8&255)*6+(c&255))/10; }
+/* glass made of strokes, for the digits of the clock. seg: x0 y0 x1 y1 of each stroke, th: half its width */
+static int glass_strokes(const float *seg,int n,float th,u32 fg,u32 solid){ if(!glassOn||!RECORD||T!=recT||recFull||ALPHA<=.02f||!RECORDING||n>64) return 0; float a=1e9f,b=1e9f,c=-1e9f,d=-1e9f; u32 h=2166136261u; for(int i=0;i<n*2;i++){ a=fmn(a,seg[i*2]); c=fmx(c,seg[i*2]); b=fmn(b,seg[i*2+1]); d=fmx(d,seg[i*2+1]); }
+  a-=th; b-=th; c+=th; d+=th; float q=14*S; Cmd *m=rec(C_GLASS,ifl((a+OX)*S)-q,ifl((b+OY)*S)-q,ifl((c+OX)*S)+q,ifl((d+OY)*S)+q); if(!m) return 1; m->a[0]=a; m->a[1]=b; m->a[2]=c-a; m->a[3]=d-b; m->a[4]=th; m->i=lum8(fg)>128; m->c=solid; m->j=n; m->s.w=nfa; for(int i=0;i<n*4;i++){ farena[nfa++]=seg[i]; h=(h^*(const u32*)(seg+i))*16777619u; } m->s.gen=h; return 1; }
+/* returns 0 when there is no glass: the caller paints its solid shape. fg: the colour of the words that will be on it */
+static int glass(float x,float y,float w,float h,float r,u32 fg,u32 solid){
+  if(!glassOn||!RECORD||T!=recT||recFull||ALPHA<=.02f) return 0; int id=gsn++; if(gsid==-2&&gsx>=x+OX&&gsx<x+w+OX&&gsy>=y+OY&&gsy<y+h+OY&&w<340) gsid=id;
+  if(gsid==id){ float a=gspx,b=gspy; if(a<0){ x+=a; w-=a; h+=a*.12f; y-=a*.06f; } else { w+=a; h-=a*.12f; y+=a*.06f; } if(b<0){ y+=b; h-=b; w+=b*.12f; x-=b*.06f; } else { h+=b; w-=b*.12f; x+=b*.06f; } }
+  if(r>w/2) r=w/2; if(r>h/2) r=h/2; if(!RECORDING) return 0; float q=14*S; Cmd *m=rec(C_GLASS,ifl((x+OX)*S)-q,ifl((y+OY)*S)-q,ifl((x+w+OX)*S)+q,ifl((y+h+OY)*S)+q); if(m){ m->a[0]=x; m->a[1]=y; m->a[2]=w; m->a[3]=h; m->a[4]=r; m->i=lum8(fg)>128; m->c=solid; } return 1;
+}
 /* Rounded rectangle, smooth edges */
 static float RK=1;                                     /* corner setting: 1 round .. 0 sharp. Circles, icons and small parts keep their shape */
 static inline float rkd(float w,float h,float r){ return RK>=1||w<44||h<26||(w==h&&r*2>=w-.02f)?r:r*RK; }
@@ -355,9 +374,9 @@ static void shape(int k,float cx,float cy,float r,u32 c);
 static void replay(Surf *t,float x0,float y0,float x1,float y1){
   Surf *ot=T; float s=S,ox=OX,oy=OY,al=ALPHA; int st=blitStride,r=RECORD; Clip o={CX0,CY0,CX1,CY1}; RECORD=0; T=t; float rk0=RK; RK=1;
   /* anything under the last opaque block that covers this whole area cannot be seen */
-  int i0=0; for(int i=ncmd-1;i>0;i--){ Cmd *m=cmds+i; if(m->k==C_RECT&&m->al>=1&&m->a[4]*m->S<1&&m->x0<=x0&&m->y0<=y0&&m->x1>=x1&&m->y1>=y1&&(m->a[0]+m->ox)*m->S<=x0+.01f&&(m->a[1]+m->oy)*m->S<=y0+.01f&&(m->a[0]+m->a[2]+m->ox)*m->S>=x1-.01f&&(m->a[1]+m->a[3]+m->oy)*m->S>=y1-.01f){ i0=i; break; } }
-  for(int i=i0;i<ncmd;i++){ Cmd *m=cmds+i; if(m->x0>=x1||m->x1<=x0||m->y0>=y1||m->y1<=y0) continue; S=m->S; OX=m->ox; OY=m->oy; ALPHA=m->al; CX0=fmx(x0,m->x0); CY0=fmx(y0,m->y0); CX1=fmn(x1,m->x1); CY1=fmn(y1,m->y1); float *a=m->a;
-    switch(m->k){ case C_RECT: rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RING: ring(a[0],a[1],a[2],a[3],m->c); break; case C_LINE: line(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_SHADOW: shadow(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); break;
+  int i0=0; if(lvR<=0) for(int i=ncmd-1;i>0;i--){ Cmd *m=cmds+i; if((lvR<0||!lvOf[i])&&m->k==C_RECT&&m->al>=1&&m->a[4]*m->S<1&&m->x0<=x0&&m->y0<=y0&&m->x1>=x1&&m->y1>=y1&&(m->a[0]+m->ox)*m->S<=x0+.01f&&(m->a[1]+m->oy)*m->S<=y0+.01f&&(m->a[0]+m->a[2]+m->ox)*m->S>=x1-.01f&&(m->a[1]+m->a[3]+m->oy)*m->S>=y1-.01f){ i0=i; break; } }
+  for(int i=i0;i<ncmd;i++){ Cmd *m=cmds+i; if(m->x0>=x1||m->x1<=x0||m->y0>=y1||m->y1<=y0||(lvR>=0&&(lvOf[i]!=lvR||m->k==C_GLASS))) continue; S=m->S; OX=m->ox; OY=m->oy; ALPHA=m->al; CX0=fmx(x0,m->x0); CY0=fmx(y0,m->y0); CX1=fmn(x1,m->x1); CY1=fmn(y1,m->y1); float *a=m->a;
+    switch(m->k){ case C_GLASS: if(m->j){ const float *q=farena+m->s.w; for(int k=0;k<m->j;k++) line(q[k*4],q[k*4+1],q[k*4+2],q[k*4+3],a[4]*2,m->c); } else rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RECT: rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RING: ring(a[0],a[1],a[2],a[3],m->c); break; case C_LINE: line(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_SHADOW: shadow(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); break;
       case C_BLIT: blitStride=m->i; blit(&m->s,a[0],a[1],a[2],a[3],a[4]); blitStride=0; break; case C_CHAR: gput(a[0],a[1],a[2],m->i,m->c,m->j); break; 
 #ifdef PHONEAPP
       case C_FB: fbput(a[0],a[1],a[2],m->c,m->i); break;
@@ -367,16 +386,38 @@ static void replay(Surf *t,float x0,float y0,float x1,float y1){
 }
 /* too much on screen to write down: draw this frame the plain way */
 static void rec_overflow(void){ RECORD=0; replay(recT,0,0,recT->w,recT->h); ncmd=nfa=0; recFull=1; }
-static void rec_begin(Surf *t,u32 seed){ recT=t; RECORD=1; ncmd=nfa=recFull=0; if(seed!=recSeed){ recSeed=seed; allDirty=1; } }
+static void rec_begin(Surf *t,u32 seed){ gsn=0; recT=t; RECORD=1; ncmd=nfa=recFull=0; if(seed!=recSeed){ recSeed=seed; allDirty=1; } }
 static int tilex(int i){ return recT->w*i/TCX; } static int tiley(int i){ return recT->h*i/TCY; }
 /* work out what changed and draw it. fills dR; returns how many areas */
+#define GCX 40
+#define GCY 90
+static u8 gnA[GCX*GCY],glA[GCX*GCY];                                  /* highest layer so far in each small square: of drawings, and of glass */
+static void levels(void){ nlv=1; if(!glassOn||recFull) return; int any=0; for(int i=0;i<ncmd;i++) any|=cmds[i].k==C_GLASS; if(!any){ memset(lvOf,0,ncmd); return; } memset(gnA,0,sizeof gnA); memset(glA,0,sizeof glA); float qx=(float)GCX/recT->w,qy=(float)GCY/recT->h;
+  for(int i=0;i<ncmd;i++){ Cmd *m=cmds+i; float x0=m->x0,y0=m->y0,x1=m->x1,y1=m->y1; int gl=m->k==C_GLASS; if(gl){ x0=fmx(x0,(m->a[0]+m->ox)*m->S); y0=fmx(y0,(m->a[1]+m->oy)*m->S); x1=fmn(x1,(m->a[0]+m->a[2]+m->ox)*m->S); y1=fmn(y1,(m->a[1]+m->a[3]+m->oy)*m->S); }
+    int a=(int)(x0*qx),b=(int)(y0*qy),c=(int)((x1-1)*qx),d=(int)((y1-1)*qy),l=0; if(a<0)a=0; if(b<0)b=0; if(c>GCX-1)c=GCX-1; if(d>GCY-1)d=GCY-1;
+    if(!gl&&a==0&&b==0&&c==GCX-1&&d==GCY-1&&nlv==1){ lvOf[i]=0; continue; }
+    for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ int q=y*GCX+x,u=gl?fmx(gnA[q]+1,glA[q]):gnA[q]>glA[q]?gnA[q]:glA[q]; if(u>l) l=u; }
+    if(gl&&l>=GLAY){ m->k=C_RECT; gl=0; l=GLAY-1; } lvOf[i]=(u8)l; if(l>=nlv) nlv=l+1; for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ u8 *q=(gl?glA:gnA)+y*GCX+x; if(l>*q) *q=(u8)l; } } }
+#ifdef PHONEAPP
+/* paints one area of the layers above the first */
+static void layers(int x0,int y0,int x1,int y1){ int w=recT->w; Surf a={lt0,w,recT->h},b={lt1,w,recT->h};
+  for(int k=1;k<nlv;k++){ u32 *o=layp[k]; int any=0; for(int i=0;i<ncmd&&!any;i++) any=lvOf[i]==k&&cmds[i].k!=C_GLASS&&cmds[i].x0<x1&&cmds[i].x1>x0&&cmds[i].y0<y1&&cmds[i].y1>y0;
+    for(int y=y0;y<y1;y++){ if(!any){ for(int x=x0;x<x1;x++) o[y*w+x]=0; continue; } for(int x=x0;x<x1;x++){ lt0[y*w+x]=0; lt1[y*w+x]=0xffffff; } } if(!any) continue;
+    lvR=k; replay(&a,x0,y0,x1,y1); replay(&b,x0,y0,x1,y1); lvR=-1;
+    for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++){ u32 p=lt0[y*w+x],q=lt1[y*w+x]; int d=(int)(q>>8&255)-(int)(p>>8&255),e=(int)(q&255)-(int)(p&255); if(e<d) d=e; int al=255-(d<0?0:d); int m=p>>16&255; if((int)(p>>8&255)>m) m=p>>8&255; if((int)(p&255)>m) m=p&255; if(al<m) al=m; o[y*w+x]=(u32)al<<24|(p&0xffffff); } }
+}
+#endif
 static int rec_end(void){
+  levels();
   RECORD=0; nR=0; if(recFull){ dR[nR++]=(IR){0,0,recT->w,recT->h}; allDirty=1; return 1; }
   for(int i=0;i<TCX*TCY;i++) th1[i]=2166136261u; float tw=TCX/(float)recT->w,tht=TCY/(float)recT->h;
-  for(int i=0;i<ncmd;i++){ Cmd *m=cmds+i; const u32 *w=(const u32*)m; u32 h=2166136261u; for(unsigned q=0;q<sizeof(Cmd)/4;q++){ if(m->k==C_POLY&&q==(unsigned)((u8*)&m->i-(u8*)m)/4) continue; h=(h^w[q])*16777619u; h^=h>>15; }
+  for(int i=0;i<ncmd;i++){ Cmd *m=cmds+i; const u32 *w=(const u32*)m; u32 h=2166136261u^(glassOn?lvOf[i]*0x9e3779b9u:0); for(unsigned q=0;q<sizeof(Cmd)/4;q++){ if(m->k==C_POLY&&q==(unsigned)((u8*)&m->i-(u8*)m)/4) continue; if(m->k==C_GLASS&&q==(unsigned)((u8*)&m->s.w-(u8*)m)/4) continue; h=(h^w[q])*16777619u; h^=h>>15; }
     int a=(int)(m->x0*tw),b=(int)((m->x1-1)*tw)+1,c=(int)(m->y0*tht),d=(int)((m->y1-1)*tht)+1; if(a>0&&tilex(a)>m->x0) a--; if(c>0&&tiley(c)>m->y0) c--; if(b>=TCX) b=TCX-1; if(d>=TCY) d=TCY-1;
     for(int y=c;y<=d;y++) if(tiley(y)<m->y1&&tiley(y+1)>m->y0) for(int x=a;x<=b;x++) if(tilex(x)<m->x1&&tilex(x+1)>m->x0){ u32 *t=th1+y*TCX+x; *t=(*t^h)*16777619u; *t^=*t>>13; } }
   static u8 dt_[TCX*TCY]; for(int i=0;i<TCX*TCY;i++){ dt_[i]=allDirty||th0[i]!=th1[i]; th0[i]=th1[i]; } allDirty=0;
   for(int y=0;y<TCY;y++) for(int x=0;x<TCX;x++) if(dt_[y*TCX+x]){ int e=x; while(e<TCX&&dt_[y*TCX+e]) e++; int f=y+1; for(;f<TCY;f++){ int ok=1; for(int q=x;q<e;q++) ok&=dt_[f*TCX+q]; if(!ok) break; } for(int j=y;j<f;j++) for(int q=x;q<e;q++) dt_[j*TCX+q]=0; dR[nR++]=(IR){tilex(x),tiley(y),tilex(e),tiley(f)}; }
+#ifdef PHONEAPP
+  if(glassOn&&nlv>1){ for(int i=0;i<nR;i++){ lvR=0; replay(recT,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); lvR=-1; layers(dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); } return nR; }
+#endif
   for(int i=0;i<nR;i++) replay(recT,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); return nR;
 }

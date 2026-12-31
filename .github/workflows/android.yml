@@ -80,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.5.${{ github.run_number }}" "$RUNNER_TEMP/DottiOS.apk" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS 0.5 (build ${{ github.run_number }})" --notes-file ci/notes.md
+          gh release create "v0.6.${{ github.run_number }}" "$RUNNER_TEMP/DottiOS.apk" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS 0.5 (build ${{ github.run_number }})" --notes-file ci/notes.md
       - name: No key yet
         if: env.HAVE_KEY != 'true'
         run: echo "::warning::The secret DOTTI_KEY is missing, so nothing was published."

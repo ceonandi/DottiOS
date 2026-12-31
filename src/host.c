@@ -58,12 +58,27 @@ static void str(JNIEnv *e,jbyteArray a,char *o,int max){ int n=a?(*e)->GetArrayL
 
 /* ---------- the screen ---------- */
 static ANativeWindow *win; static int wasV=-1;
-J(void,surface,jobject s){ if(win) ANativeWindow_release(win); win=s?ANativeWindow_fromSurface(e,s):0; wasV=-1; a_redraw(); }
+#ifndef GTEST
+#define GLIM 11
+#define GDISPLAY eglGetDisplay(EGL_DEFAULT_DISPLAY)
+#define GSURF EGL_WINDOW_BIT
+#define GSURFACE(w) (ANativeWindow_setBuffersGeometry(w,gw_,gh_,1),eglCreateWindowSurface(eD,eF,w,0))
+#define GSWAP eglSwapBuffers(eD,eS)
+#endif
+static int gw_,gh_;
+#include "glass.c"
+static GFrame gfr;
+J(void,tilt,jfloat x,jfloat y){ tiltx=x; tilty=y; if(glUp&&win&&gfr.n>1) gl_draw(&gfr,wasV>0?wasV:0,1); }
+#ifdef GTEST
+__attribute__((visibility("default"))) void gl_shot(void){ if(glUp) gl_draw(&gfr,wasV>0?wasV:0,1); }
+#endif
+J(jfloat,gpu){ return glUp?glMs:-1; }
+J(void,surface,jobject s){ gl_close(); if(win) ANativeWindow_release(win); win=s?ANativeWindow_fromSurface(e,s):0; wasV=-1; a_redraw(); }
 static inline unsigned cv(unsigned c){ return 0xff000000u|((c&255)<<16)|(c&0xff00)|((c>>16)&255); } static inline unsigned kv(unsigned c){ unsigned r=c>>16&255,g=c>>8&255,b=c&255,a=r>g?r:g; if(b>a) a=b; return a<<24|b<<16|g<<8|r; }
 /* over the camera only pure black lets the picture through, so the buttons stay solid */
 static inline unsigned kc(unsigned c){ unsigned q=kv(c),a=(q>>24)*8; return (q&0xffffff)|(a>255?255:a)<<24; }
 /* returns 1 when the video layer below should show */
-J(jint,present){ if(!win) return 0; int v=a_video(); int *r,n=a_nrect(&r),w,h; unsigned *px=a_pixels(&w,&h); int x0=w,y0=h,x1=0,y1=0; for(int i=0;i<n;i++){ if(r[i*4]<x0) x0=r[i*4]; if(r[i*4+1]<y0) y0=r[i*4+1]; if(r[i*4+2]>x1) x1=r[i*4+2]; if(r[i*4+3]>y1) y1=r[i*4+3]; } if(v!=wasV){ wasV=v; x0=y0=0; x1=w; y1=h; } if(x1<=x0||y1<=y0) return v;
+J(jint,present){ if(!win) return 0; int v=a_video(); { int w,h; a_pixels(&w,&h); if(glUp&&(gw_!=w||gh_!=h)) gl_close(); gw_=w; gh_=h; int was=glUp; if(gl_open(win)){ if(!was) a_gl(1); a_gframe(&gfr); wasV=v; if(gl_draw(&gfr,v,0)){ a_glms(glMs,glQ); return v; } gl_close(); glBad=1; } a_gl(0); } int *r,n=a_nrect(&r),w,h; unsigned *px=a_pixels(&w,&h); int x0=w,y0=h,x1=0,y1=0; for(int i=0;i<n;i++){ if(r[i*4]<x0) x0=r[i*4]; if(r[i*4+1]<y0) y0=r[i*4+1]; if(r[i*4+2]>x1) x1=r[i*4+2]; if(r[i*4+3]>y1) y1=r[i*4+3]; } if(v!=wasV){ wasV=v; x0=y0=0; x1=w; y1=h; } if(x1<=x0||y1<=y0) return v;
   if(ANativeWindow_getWidth(win)!=w||ANativeWindow_getHeight(win)!=h||ANativeWindow_getFormat(win)!=1) ANativeWindow_setBuffersGeometry(win,w,h,1); ARect d={x0,y0,x1,y1}; ANativeWindow_Buffer b; if(ANativeWindow_lock(win,&b,&d)) return v; if(d.left<0) d.left=0; if(d.top<0) d.top=0; if(d.right>w) d.right=w; if(d.bottom>h) d.bottom=h; if(d.right>b.width) d.right=b.width; if(d.bottom>b.height) d.bottom=b.height;
   for(int y=d.top;y<d.bottom;y++){ unsigned *o=(unsigned*)b.bits+y*b.stride,*s=px+y*w; if(v==2) for(int x=d.left;x<d.right;x++) o[x]=kc(s[x]); else if(v) for(int x=d.left;x<d.right;x++) o[x]=kv(s[x]); else for(int x=d.left;x<d.right;x++) o[x]=cv(s[x]); } ANativeWindow_unlockAndPost(win); return v; }
 

@@ -86,7 +86,9 @@ typedef struct {
     int nth; Theme th[6];
     u8 adv,sortf,noNt[4],noMic,noLoc,noFil[4],dndOn,dndA,dndB,nlOn,nlA,nlB,nlS,hc,rm,srch,askd,p2_[1];      /* files, permissions, do not disturb, night light, accessibility */
     u8 defs[8]; u32 gone,hide; char clips[8][200]; int nclip; char nfold[6][20]; Nm nm2[NOTES]; char home_[80]; int nbm,nhist; Bmk bm[24]; Bmk hist[40]; Pin pins[16]; int npin,mapx,mapy,mapz; Wx wx; short bat[144]; int batT; u8 bri2[4]; int upd;
-    u8 rsv[8192];                                                                        /* room for later versions */
+    u8 rsv[8192-1280];
+    struct { u8 gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkw,clkf,fpoff,emoff,lklay,hpg,glq,ghid[8],p[5]; short clkh,clkx,clky,ckW; u32 gic; u32 emr[32],emf[32]; char emw[4][8]; u8 more[1280-32-12-256-32]; } y;      /* 0.6: glass, dock, clock, fingerprint, emoji. 0 is what 0.5 looked like, except for the glass */
+   /*                                                                        room for later versions */
   } x;
 } Save;
 #define MAGIC 0x32544f44
@@ -136,7 +138,14 @@ static const Wall WALL[NWALL]={
   {0xf6ddd0,0x3a1d14,0xb3472f,0xffab8f,"Dunes"},
   {0x103c2c,0xffffff,0x1f8a55,0x86dba9,"Jungle"},
   {0xd8ecf7,0x0f2b3d,0x1a6fa8,0x8fd0f5,"Bubbles"}};
-static u32 cBg,cCard,cFg,cSub,cAcc,cOn,cSoft; static int darkUI; static float AK=1;           /* AK: animation speed factor */
+static u32 cBg,cCard,cFg,cSub,cAcc,cOn,cSoft; static int darkUI; static float AK=1; static int glassCan(void){
+#ifdef PHONEAPP
+  return glOK;
+#else
+  return 0;
+#endif
+}
+          /* AK: animation speed factor */
 static u32 accent_raw(void){ return sv.accent>=0?(u32)sv.accent:sv.dark?WALL[sv.wallH<0?0:sv.wallH&7].accd:WALL[sv.wallH<0?0:sv.wallH&7].acc; }
 static int autodark(void){ int h=lt/3600%24; return h>=19||h<7; }
 static void theme(void){
@@ -145,6 +154,7 @@ static void theme(void){
   else { cBg=0xf1f3f2; cCard=0xffffff; cFg=0x161a19; cSub=0x65706c; cSoft=0xe1e5e3; }
   int dk_=sv.dark; if(sv.x.cbg){ cBg=sv.x.cbg&0xffffff; dk_=contrast(cBg,0xffffff)>contrast(cBg,0x161a19); cCard=mix(cBg,0xffffff,dk_?.10f:.62f); cSoft=mix(cBg,dk_?0xffffff:0,dk_?.20f:.09f); cFg=dk_?0xf7f8f8:0x161a19; cSub=mix(cFg,cBg,.36f); }
   if(sv.x.ctx){ cFg=sv.x.ctx&0xffffff; for(int i=0;i<14&&(contrast(cFg,cBg)<4.5f||contrast(cFg,cCard)<4.5f);i++) cFg=mix(cFg,dk_?0xffffff:0,.14f); cSub=mix(cFg,cBg,.34f); }   /* text always stays readable */
+  if(glassCan()&&sv.x.y.gl<2&&!sv.x.y.grm) cSub=mix(cSub,cFg,dk_?.5f:.38f);                       /* small print stays readable on glass */
   if(sv.x.hc){ cBg=dk_?0:0xffffff; cCard=dk_?0x161616:0xf4f4f4; cFg=dk_?0xffffff:0; cSub=dk_?0xe0e0e0:0x2b2b2b; cSoft=dk_?0x3c3c3c:0xcfcfcf; }
   static const float RD[3]={1,.5f,.12f}; RK=RD[sv.x.rnd%3]; setfont(sv.x.font); darkUI=dk_;
   cAcc=accent_raw(); for(int i=0;i<16&&contrast(cAcc,cBg)<(sv.x.hc?7:dk_?3.6f:2.9f);i++) cAcc=mix(cAcc,dk_?0xffffff:0x000000,.12f);
@@ -195,17 +205,22 @@ static int ease(float *v,float t,float k){ if(*v==t) return 0; k*=AK; *v+=(t-*v)
 /* ---------- shared controls ---------- */
 static void plus(float x,float y,float r,float th,u32 c);
 static void title(const char *s){ tfit(24,98,34,1,cFg,0,312,s); }
+/* a panel: glass when it is on, a solid shape when not */
+static void pane_x(float x,float y,float w,float h,float r,u32 fg,u32 solid){ if(!glass(x,y,w,h,r,fg,solid)) rrect(x,y,w,h,r,solid); }
+#define panel(x,y,w,h,r,c) pane_x(x,y,w,h,r,cFg,c)
+/* a round knob that swells into clear glass under the finger */
+static void knob(float x,float y,float r,u32 c,int live){ if(!live||!glass(x-r*1.5f,y-r*1.1f,r*3,r*2.2f,r*1.1f,0,c)) disc(x,y,r,c); }
 static int button(float x,float y,float w,float h,const char *s,int main){
   int p=held(x,y,w,h); u32 c=main?cAcc:cSoft; if(p) c=mix(c,main?0:cFg,.15f);
   rrect(x,y,w,h,h/2,c); tfit(x+w/2,y+h/2+5.5f,16,1,main?cOn:cFg,1,w-20,s);
   if(tap(x,y,w,h)){ click(); return 1; } return 0;
 }
-static void toggle(float x,float y,int on){ rrect(x,y,50,28,14,on?cAcc:mix(cSoft,cSub,.35f)); disc(x+(on?36:14),y+14,10,on?cOn:0xffffff); }
+static void toggle(float x,float y,int on){ rrect(x,y,50,28,14,on?cAcc:mix(cSoft,cSub,.35f)); knob(x+(on?36:14),y+14,10,on?cOn:0xffffff,held(x-10,y-10,70,48)); }
 static int hold(float x,float y,float w,float h,int ms){ if(!held(x,y,w,h)) return 0; anim=1; return (int)(now-In.t0)>=ms; }
 static int fabtn(void){ float x=300,y=H-86; int p=held(x-32,y-32,64,64); shadow(x-30,y-26,60,60,30,14,.28f); disc(x,y,p?28:30,cAcc); plus(x,y,10,3.6f,cOn); return tap(x-32,y-32,64,64); }
 static int seg(float y,int n,const char **l,int v){ float w=312.f/n; int r=-1; rrect(24,y,312,50,25,cSoft); rrect(24+v*w+4,y+4,w-8,42,21,cCard); for(int i=0;i<n;i++){ tfit(24+(i+.5f)*w,y+30,14,1,i==v?cFg:cSub,1,w-14,l[i]); if(tap(24+i*w,y,w,50)){ r=i; click(); } } return r; }
 static int segs(float y,int n,const char **l,int v){ return seg(y,n,l,v<n?v:0); }
-static float slider(float y,float v,int id){ static int own; rrect(24,y,312,46,23,cSoft); rrect(24,y,46+266*v,46,23,cAcc); disc(47+266*v,y+23,15,cOn); if(press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-47)/266,0,1); return -1; }
+static float slider(float y,float v,int id){ static int own; rrect(24,y,312,46,23,cSoft); rrect(24,y,46+266*v,46,23,cAcc); knob(47+266*v,y+23,15,cOn,ion&&In.own==O_SLIDER&&own==id); if(press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-47)/266,0,1); return -1; }
 static void check(float x,float y,float r,u32 c){ line(x-r*.5f,y,x-r*.12f,y+r*.38f,r*.26f,c); line(x-r*.12f,y+r*.38f,x+r*.52f,y-r*.38f,r*.26f,c); }
 static void cross(float x,float y,float r,float th,u32 c){ line(x-r,y-r,x+r,y+r,th,c); line(x-r,y+r,x+r,y-r,th,c); }
 static void plus(float x,float y,float r,float th,u32 c){ line(x-r,y,x+r,y,th,c); line(x,y-r,x,y+r,th,c); }
@@ -305,7 +320,7 @@ static void keyboard(void){
 #endif
   if(kbA<=0) return;
   float y0=kbTop(); static int last; if(show&&!last){ kSym=0; autoshift(); } last=show;
-  rect(0,y0,W,KBH+90,mix(cBg,cFg,.07f));
+  panel(-20,y0,W+40,KBH+110,26,mix(cBg,cFg,.07f));
   if(ion&&In.press&&!In.own&&In.sy>=y0){ In.own=O_KB; In.press=0; kKey=-1; }
 #ifdef PHONEAPP
   if(kbEmo&&show){ kemoji(y0); return; } kstrip(y0); y0+=42;

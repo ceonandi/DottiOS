@@ -79,8 +79,12 @@ static void words(char o[3][24]){
 }
 static const u8 DD[10][7]={{14,17,17,17,17,17,14},{4,12,4,4,4,4,14},{14,17,1,6,8,16,31},{14,17,1,6,1,17,14},{2,6,10,18,31,2,2},{31,16,30,1,1,17,14},{14,16,30,17,17,17,14},{31,1,2,4,8,8,8},{14,17,17,14,17,17,14},{14,17,17,15,1,1,14}};
 static u32 clkc(u32 on,u32 bg){ u32 c=sv.clkcol==0?on:sv.clkcol==1?accent_raw():(u32)sv.clkcol&0xffffff; if(sv.clkcol&&contrast(c,bg)<1.7f) c=on; return c; }
+#include "clock6.c"
 /* returns the height used */
-static float lockclock(int st,u32 on,u32 bg){
+static float lockclock0(int st,u32 on,u32 bg);
+static float lockclock(int st,u32 on,u32 bg){ int ch=sv.x.y.clkh; float dy=sv.x.y.clky; if(st<2&&(ch||sv.x.y.clkg||sv.x.y.clkf)){ u32 c=clkc(on,bg); Date d=civil(lt/86400); char dt[48]; dstr(dt,d,2); if(!sv.x.lkdate) utext(180,82+dy,18,1,on,1,dt); float h=clampf(ckhNow(),40,H/2),y=(sv.x.lkdate?74:104)+dy; bigclock(y,h,c,sv.x.y.clkg); return y+h+22; }
+  static const float D[5]={250,110,224,170,250}; float k=ch?clampf(ch/D[st%5],.4f,st==2?1.5f:1.12f):1,s=S,ox=OX,oy=OY; S=s*k; OX=(ox+180*(1-k))/k; OY=(oy+dy+60*(1-k))/k; float r=lockclock0(st,on,bg); S=s; OX=ox; OY=oy; ckbx=180-164*k; ckbw=328*k; ckby=60+dy+(st==1?36:36)*k; ckbh=(r-94)*k; return 60+(r-60)*k+dy; }
+static float lockclock0(int st,u32 on,u32 bg){
   char b[48]; u32 c=clkc(on,bg); Date d=civil(lt/86400); clockstr(b,lt%86400); int i=0; while(b[i]!=':') i++;
   char dt[48]; dstr(dt,d,2); if(sv.x.lkdate) dt[0]=0;
   if(st==0){ b[i]=0; utext(31,82,18,1,on,0,dt); utext(26,200,136,1,c,0,b); utext(26,314,136,1,c,0,b+i+1); return 330; }
@@ -108,14 +112,14 @@ static int widget(int kind,float x,float y,float w,float h,u32 on){
 #endif
   char b[60]={0}; int td=lt/86400; Date d=civil(td); x+=6; y+=5; w-=12; h-=10;
   if(kind==WG_DATE){ dstr(b,d,0); float z=h>140?38:32; ufit(x+6,y+z+10,z,1,on,0,w-10,b); dstr(b,d,1); utext(x+7,y+z+38,19,0,on,0,b); float yy=y+z+58; int done=0;
-    for(int i=0;i<sv.ne&&h>120;i++) if(sv.ev[i].day==td){ float ww=fmn(utextw(15,0,sv.ev[i].t)+52,w-10); rrect(x+6,yy,ww,38,19,cCard); disc(x+25,yy+19,5,cAcc); ufit(x+38,yy+24.5f,15,0,cFg,0,ww-50,sv.ev[i].t); done=1; break; }
+    for(int i=0;i<sv.ne&&h>120;i++) if(sv.ev[i].day==td){ float ww=fmn(utextw(15,0,sv.ev[i].t)+52,w-10); panel(x+6,yy,ww,38,19,cCard); disc(x+25,yy+19,5,cAcc); ufit(x+38,yy+24.5f,15,0,cFg,0,ww-50,sv.ev[i].t); done=1; break; }
     if(!done&&h>120&&sv.name[0]){ b[0]=0; greet(b); ufit(x+7,yy+16,16,0,on,0,w-14,b); } return A_CAL; }
   if(kind==WG_CLOCK){ clockstr(b,lt%86400); utext(x+w/2,y+h*.5f+fmn(h*.27f,22),fmn(h*.78f,fmn(w*.36f,66)),1,on,1,b); return A_CLOCK; }
-  if(kind==WG_DIAL){ float r=fmn(w,h)/2-2; disc(x+w/2,y+h/2,r,cCard); for(int i=0;i<12;i++){ float a=i*.5236f; disc(x+w/2+fsin(a)*r*.84f,y+h/2-fcos(a)*r*.84f,i%3?r*.028f:r*.055f,cFg); } hands(x+w/2,y+h/2,r*.9f,cFg,cAcc); return A_CLOCK; }
-  if(kind==WG_MONTH){ int n=dim(d.y,d.m),off=(civil(td-d.d+1).wd+6)%7,rows=(n+off+6)/7; rrect(x,y,w,h,30,cCard); dstr(b,d,3); float hh=fmn(h*.17f,46); utext(x+22,y+hh*.86f,20,1,cFg,0,b); b[0]=0; cati(b,d.y); utext(x+w-22,y+hh*.86f,15,0,cSub,2,b); float rh=(h-hh-14)/rows,cx0=x+30,cw=(w-60)/6,r=fmn(15,fmn(rh*.48f,cw*.44f));
+  if(kind==WG_DIAL){ float r=fmn(w,h)/2-2; panel(x+w/2-r,y+h/2-r,r*2,r*2,r,cCard); for(int i=0;i<12;i++){ float a=i*.5236f; disc(x+w/2+fsin(a)*r*.84f,y+h/2-fcos(a)*r*.84f,i%3?r*.028f:r*.055f,cFg); } hands(x+w/2,y+h/2,r*.9f,cFg,cAcc); return A_CLOCK; }
+  if(kind==WG_MONTH){ int n=dim(d.y,d.m),off=(civil(td-d.d+1).wd+6)%7,rows=(n+off+6)/7; panel(x,y,w,h,30,cCard); dstr(b,d,3); float hh=fmn(h*.17f,46); utext(x+22,y+hh*.86f,20,1,cFg,0,b); b[0]=0; cati(b,d.y); utext(x+w-22,y+hh*.86f,15,0,cSub,2,b); float rh=(h-hh-14)/rows,cx0=x+30,cw=(w-60)/6,r=fmn(15,fmn(rh*.48f,cw*.44f));
     for(int i=0;i<n;i++){ int c=(i+off)%7,q=(i+off)/7; float px=cx0+c*cw,py=y+hh+rh*(q+.5f)+2; int t=i+1==d.d; if(t) disc(px,py,r,cAcc); b[0]=0; cati(b,i+1); utext(px,py+5,fmn(13.5f,rh*.44f),t,t?cOn:c>4?cSub:cFg,1,b); if(!t&&hasev(td-d.d+1+i)) disc(px,py+r*.8f,2,cAcc); } return A_CAL; }
   if(kind==WG_NOTE){ rrect(x,y,w,h,28,0xffd84d); Clip q=clip(x,y,w,h-12); if(sv.nn) flow(sv.note[0],x+20,y+12,w-40,14.5f,22,1,0x2e2300,-1,0,0,0,0); else text(x+22,y+38,17,1,0x2e2300,0,"Write a note"); unclip(q); return A_NOTES; }
-  if(kind==WG_TODO){ rrect(x,y,w,h,28,cCard); int left=0; for(int i=0;i<sv.ntd;i++) left+=!sv.td[i].done; text(x+22,y+32,17,1,cFg,0,"To-do"); cati(b,left); disc(x+w-30,y+26,14,cAcc); utext(x+w-30,y+31,14,1,cOn,1,b); float yy=y+48; for(int i=0;i<sv.ntd&&yy+20<y+h;i++) if(!sv.td[i].done){ ring(x+30,yy+9,6.5f,2,cSub); ufit(x+46,yy+14,14.5f,0,cFg,0,w-64,sv.td[i].t); yy+=27; } if(!left) tfit(x+22,yy+14,14.5f,0,cSub,0,w-40,"All done"); return A_TODO; }
+  if(kind==WG_TODO){ panel(x,y,w,h,28,cCard); int left=0; for(int i=0;i<sv.ntd;i++) left+=!sv.td[i].done; text(x+22,y+32,17,1,cFg,0,"To-do"); cati(b,left); disc(x+w-30,y+26,14,cAcc); utext(x+w-30,y+31,14,1,cOn,1,b); float yy=y+48; for(int i=0;i<sv.ntd&&yy+20<y+h;i++) if(!sv.td[i].done){ ring(x+30,yy+9,6.5f,2,cSub); ufit(x+46,yy+14,14.5f,0,cFg,0,w-64,sv.td[i].t); yy+=27; } if(!left) tfit(x+22,yy+14,14.5f,0,cSub,0,w-40,"All done"); return A_TODO; }
   if(kind==WG_PHOTO){ int best=-1; for(int i=1;i<FN;i++) if(dk.nd[i].type==2&&!dk.nd[i].src&&dk.nd[i].parent==D_PICS&&dk.nd[i].name[0]!='.'&&fkind(i)==K_PIC&&(best<0||dk.nd[i].time>=dk.nd[best].time)) best=i; Surf *s=best>0?picture(3,best):0; if(s) cover(s,x,y,w,h,28); else { rrect(x,y,w,h,28,cCard); sym(Y_GALLERY,x+w/2,y+h/2-8,fmn(w,h)/64,cSub,cAcc,cCard); tfit(x+w/2,y+h-14,13,0,cSub,1,w-20,"No pictures yet"); } return A_GALLERY; }
   return -1;
 }

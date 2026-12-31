@@ -100,6 +100,13 @@ void a_caps(int c){ acaps=c; if(scr.w) os_setcaps(c); } void a_name(const char *
 #include "feed.c"
 int a_frame(u32 ms,int local){ lx_work(); if(scr.w) xsync(0); return os_frame(ms,local); }
 int a_idle(int used){ if(anim||dirty||dqn) return used<15?15-used:0; int w=1000-(int)(now%1000); if(alarmN&&w>40) w=40; if((saveAt||diskAt)&&w>200) w=200; return w; }
+/* ---------- glass ---------- */
+void a_gl(int on){ if(glOK==on) return; glOK=on; theme(); allDirty=1; dirty=1; } void a_glms(float ms,int q){ gperf=ms; sv.x.y.glq=(u8)q; }
+static int a_glass_on(void){ return glOK&&sv.x.y.gl<2&&!sv.x.y.grm&&!a_video()&&glmem(); }
+static float gs01(int i){ static const float D[6]={.62f,.62f,.16f,.30f,.62f,.6f}; int v=sv.x.y.gset[i]; return v?(v-1)/100.f:D[i]; }
+void a_gframe(GFrame *f){ static GGlass keep; (void)keep; memset(f,0,sizeof *f); f->w=scr.w; f->h=scr.h; f->px[0]=scr.px; f->nr=nR; f->rc=&dR[0].x0; f->bright=bright_()/256.f; f->warm=warmOn?1+sv.x.nlS%3:0; f->mode=sv.x.y.gl==1?2:1; f->n=1; if(!glassOn||nlv<2) return; f->n=nlv; for(int i=1;i<nlv;i++) f->px[i]=layp[i];
+  f->set[0]=gs01(0); f->set[1]=gs01(1)*1.6f; f->set[2]=gs01(2); f->set[3]=gs01(3)*(1.6f-gs01(0)); f->set[4]=gs01(4)*1.5f; f->set[5]=sv.x.rm?0:gs01(5)*1.6f; f->set[6]=.55f;
+  for(int i=0;i<ncmd&&f->ng<GMAX;i++){ Cmd *m=cmds+i; if(m->k!=C_GLASS) continue; GGlass *g=f->g+f->ng++; g->x=(m->a[0]+m->ox)*m->S; g->y=(m->a[1]+m->oy)*m->S; g->w=m->a[2]*m->S; g->h=m->a[3]*m->S; g->r=m->a[4]*m->S; g->al=m->al; g->light=m->i; g->lv=lvOf[i]; g->ns=m->j; g->seg=farena+m->s.w; g->sx=m->ox; g->sy=m->oy; g->sk=m->S; g->c[0]=m->x0; g->c[1]=m->y0; g->c[2]=m->x1; g->c[3]=m->y1; } }
 int a_nrect(int **r){ *r=&dR[0].x0; return nR; } u32 *a_pixels(int *w,int *h){ *w=scr.w; *h=scr.h; return scr.px; } void a_redraw(void){ allDirty=1; dirty=1; } int a_thumb(void){ return TS; }
 int a_video(void){ if(app==A_CAM&&apSt==2&&camOn==2&&spA<0) return 2; return md.node&&md.vid&&vOpen==md.node&&app==A_VIDEO&&apSt==2&&spA<0&&md.st>=2&&md.st<=4; }
 /* Android plays the video on a layer below; DottiOS leaves that part black and the app makes black see-through */

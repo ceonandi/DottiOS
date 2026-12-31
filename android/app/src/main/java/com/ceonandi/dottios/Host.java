@@ -150,14 +150,14 @@ public final class Host extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); else { setIntent(i); incoming(i); } }
 
     @Override protected void onStart() {
-        super.onStart(); Core.visible = true; Core.post(() -> { }); widgets.listen(true);
+        super.onStart(); Core.visible = true; Finger.front(true); Core.post(() -> { }); widgets.listen(true);
         Apps.start(); Notes.again(); Dates.send(); Texts.watch(); Ring.report(this); Core.tell(17, "");
         if (camPaused) { camPaused = false; op(260, 0, camMode, ""); }
     }
     private boolean camPaused; private int camMode;
     /** a number to dial, from another app */
     private void incoming(Intent i) { if (i != null && i.getData() != null && "tel".equals(i.getData().getScheme())) { final String n = i.getData().getSchemeSpecificPart(); App.main.postDelayed(() -> Pages.dial(n), 700); } else if (i != null && Intent.ACTION_DIAL.equals(i.getAction())) App.main.postDelayed(() -> Pages.dial(""), 700); }
-    @Override protected void onStop() { if (it == this) { Core.visible = false; Media.hidden(this); Core.post(() -> { }); } mic(false); widgets.listen(false); if (cam != null) { camPaused = true; cam.close(); cam = null; } super.onStop(); }
+    @Override protected void onStop() { if (it == this) { Core.visible = false; Finger.front(false); Media.hidden(this); Core.post(() -> { }); } mic(false); widgets.listen(false); if (cam != null) { camPaused = true; cam.close(); cam = null; } super.onStop(); }
     @Override protected void onResume() {
         super.onResume();
         bars();
@@ -258,6 +258,9 @@ public final class Host extends Activity {
             case 251: main.post(() -> widgets.tap(a, b)); break;
             case 252: main.post(() -> widgets.remove(a, b)); break;
             case 253: main.post(() -> widgets.show(a, s)); break;
+            case 270: main.post(() -> Finger.want(a != 0)); break;
+            case 271: Finger.pinned(); break;
+            case 272: main.post(() -> go(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")), true)); break;
             case 260: main.post(() -> { if (a == 0) { if (!has(Manifest.permission.CAMERA)) { Core.tell(10, "3\t0\t"); return; } if (cam != null) cam.close(); camMode = b; cam = new Cam(this, movie, b); } else if (a == 1) { if (cam != null) cam.close(); cam = null; camPaused = false; } else { if (a == 5) camMode = b; if (cam != null) cam.op(a, b); } }); break;
             case 261: main.post(() -> { if (a == 0) ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("QR", s)); else if (s.matches("(?i)https?://.*")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true); else Apps.search(this, s); }); break;
             default: Log.w("DottiOS", "unknown request " + op);
