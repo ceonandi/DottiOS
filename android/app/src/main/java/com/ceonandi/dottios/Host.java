@@ -137,6 +137,9 @@ public final class Host extends Activity {
 
     private void size(int w, int h) { bw = Math.min(720, w) & ~1; bh = (int) ((long) h * bw / w) & ~1; if (bw * bh > 720 * 1700) { bh = 1700; bw = (int) ((long) w * bh / h) & ~1; if (bw * bh > 720 * 1700) bw = 720 * 1700 / bh & ~1; } }
 
+    /** Android's Home button, when DottiOS is the home screen */
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); }
+
     @Override protected void onStart() { super.onStart(); Core.visible = true; Core.post(() -> { }); }
     @Override protected void onStop() { Core.visible = false; Media.hidden(this); mic(false); Core.post(() -> { }); super.onStop(); }
     @Override protected void onResume() {

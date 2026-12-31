@@ -23,7 +23,7 @@ tap 180 $((H-104)) 4; shot android-page
 adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee $O/top.txt; grep -qi settings $O/top.txt; ok $? "Allow access opens Android's settings page"
 adb shell input keyevent 4; sleep 3; shot media-question
 adb shell input keyevent 4; sleep 2; adb shell am start -n $P/.Host; sleep 2; open files; shot files-refused; home
-adb shell pm grant $P android.permission.READ_MEDIA_IMAGES; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; sleep 1; adb shell am start -W -n $P/.Host; sleep 6; swipe 180 600 180 250; open files; shot photos-only; home; open pics; sleep 2; shot photos-only-pics; home
+adb shell pm grant $P android.permission.READ_MEDIA_IMAGES; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; sleep 1; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 6; swipe 180 600 180 250; open files; shot photos-only; home; open pics; sleep 2; shot photos-only-pics; home
 adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 9; swipe 180 600 180 250; shot home
 open pics; sleep 4; shot pics; tap 180 131 3; shot albums; tap 97 240 2; shot album; tap 72 190 3; shot photo; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; tap 72 131 2
 # a new photo has to show up by itself
@@ -33,7 +33,7 @@ open files; shot files; home; open holiday; shot download
 adb shell ls $S/Download | tee $O/download-before.txt
 tap 318 235 1; shot selected; tap 318 $((H-60)) 1; shot asks; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "nothing is deleted before the yes"
 tap 270 $((H-70)) 2; shot deleted; adb shell ls $S/DottiOS/Trash/holiday.txt > /dev/null; ok $? "deleted file is in the bin"
-home; open files; adb shell input keyevent 4; sleep 1; shot files-home; tap 300 548 2; shot bin; tap 150 169 1; tap 95 $((H-54)) 2; shot restored; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "and can be put back"
+home; open files; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; shot files-home; tap 300 548 2; shot bin; tap 150 169 1; tap 95 $((H-54)) 2; shot restored; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "and can be put back"
 adb shell find $S/DCIM $S/Pictures -type f | sort | md5sum > /tmp/after.txt; adb shell find $S/DCIM $S/Pictures -name '*.jpg' | wc -l | tee -a $O/checks.txt
 home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
 open music; tap 180 200 4; shot music; home; open settings; shot settings; home
