@@ -1,0 +1,26 @@
+/* The emoji page of the keyboard: groups, search in three languages, recents and favourites. Part of phone.c. */
+#include "emodata.h"
+#define EMN ((int)(sizeof EM/sizeof EM[0]))
+static float emY,emV; static int emT=1; static char emq[32]; static int emR[EMN],emRn=-1; static float emX;
+static int emfav(int i){ for(int k=0;k<32;k++) if(sv.x.y.emf[k]==(u32)i+1) return 1; return 0; }
+static void emtype(int i){ int m=kbEmo; kbEmo=1; const char *q=EM[i].e; while(*q) typecp(utf8(&q)); kbEmo=m; u32 *r=sv.x.y.emr; int k=0; while(k<31&&r[k]!=(u32)i+1) k++; for(;k>0;k--) r[k]=r[k-1]; r[0]=i+1; changed(); click(); }
+static void emfind(void){ char w[4][32]; int n=0,k=0; const char *p=emq; for(;;){ int c=*p?utf8(&p):0; if(!c||c==' '){ if(k){ w[n][k]=0; n++; k=0; } if(!c||n==4) break; } else if(k<30){ c=fold1(c); if(c<128) w[n][k++]=(char)c; } }
+  emRn=0; if(!n) return; for(int pass=0;pass<2;pass++) for(int i=0;i<EMN&&emRn<EMN;i++){ int all=1,whole=1; for(int q=0;q<n&&all;q++){ const char *h=EM[i].k; int f=0,fw=0; while(*h){ int j=0; while(w[q][j]&&h[j]==w[q][j]) j++; if(!w[q][j]){ f=1; if(h[j]==' '||!h[j]) fw=1; } while(*h&&*h!=' ') h++; if(*h) h++; } all=f; whole&=fw; } if(all&&whole==!pass) emR[emRn++]=i; } }
+/* typing goes into the search box while it is open */
+static void emkey(int c){ int n=slen(emq); if(c==8){ while(n>0&&((u8)emq[n-1]&0xc0)==0x80) n--; if(n) n--; emq[n]=0; } else if(c=='\n') { if(emRn>0) emtype(emR[0]); } else if(c>=32&&n<27){ char b[5]={0}; if(c<128) b[0]=(char)c; else if(c<0x800){ b[0]=(char)(0xc0|c>>6); b[1]=(char)(0x80|(c&63)); } else return; cat(emq,b); } emfind(); emX=0; dirty=1; }
+/* the row above the letters while searching: the word, then what was found */
+static void emstrip(float y0){ char b[40]={0}; cat(b,emq); float w=clampf(utextw(15,0,b)+40,64,150); rrect(8,y0+5,w,33,16,cCard); if(emq[0]){ Clip c=clip(14,y0,w-12,42); utext(20-fmx(0,utextw(15,0,b)-w+34),y0+27,15,0,cFg,0,b); unclip(c); } else { ring(26,y0+20,5.5f,2.2f,cSub); line(30,y0+24.5f,34,y0+28.5f,2.4f,cSub); }
+  float x0=w+14,wd=W-x0-44; Clip c=clip(x0,y0,wd,42); static float g0; int mine=ion&&In.own==O_KB&&In.sy<y0+42&&In.sy>=y0; if(mine){ if(!In.moved) g0=emX; else { emX=clampf(g0-(In.x-In.sx),0,fmx(0,emRn*40-wd)); dirty=1; } }
+  for(int i=0;i<emRn;i++){ float x=x0+i*40-emX; if(x>W||x<x0-40) continue; int cp; const char *q=EM[emR[i]].e; cp=gcp(&q); gchar(x+4,y0+31,26,0,cFg,cp); if(mine&&In.rel&&!In.moved&&In.x>=x&&In.x<x+40&&In.x>x0&&In.x<x0+wd){ emtype(emR[i]); In.rel=0; } }
+  if(emq[0]&&!emRn) tfit(x0+6,y0+27,14,0,cSub,0,wd-8,"No emoji found"); unclip(c); cross(W-24,y0+21,5.5f,2.4f,cFg); if(mine&&In.rel&&In.x>W-46){ kbEmo=1; In.rel=0; click(); } }
+static void kemoji(float y0){
+  static const char *TB[10]={"🕒","⭐","😀","👋","🐻","🍔","🚗","🎉","💡","❤"}; int live=ion&&In.own==O_KB; float gy=y0+44,gh=KBH-46; static int L[EMN],n,lt_=-1; static u32 lf; static int hs; static u32 dt0; static float g0; u32 key=sv.x.y.emr[0]*7+sv.x.y.emf[0]*31+sv.x.y.emf[31]; for(int i=0;i<32;i++) key=key*33+sv.x.y.emf[i];
+  if(lt_!=emT||lf!=key){ if(lt_!=emT) emY=emV=0; lt_=emT; lf=key; n=0; if(emT<2){ u32 *r=emT?sv.x.y.emf:sv.x.y.emr; for(int i=0;i<32;i++) if(r[i]&&r[i]<=(u32)EMN) L[n++]=r[i]-1; } else for(int i=0;i<EMN;i++){ static const signed char M[9]={2,3,4,5,6,7,8,9,9}; if(M[EM[i].g]==emT) L[n++]=i; } }
+  /* the groups, and the search */
+  for(int i=0;i<10;i++){ float x=20+i*31.5f; if(i==emT) rrect(x-14,y0+6,28,32,10,mix(cBg,cFg,.18f)); const char *q=TB[i]; gchar(x-11,y0+29,19,0,cFg,gcp(&q)); if(live&&In.rel&&!In.moved&&In.sy<gy&&fab(In.x-x)<15.7f){ emT=i; In.rel=0; click(); return; } }
+  ring(W-20,y0+20,6,2.3f,cFg); line(W-16,y0+24.5f,W-11.5f,y0+29,2.5f,cFg); if(live&&In.rel&&In.sy<gy&&In.x>W-34){ emq[0]=0; emRn=0; kbEmo=2; In.rel=0; click(); return; }
+  float mx=fmx(0,((n+7)/8)*42.f+6-gh); int in=live&&In.sy>=gy&&In.sy<gy+gh; if(In.press||(in&&!In.moved&&now-In.t0<40)) { g0=emY; emV=0; hs=0; dt0=now; } if(in){ if(In.moved){ emY=clampf(g0-(In.y-In.sy),0,mx); dirty=1; if(In.rel) emV=-In.vy; } } else if(fab(emV)>20){ emY=clampf(emY+emV*fdt,0,mx); emV*=fexp_neg(fdt*3.2f); dirty=1; } if(emY>mx) emY=mx;
+  { Clip c=clip(0,gy,W,gh); if(!n) tfit(180,gy+gh/2,15,0,cSub,1,320,emT==1?"Hold an emoji to add it here":"The ones you use will be here"); for(int i=(int)(emY/42)*8;i<n;i++){ float x=22+(i%8)*41,y=gy+4+(i/8)*42-emY; if(y>gy+gh) break; int over=in&&!In.moved&&In.x>=x-3&&In.x<x+38&&In.y>=y&&In.y<y+42; if(over&&!In.rel) rrect(x-3,y+1,38,40,11,mix(cBg,cFg,.14f)); const char *q=EM[L[i]].e; gchar(x,y+30,27,0,cFg,gcp(&q));
+      if(over){ anim=1; if(!hs&&now-In.t0>480){ hs=1; hal_vib(18); int id=L[i]; u32 *r=sv.x.y.emf; if(emfav(id)){ int k=0; while(r[k]!=(u32)id+1) k++; for(;k<31;k++) r[k]=r[k+1]; r[31]=0; notify(-1,tr("Removed from favourites"),EM[id].e,0); } else { for(int k=31;k>0;k--) r[k]=r[k-1]; r[0]=id+1; notify(-1,tr("Added to favourites"),EM[id].e,0); } changed(); } if(In.rel){ if(!hs) emtype(L[i]); In.rel=0; } } } unclip(c); }
+  float y=y0+KBH; rrect(20,y,100,36,14,cCard); tfit(70,y+24,15,1,cFg,1,90,"abc"); rrect(128,y,104,36,14,cCard); rrect(158,y+18,44,3,1.5f,mix(cCard,cFg,.35f)); rrect(240,y,100,36,14,cCard); tfit(290,y+24,15,1,cFg,1,90,"Delete"); if(live&&In.rel&&!In.moved&&In.sy>y-2){ if(In.x<124) kbEmo=0; else { typecp(In.x<236?' ':8); } In.rel=0; click(); }
+}

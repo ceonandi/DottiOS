@@ -129,7 +129,8 @@ static Box icon_box(int id){
   for(int i=0;i<nrt;i++) if((rt[i].type==1&&rt[i].id==id)||(rt[i].type==2)){ if(rt[i].type==2){ int in=0; Fold *f=sv.fold+rt[i].id; for(int k=0;k<f->n;k++) in|=f->app[k]==id; if(!in) continue; } float x,y,r=irad(); Box b=cellbox(rt+i); if(rt[i].page>=0) b.x-=(float)pageT*W; if(rt[i].page>=0&&rt[i].page!=pageT) continue; icenter(b,rt[i].page<0,&x,&y); return (Box){x-r,y-r,r*2,r*2}; }
   return (Box){W/2-29,H-160,58,58};
 }
-static void foldicon(Fold *f,float x,float y,float r){ panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
+static void foldicon(Fold *f,float x,float y,float r){ { const char *q=f->name; int c=*q?gcp(&q):0; if(c>0x2190&&(c<0x2e80||c>0x1f000)){ panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); float z=r*1.1f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,cFg,c); return; } }      /* a folder whose name starts with an emoji wears it */
+  panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
 static void drawitem(HI *a,Box b,u32 on,int press_){
   if(a->type==3){ widget(a->id,b.x,b.y,b.w,b.h,on); return; } float x,y,r=irad(); icenter(b,a->page<0,&x,&y); if(press_) r*=.92f;
   if(a->type==1){ icon(a->id,x,y,r); badge(a->id,x,y,r); } else foldicon(sv.fold+a->id,x,y,r);
@@ -209,7 +210,7 @@ static void menu_draw(void){                                          /* long-pr
   static const char *M4[]={"Rename","Lock or unlock","App info","Uninstall","Remove"}; static const char *M5[]={"Rename","Edit icon","Lock or unlock","Remove"}; int xm=ty==1&&id>=XB; if(xm){ m=M4; n=mn.app>=0?4:5; rem=mn.app>=0?9:4; } else if(ty==1&&id!=A_SET){ m=M5; n=mn.app>=0?3:4; rem=mn.app>=0?9:3; }
 #endif
   float w=168,h=n*52.f,x=clampf(mn.x-w/2,14,W-14-w),y=mn.y>H*.45f?mn.y-h-6:mn.y+(mn.app>=0?20:fmn(a->h*cellh(),200)+2); y=clampf(y,40,H-h-20);
-  shadow(x,y,w,h,24,18,.35f); panel(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; 
+  if(!glassOn) shadow(x,y,w,h,24,18,.35f); panel(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; 
 #ifdef PHONEAPP
         if(xm&&i>0&&i!=rem){ if(i==1) h_java(241,id,0,aname(id)); else h_java(i==2?214:213,id-XB,0,""); return; } if(ty==1&&!xm&&id!=A_SET&&i==2){ h_java(241,id,0,aname(id)); return; } if(ty==3&&i==rem&&a->id>=NWG){ int k=a->id-NWG; h_java(252,k,xr()->wid[k],""); xr()->wid[k]=0; xws[k].w=0; }
 #endif
@@ -536,7 +537,7 @@ int os_frame(u32 ms,int local){
   ion=L==L_CK; if(ckE) ck_edit();
   ion=L==L_RING; if(ringOn) ring_draw();
   fp_run(!unlocked&&sv.pinlen&&!sv.x.y.fpoff&&fpBad<5&&fpS<4);
-  if(ban>0&&nnt){ float o=OY; OY=(ban-1)*110; shadow(16,30,328,66,28,16,.3f); panel(16,30,328,66,28,cCard); if(nts[0].app>=0) icon(nts[0].app,51,63,20); else { disc(51,63,20,cAcc); disc(51,63,7,cOn); } ufit(82,59,16,1,cFg,0,246,nts[0].a); if(nts[0].app>=0){ float e=ufit(82,79,13.5f,1,cSub,0,120,aname(nts[0].app)); if(nts[0].b[0]) ufit(e+7,79,13.5f,0,cSub,0,328-e-7,nts[0].b); } else ufit(82,79,14,0,cSub,0,246,nts[0].b); OY=o; }
+  if(ban>0&&nnt){ float o=OY; OY=(ban-1)*110; if(!glassOn) shadow(16,30,328,66,28,16,.3f); panel(16,30,328,66,28,cCard); if(nts[0].app>=0) icon(nts[0].app,51,63,20); else { disc(51,63,20,cAcc); disc(51,63,7,cOn); } ufit(82,59,16,1,cFg,0,246,nts[0].a); if(nts[0].app>=0){ float e=ufit(82,79,13.5f,1,cSub,0,120,aname(nts[0].app)); if(nts[0].b[0]) ufit(e+7,79,13.5f,0,cSub,0,328-e-7,nts[0].b); } else ufit(82,79,14,0,cSub,0,246,nts[0].b); OY=o; }
   if(bt<2500){ ALPHA=1-(bt-2000)/500.f; rect(0,0,W,H,bbg); logo(172,H*.45f,1.25f,0xffffff,0xff6b4a,bbg,1); utext(180,H*.45f+92,26,1,0xffffff,1,"DottiOS"); ALPHA=1; anim=1; }
   if(shot&&pm<=0&&qs<=0){ shot=0; Surf t={picb[2],0,0}; picId[2]=-1; int sh_=snap.h; snap.h=scr.h; if(!recFull) replay(&snap,0,0,scr.w,scr.h); half(recFull?&scr:&snap,&t); snap.h=sh_; int i=save_picture(&t,"Screenshot"); flash=1; if(i>0) notify(A_GALLERY,tr("Screenshot saved"),fnm(i),i); else notify(A_FILES,tr("Storage is full"),tr("Delete some files and try again"),0); }
   if(flash>0){ ease(&flash,0,9); ALPHA=flash*.8f; rect(0,0,W,H,0xffffff); ALPHA=1; }

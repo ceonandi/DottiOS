@@ -35,9 +35,9 @@ static Look look(int id){ Look k=tint(packlook(id,sv.pack)); if(id<MAXAPP&&sv.ic
 /* a picture from Files as an icon, cut to the icon's shape where that is a circle or a square */
 static Surf *thumb(int node);
 static void xicon(int id,float x,float y,float r);
-static int ipnode(int id){ return id<MAXAPP&&sv.x.ipic[id][0]?fs_find(D_PICS,sv.x.ipic[id]):-1; }
+static int ipnode(int id){ return id<MAXAPP&&(u8)sv.x.ipic[id][0]>1?fs_find(D_PICS,sv.x.ipic[id]):-1; }
 static void cover(Surf *s,float x,float y,float w,float h,float r);
-static void icon(int id,float x,float y,float r){ if(id>=NAPP){ xicon(id,x,y,r); return; } int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
+static void icon(int id,float x,float y,float r){ if(id>=NAPP){ xicon(id,x,y,r); return; } if(id<MAXAPP&&sv.x.ipic[id][0]==1&&sv.x.ipic[id][1]){ Look k=look(id); float o=RK; RK=1; shape(k.shape,x,y,r,k.bg); RK=o; const char *q=sv.x.ipic[id]+1; int c=gcp(&q); float z=r*1.16f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,0xffffff,c); return; } int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
 
 #ifdef PHONEAPP
 static void xicon(int id,float x,float y,float r){ int i=id-XB; if(id<XB||i>=XN||!xa[i].got){ disc(x,y,r,cSoft); return; } int q=sv.shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r,o=RK; RK=1; xa[i].s.px=xpx[i]; xa[i].s.w=xa[i].s.h=XI; cover(&xa[i].s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
@@ -59,9 +59,11 @@ static void wallpaper_draw(int id,float w,float h){
   ALPHA=al; unclip(c);
 }
 /* which: 0 home, 1 lock */
-static Surf *wpic(int which){ const char *n=which?sv.picL:sv.picH; if((which?sv.wallL:sv.wallH)>=0||!n[0]) return 0; return picture(which,fs_find(D_PICS,n)); }
+static const char *wemo(int which){ const char *n=which?sv.picL:sv.picH; return (which?sv.wallL:sv.wallH)<0&&n[0]==1&&n[1]?n+1:0; }
+static void emo_pattern(const char *e,float w,float h){ rect(0,0,w,h,WALL[0].bg); int c[8],n=0; while(*e&&n<8){ int q=gcp(&e); if(q>126) c[n++]=q; } if(!n) return; float k=w/360,g=72*k,a=ALPHA; int i=0; for(float y=g*.2f;y<h+g;y+=g*.86f,i++) for(int x=-1;x<6;x++){ float z=(i+x)&1?34*k:26*k,px=x*g+(i&1?g*.5f:0)+g*.3f; ALPHA=a*((i+x)&1?.62f:.42f); int q=c[(unsigned)(i*3+x+7)%n]; gchar(px-cw(q,z,0)/2,y+z*.4f,z,0,0xffffff,q); } ALPHA=a; }
+static Surf *wpic(int which){ const char *n=which?sv.picL:sv.picH; if(n[0]==1) return 0; if((which?sv.wallL:sv.wallH)>=0||!n[0]) return 0; return picture(which,fs_find(D_PICS,n)); }
 static int widx(int which){ int v=which?sv.wallL:sv.wallH; return v>=0&&v<NWALL?v:0; }
-static void wall_any(int which,float w,float h){ Surf *p=wpic(which); if(p){ cover(p,0,0,w,h,0); float a=ALPHA; for(int i=0;i<60;i++){ float f=1-i/60.f; ALPHA=a*.34f*f; rect(0,h*.4f*i/60,w,h*.4f/60+.02f,0); rect(0,h-h*.36f*(i+1)/60,w,h*.36f/60+.02f,0); } ALPHA=a; } else wallpaper_draw(widx(which),w,h); }
+static void wall_any(int which,float w,float h){ const char *e=wemo(which); if(e){ emo_pattern(e,w,h); return; } Surf *p=wpic(which); if(p){ cover(p,0,0,w,h,0); float a=ALPHA; for(int i=0;i<60;i++){ float f=1-i/60.f; ALPHA=a*.34f*f; rect(0,h*.4f*i/60,w,h*.4f/60+.02f,0); rect(0,h-h*.36f*(i+1)/60,w,h*.36f/60+.02f,0); } ALPHA=a; } else wallpaper_draw(widx(which),w,h); }
 static u32 won(int which){ return wpic(which)?0xffffff:WALL[widx(which)].on; }
 static u32 wbg(int which){ return wpic(which)?0x222222:WALL[widx(which)].bg; }
 

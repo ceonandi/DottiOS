@@ -51,18 +51,24 @@ final class Core {
     static void tell(int k, String s) { final byte[] d = b(s); post(() -> feed(k, d)); }
 
     private static android.graphics.Paint pen;
-    private static final android.graphics.Bitmap slate = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888);
-    /** one letter or emoji that DottiOS's own fonts lack: the width, then 64 x 64 pixels */
-    static int[] glyph(int cp) {
-        final String s = new String(Character.toChars(cp));
-        if (pen == null) { pen = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); pen.setTextSize(48); pen.setColor(0xffffffff); }
-        slate.eraseColor(0);
-        final int w = Math.max(1, Math.min(56, Math.round(pen.measureText(s))));
-        new android.graphics.Canvas(slate).drawText(s, 4, 48, pen);
-        final int[] o = new int[64 * 64 + 1];
-        slate.getPixels(o, 1, 64, 0, 0, 64, 64);
+    private static final android.graphics.Paint soft = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG | android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private static final android.graphics.Bitmap[] slate = new android.graphics.Bitmap[2];
+    /** one letter or emoji that DottiOS's own fonts lack: the width, then 64 x 64 pixels, or 128 x 128 when bit 30 is set */
+    static int[] glyph(int code) {
+        final int big = code >> 30 & 1, cp = code & 0x3fffffff, k = 1 + big, n = 64 * k;
+        final String s = Emoji.text(cp);
+        if (pen == null) { pen = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); pen.setColor(0xffffffff); }
+        if (slate[big] == null) slate[big] = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888);
+        pen.setTextSize(48 * k);
+        slate[big].eraseColor(0);
+        final android.graphics.Canvas c = new android.graphics.Canvas(slate[big]);
+        final int[] o = new int[n * n + 1];
+        if (Emoji.draw(s, c, 4 * k, 5 * k, 54 * k, soft)) { slate[big].getPixels(o, 1, n, 0, 0, n, n); o[0] = 56 | 65536; return o; }
+        final int w = Math.max(1, Math.min(56, Math.round(pen.measureText(s) / k)));
+        c.drawText(s, 4 * k, 48 * k, pen);
+        slate[big].getPixels(o, 1, n, 0, 0, n, n);
         boolean col = false;
-        for (int i = 1; i < o.length && !col; i++) { final int c = o[i]; if (c >>> 24 > 128) { final int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255; col = Math.abs(r - g) > 12 || Math.abs(g - b) > 12 || r < 200; } }
+        for (int i = 1; i < o.length && !col; i++) { final int q = o[i]; if (q >>> 24 > 128) { final int r = q >> 16 & 255, g = q >> 8 & 255, b = q & 255; col = Math.abs(r - g) > 12 || Math.abs(g - b) > 12 || r < 200; } }
         o[0] = w | (col ? 65536 : 0);
         return o;
     }
@@ -106,6 +112,6 @@ final class Core {
     }
 
     /** What DottiOS asks of Android. Called on the DottiOS thread. */
-    static void op(int op, int a, int b, byte[] s) { if (op == 225) { Ring.set(App.it, s(s)); return; } Host h = Host.it; if (h != null) h.op(op, a, b, s(s)); }
+    static void op(int op, int a, int b, byte[] s) { if (op == 280) { Emoji.seq[a & 255] = s(s); return; } if (op == 225) { Ring.set(App.it, s(s)); return; } Host h = Host.it; if (h != null) h.op(op, a, b, s(s)); }
     static int[] decodeNow(byte[] path, int slot, int max) { try { return Pictures.decode(s(path), slot, max); } catch (Throwable e) { return null; } }
 }

@@ -170,6 +170,13 @@ static void pg_apps(float *yy){
   if(row(&y,"Show Dotti on system apps",sv.x.plain?"Off: Notes":"On: DottiNotes",!sv.x.plain)){ sv.x.plain=!sv.x.plain; changed(); } y+=6; head(&y,"Tap an app to rename it");
   for(int i=0;i<NAPPS;i++) if(hasapp(i)){ int own=ownname(i)!=0; rrect(20,y,320,60,20,held(20,y,320,60)?mix(cCard,cFg,.07f):cCard); icon(i,52,y+30,20); ufit(84,y+(own?28:36),16.5f,1,cFg,0,210,aname(i)); if(own) ufit(84,y+47,13,0,cSub,0,210,basename_(i)); chev(318,y+30,5.5f,1,cSub); if(tap(20,y,320,60)){ sApp=i; sPar=P_APPS; go(P_ICON); click(); } y+=68; } resetbtn(&y,P_APPS); *yy=y;
 }
+/* a box for emoji: opens the emoji page of the keyboard. the text starts after a mark, so it is never taken for the name of a picture */
+static int emobox(float *y,const char *head_,char *b,int cap){ int ch=0; rrect(20,*y,320,56,20,cCard); int on=b[0]==1; if(on&&(b[1]||fBuf==b+1)){ Clip c=clip(30,*y,300,56); float e=utext(40,*y+36,22,0,cFg,0,b+1); if(fBuf==b+1){ anim=1; if(((now-fT0)/530)%2==0) rect(e+1,*y+15,2,26,cAcc); } unclip(c); } else tfit(40,*y+34,16,0,cSub,0,280,head_);
+  if(tap(20,*y,320,56)){ if(!on){ memset(b,0,cap); b[0]=1; } focus(b+1,cap-2,1); 
+#ifdef PHONEAPP
+    kbEmo=1;
+#endif
+    ch=1; click(); } if(on&&!b[1]&&fBuf!=b+1){ b[0]=0; ch=1; } *y+=66; return ch; }
 static void pg_ipic(float *yy){
   float y=*yy,x=24; int any=0; int cur=ipnode(sApp); for(int i=FN-1;i>0&&any<8;i--) if(dk.nd[i].type==2&&!dk.nd[i].src&&dk.nd[i].parent==D_PICS&&dk.nd[i].name[0]!='.'&&fkind(i)==K_PIC){ Surf *s=thumb(i); if(cur==i) rrect(x-3,y-3,76,76,18,cAcc); if(s) cover(s,x,y,70,70,16); else rrect(x,y,70,70,16,cCard); if(tap(x,y,70,70)){ if(cur==i) memset(sv.x.ipic[sApp],0,40); else memcpy(sv.x.ipic[sApp],dk.nd[i].name,40); changed(); click(); } x+=80.6f; if(++any%4==0){ x=24; y+=80; } } if(any%4) y+=80;
   if(!any){ tfit(24,y+12,14,0,cSub,0,312,"Your photos and drawings appear here."); y+=24; } else { tfit(24,y+8,13.5f,0,cSub,0,312,cur>0?"Tap the picture again to take it off.":"Tap a picture to use it as this icon."); y+=20; } if(caps&CAP_IMPORT){ if(button(20,y+2,320,46,"Add photo",0)) hal_import(1); y+=56; } *yy=y;
@@ -280,6 +287,10 @@ static void app_set(void){
       if(row(&y,"Eye comfort","Warmer colours",sv.warm)){ sv.warm=!sv.warm; changed(); } resetbtn(&y,p);
     } else if(p==P_THEME) pg_theme(&y); else if(p==P_COL) pg_col(&y); else if(p==P_APPS) pg_apps(&y); else if(p==P_QSET) pg_qs(&y); else if(p==P_NOTIF) pg_notif(&y); else if(p==P_BATT) pg_batt(&y); else if(p==P_ACC) pg_acc(&y); else if(p==P_DEF) pg_def(&y); else if(p==P_PERM) pg_perm(&y); else if(p==P_UPD) pg_upd(&y);
     else if(p==P_WALL){
+#ifdef PHONEAPP
+      { char *b=sWhich?sv.picL:sv.picH; int *w=sWhich?&sv.wallL:&sv.wallH; static u32 h0; head(&y,"Emoji pattern"); if(emobox(&y,"Choose up to 8 emoji",b,40)){ if(b[0]==1) *w=-1; else *w=0; wallDirty=1; } u32 h=0; for(int i=0;i<40;i++) h=h*33+(u8)b[i]; if(h!=h0&&*w<0&&b[0]==1){ h0=h; wallDirty=1; } y+=4; }
+#endif
+
       float k=.36f; mini((W-W*k)/2,y,k,sWhich); y+=H*k+22; static const char *T[2]={"Home screen","Lock screen"}; int q=seg(y,2,T,sWhich); if(q>=0) sWhich=q; y+=64;
       wallgrid(&y,sWhich,4,70); y+=6; if(row(&y,"Use on both screens",0,-1)){ if(sWhich){ sv.wallH=sv.wallL; memcpy(sv.picH,sv.picL,40); } else { sv.wallL=sv.wallH; memcpy(sv.picL,sv.picH,40); } wallDirty=1; theme(); changed(); }
       if(NAPPS>8){ int any=0; float x=24; head(&y,"Your pictures"); for(int i=1;i<FN&&any<8;i++) if(dk.nd[i].type==2&&!dk.nd[i].src&&dk.nd[i].parent==D_PICS&&dk.nd[i].name[0]!='.'&&fkind(i)==K_PIC){ Surf *s=thumb(i); if(s) cover(s,x,y,70,70,16); else rrect(x,y,70,70,16,cCard); if(tap(x,y,70,70)){ char *n=sWhich?sv.picL:sv.picH; memcpy(n,dk.nd[i].name,40); if(sWhich) sv.wallL=-1; else sv.wallH=-1; wallDirty=1; theme(); changed(); click(); } x+=80.6f; any++; if(any%4==0){ x=24; y+=80; } } if(!any){ tfit(24,y+16,14,0,cSub,0,312,"Your photos and drawings appear here."); y+=30; } else if(any%4) y+=80; y+=8; } resetbtn(&y,p);
@@ -293,6 +304,10 @@ static void app_set(void){
     } else if(p==P_ICON){
       Look l=look(sApp); icon(sApp,180,y+56,52); ufit(180,y+136,18,1,cFg,1,300,aname(sApp)); y+=156;
       head(&y,"Name"); namefield(y,sApp); y+=66; head(&y,"Your picture"); pg_ipic(&y); y+=8;
+#ifdef PHONEAPP
+      head(&y,"Emoji"); emobox(&y,"Choose an emoji for the icon",sv.x.ipic[sApp],40);
+#endif
+
       head(&y,"Shape"); rrect(20,y,320,68,20,cCard); for(int i=0;i<NSHAPE;i++){ float x=46+i*44.6f; shape(i,x,y+34,17,l.shape==i?cAcc:mix(cSoft,cSub,.4f)); if(tap(x-22,y,44,68)){ sv.ic[sApp].shape=i; sv.ic[sApp].on|=1; changed(); click(); } } y+=84;
       head(&y,"Colour"); rrect(20,y,320,112,20,cCard); for(int i=0;i<10;i++){ static const u32 C[9]={0xe5472d,0xff8a1f,0xffcf33,0x2bb673,0x12a594,0x3a63f0,0x8a5bd6,0xff6f9c,0x24302e}; float x=50+(i%5)*65,yc=y+31+(i/5)*50; if(i<9){ disc(x,yc,19,C[i]); if(l.bg==C[i]) ring(x,yc,22.5f,2.6f,cFg); } else { for(int q=0;q<12;q++) disc(x+fsin(q*.5236f)*14,yc-fcos(q*.5236f)*14,5,hsv(q/12.f,.8f,.95f)); plus(x,yc,5,2.4f,cFg); } if(tap(x-30,yc-25,60,50)){ if(i<9){ sv.ic[sApp].bg=C[i]; sv.ic[sApp].on|=4; if(!(sv.ic[sApp].on&8)){ sv.ic[sApp].fg=contrast(C[i],0xffffff)>2?0xffffff:0x2e2300; sv.ic[sApp].on|=8; } changed(); click(); } else { sv.ic[sApp].bg=l.bg; pick(&sv.ic[sApp].bg,icbg_cb); } } } y+=120;
       if(row(&y,"Symbol colour",0,-2)){ sv.ic[sApp].fg=l.fg; pick(&sv.ic[sApp].fg,icfg_cb); } y+=6;

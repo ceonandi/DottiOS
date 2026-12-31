@@ -236,12 +236,18 @@ static void blur(void){ if(fBuf){ fBuf=0; selA=selB=-1; dirty=1; } }
 static void selcut(int keep){ if(!fBuf||selA<0||selB<=selA) return; int k=selB-selA,n=slen(fBuf); if(k>4095) k=4095; memcpy(clipb,fBuf+selA,k); clipb[k]=0; clip_put(clipb); if(!keep){ memmove(fBuf+selA,fBuf+selB,n-selB+1); fCar=selA; selA=selB=-1; changed(); } dirty=1; }
 static int chkOn,chkHit=-1; static int ischk(const char *s){ return s[0]=='['&&(s[1]==' '||s[1]=='x')&&s[2]==']'&&s[3]==' '; }
 static int edits,fDoneKey;
+#ifdef PHONEAPP
+static int kbEmo; static void emkey(int c);
+#endif
 static void typecp(int cp){
+#ifdef PHONEAPP
+  if(kbEmo==2&&fBuf){ emkey(cp); return; }
+#endif
   if(!fBuf) return; if(selA>=0&&selB>selA){ int n=slen(fBuf); memmove(fBuf+selA,fBuf+selB,n-selB+1); fCar=selA; selA=selB=-1; changed(); if(cp==8) return; } selA=selB=-1; edits++;
   int n=slen(fBuf); fT0=now; dirty=1; if(fCar>n) fCar=n;
   if(chkOn&&fCar>=4&&ischk(fBuf+fCar-4)&&(fCar==4||fBuf[fCar-5]=='\n')&&(cp==8||cp=='\n')){ memmove(fBuf+fCar-4,fBuf+fCar,n-fCar+1); fCar-=4; changed(); return; }
   if(chkOn&&cp=='\n'&&n+5<fCap){ int a=fCar; while(a>0&&fBuf[a-1]!='\n') a--; if(ischk(fBuf+a)){ memmove(fBuf+fCar+5,fBuf+fCar,n-fCar+1); memcpy(fBuf+fCar,"\n[ ] ",5); fCar+=5; changed(); return; } }
-  if(cp==8){ if(fCar>0){ int k=1; while(fCar-k>0&&((u8)fBuf[fCar-k]&0xc0)==0x80) k++; memmove(fBuf+fCar-k,fBuf+fCar,n-fCar+1); fCar-=k; changed(); } return; }
+  if(cp==8){ if(fCar>0){ int k=1; while(fCar-k>0&&((u8)fBuf[fCar-k]&0xc0)==0x80) k++; if((u8)fBuf[fCar-k]>=0xe2){ const char *q=fBuf+(fCar>60?fCar-60:0),*b=q; while(((u8)*q&0xc0)==0x80) q++; while(q<fBuf+fCar){ b=q; gcp(&q); } k=(int)(fBuf+fCar-b); } memmove(fBuf+fCar-k,fBuf+fCar,n-fCar+1); fCar-=k; changed(); } return; }
   if(cp=='\n'&&fLines==1){ blur(); fDoneKey=1; return; }
   char u[4]; int k=1; if(cp<128) u[0]=cp; else if(cp<0x800){ u[0]=0xc0|(cp>>6); u[1]=0x80|(cp&63); k=2; } else if(cp<0x10000){ u[0]=0xe0|(cp>>12); u[1]=0x80|((cp>>6)&63); u[2]=0x80|(cp&63); k=3; } else { u[0]=0xf0|(cp>>18); u[1]=0x80|((cp>>12)&63); u[2]=0x80|((cp>>6)&63); u[3]=0x80|(cp&63); k=4; }
   if(n+k>=fCap) return;
@@ -255,8 +261,8 @@ static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl
   for(;;){
     int i=(int)(p-s);
     if(chkOn&&(p==s||p[-1]=='\n')){ c=c0; if(ischk(p)){ float r=fmn(9.5f,ll*.36f),cy=y+py+ll*.5f; if(p[1]=='x'){ disc(x+r,cy,r,cAcc); check(x+r,cy,r*1.05f,cOn); c=mix(cBg,cFg,.45f); } else ring(x+r,cy,r-1,2,cSub); if(hit&&ty>=y+py&&ty<y+py+ll&&tx<x+26&&tx>x-24) chkHit=i; if(caret>=i&&caret<i+4) caret=i+4; p+=4; i+=4; px=28; } }
-    if(*p&&*p!=' '&&*p!='\n'&&(p==s||p[-1]==' '||p[-1]=='\n')){ const char *q=p; float ww=0; while(*q&&*q!=' '&&*q!='\n') ww+=cw(utf8(&q),zz,f); if(px>0&&px+ww>w){ px=0; py+=ll; } }
-    const char *nx=p; int cp=*p?utf8(&nx):0; float a=cp>=32?cw(cp,zz,f):0;
+    if(*p&&*p!=' '&&*p!='\n'&&(p==s||p[-1]==' '||p[-1]=='\n')){ const char *q=p; float ww=0; while(*q&&*q!=' '&&*q!='\n') ww+=cw(gcp(&q),zz,f); if(px>0&&px+ww>w){ px=0; py+=ll; } }
+    const char *nx=p; int cp=*p?gcp(&nx):0; float a=cp>=32?cw(cp,zz,f):0;
     if(cp>32&&px+a>w){ px=0; py+=ll; }
     if(i==caret){ if(((now-fT0)/530)%2==0) rrect(x+px-1,y+py+ll*.12f,2.2f,ll*.78f,1,cAcc); if(caretY) *caretY=py; }
     if(hit){ float dy=ty-(y+py+ll*.5f),d=fab(tx-(x+px))+fab(dy)*(fab(dy)<ll*.5f?.01f:30); if(d<bd){ bd=d; *hit=i; } }
@@ -295,7 +301,7 @@ static float editarea(char *t,int cap,float x,float y,float w,float z,float lh,i
 static int kShift=1,kSym,kKey=-1; static u32 kRep;
 static int kbUp(void){ return fBuf!=0; }
 #ifdef PHONEAPP
-void h_java(int op,int a,int b,const char *s); static int kbSys,kbEmo; static float kbIme=280; static char sugg[3][40]; static u32 sugT; static char *kbFor; static int kbN0; static void kstrip(float y0); static void kemoji(float y0);
+void h_java(int op,int a,int b,const char *s); static int kbSys; static float kbIme=280; static char sugg[3][40]; static u32 sugT; static char *kbFor; static int kbN0; static void kstrip(float y0); static void kemoji(float y0); static void emstrip(float y0);
 static float kbTop(void){ return H-(kbSys?kbIme:KBH+42)*kbA; }
 #else
 static float kbTop(void){ return H-KBH*kbA; }
@@ -323,7 +329,7 @@ static void keyboard(void){
   panel(-20,y0,W+40,KBH+110,26,mix(cBg,cFg,.07f));
   if(ion&&In.press&&!In.own&&In.sy>=y0){ In.own=O_KB; In.press=0; kKey=-1; }
 #ifdef PHONEAPP
-  if(kbEmo&&show){ kemoji(y0); return; } kstrip(y0); y0+=42;
+  if(kbEmo==1&&show){ kemoji(y0); return; } if(kbEmo==2&&show) emstrip(y0); else kstrip(y0); y0+=42;
 #endif
   int live=ion&&In.own==O_KB&&show, hot=0; float hx=0,hy=0; const char *al=0;
   struct { float x,y,w; int c; const char *l; } k[36]; int n=0; char lab[36][4];

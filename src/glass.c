@@ -6,7 +6,7 @@
 #include <GLES3/gl3.h>
 #include "gl.h"
 static EGLDisplay eD; static EGLContext eC; static EGLSurface eS; static EGLConfig eF; static int glUp,glBad; static float tiltx,tilty;
-static GLuint tLay[GLAY],tA[2],fA[2],tB[5],fB[5],pCopy,pDown,pUp,pGlass,vao; static int tw_,th_,glQ=3; static float glMs=-1; static int glSm,glFr,glFresh=1;
+static GLuint tLay[GLAY],tA[2],fA[2],tB[5],fB[5],pCopy,pDown,pUp,pGlass,vao; static int tw_,th_,glQ=3; static float glMs=-1; static int glSlow; static int glSm,glFr,glFresh=1;
 #define VS "#version 300 es\nvoid main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); gl_Position=vec4(p*2.-1.,0.,1.); }"
 #define HD "#version 300 es\nprecision highp float; precision highp int; out vec4 o; uniform sampler2D t; uniform vec2 sz;\n"
 /* mode 0: into a texture, 1: to the screen, 2: video shows through black, 3: camera shows through black. sw: 1 the core's blue-first pixels, 2 the same with see-through parts */
@@ -77,6 +77,6 @@ static int gl_draw(const GFrame *f,int video,int again){
   static const float one[3]={1,1,1},WG[3][2]={{225/256.f,165/256.f},{238/256.f,205/256.f},{205/256.f,115/256.f}}; float mul[3]={f->bright,f->bright,f->bright}; if(f->warm){ mul[1]*=WG[(f->warm-1)%3][0]; mul[2]*=WG[(f->warm-1)%3][1]; }
   int fm=video?video+1:1; if(f->n<2) copy(tLay[0],0,w,h,fm,1,mul);
   else { int s=0; copy(tLay[0],fA[0],w,h,0,1,one); for(int k=1;k<f->n;k++){ copy(tA[s],fA[!s],w,h,0,0,one); lenses(f,k,s); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); copy(tLay[k],fA[!s],w,h,0,2,one); glDisable(GL_BLEND); s=!s; } copy(tA[s],0,w,h,fm,0,mul); }
-  if(probe){ glFinish(); glMs=(float)(msnow()-t0); if(f->n>1){ static float av; av=glSm?av*.7f+glMs*.3f:glMs; glSm++; if(glSm>=5&&av>GLIM&&glQ>0){ glQ--; glSm=0; LOG("glass: %.1f ms a frame, quality %d",av,glQ); } } }
+  if(probe||(f->n>1&&glSm<4&&!again)){ if(!probe) glFinish(); glFinish(); glMs=(float)(msnow()-t0); if(f->n>1){ static float av; av=glSm?av*.7f+glMs*.3f:glMs; glSm++; if(glSm>=3&&av>GLIM*9){ glSlow=1; LOG("glass: %.0f ms a frame, too slow here",av); } if(glSm>=5&&av>GLIM&&glQ>0){ glQ--; glSm=0; LOG("glass: %.1f ms a frame, quality %d",av,glQ); } } }
   int ok=GSWAP; if(ok&&++glOkFr==3) unlink(glMark); return ok;
 }

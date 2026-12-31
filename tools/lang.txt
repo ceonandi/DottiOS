@@ -1137,3 +1137,12 @@ Too many wrong fingers. Enter the PIN|Túl sok rossz próba. Írd be a PIN-t|Zu 
 After a restart the PIN is needed once|Újraindítás után egyszer PIN kell|Nach einem Neustart ist einmal die PIN nötig
 Emergency call|Segélyhívás|Notruf
 notifications|értesítés|Mitteilungen
+Hold an emoji to add it here|Tarts nyomva egy emojit, és ide kerül|Halte ein Emoji, um es hier zu merken
+The ones you use will be here|Itt lesznek, amiket használsz|Hier stehen die, die du benutzt
+No emoji found|Nincs ilyen emoji|Kein Emoji gefunden
+Added to favourites|Bekerült a kedvencek közé|Zu den Favoriten hinzugefügt
+Removed from favourites|Kikerült a kedvencek közül|Aus den Favoriten entfernt
+Emoji|Emoji|Emoji
+Choose an emoji for the icon|Válassz emojit az ikonnak|Wähle ein Emoji für das Symbol
+Emoji pattern|Emojiminta|Emoji-Muster
+Choose up to 8 emoji|Válassz legfeljebb 8 emojit|Wähle bis zu 8 Emojis

@@ -297,18 +297,31 @@ static int utf8(const char **s){
 #ifdef PHONEAPP
 /* letters and emoji that DottiOS's own fonts do not have are drawn by Android: 64 x 64 pixels, 48 to the em, baseline at 48 */
 int h_glyph(int cp,unsigned *out);
-#define FBN 256
+#define FBN 420
+#define BGN 14
 static struct { int cp; short adv,col; } fbt[FBN]; static u32 fbpx[FBN][64*64]; static int fbn;
 static int infont(int cp){ if(cp<127) return 1; for(int i=95;i<NGLYPH;i++) if(CHARSET[i]==cp) return 1; return 0; }
 static int nowidth(int cp){ return cp==0xfe0f||cp==0x200d||(cp>=0x1f3fb&&cp<=0x1f3ff)||cp==0x200b||cp==0x200e||cp==0x200f||(cp>=0x2066&&cp<=0x2069); }
+static u32 bgpx[BGN][128*128]; static int bgc[BGN],bgn,bga;
+static const u32 *fbbig(int cp){ for(int i=0;i<bgn;i++) if(bgc[i]==cp) return bgpx[i]; int i=bga++%BGN; if(bgn<BGN) bgn=i+1; bgc[i]=cp; h_glyph(cp|0x40000000,bgpx[i]); return bgpx[i]; }
+/* several characters that make one picture (flags, families, a heart on fire) get a number of their own from 0x200000 */
+static char eseq[256][44]; static int sqn; void h_java(int op,int a,int b,const char *s);
+static int regi(const u8 *n){ return n[0]==0xf0&&n[1]==0x9f&&n[2]==0x87&&n[3]>=0xa6&&n[3]<=0xbf; }
+static int gcp(const char **s){ const char *a=*s; int c=utf8(s); if((u8)**s<0xe2) return c; const u8 *n=(const u8*)*s; int dyn=0; if(c>=0x1f1e6&&c<=0x1f1ff){ if(!regi(n)) return c; *s+=4; dyn=1; }
+  else for(;;n=(const u8*)*s){ if(n[0]==0xef&&n[1]==0xb8&&n[2]==0x8f) *s+=3; else if(n[0]==0xe2&&n[1]==0x80&&n[2]==0x8d&&n[3]>=0xe2&&c>0x2000){ *s+=3; utf8(s); dyn=1; } else if(n[0]==0xf0&&n[1]==0x9f&&n[2]==0x8f&&n[3]>=0xbb&&n[3]<=0xbf&&c>0x2000){ *s+=4; dyn=1; } else if(n[0]==0xe2&&n[1]==0x83&&n[2]==0xa3&&c<128){ *s+=3; dyn=1; } else break; }
+  if(!dyn) return c; int L=(int)(*s-a); if(L>43) return c; for(int i=0;i<sqn;i++){ int j=0; while(j<L&&eseq[i][j]==a[j]) j++; if(j==L&&!eseq[i][L]) return 0x200000+i; } if(sqn==256) return c; for(int j=0;j<L;j++) eseq[sqn][j]=a[j]; eseq[sqn][L]=0; h_java(280,sqn,0,eseq[sqn]); return 0x200000+sqn++; }
 static int fbi(int cp){ for(int i=0;i<fbn;i++) if(fbt[i].cp==cp) return i; if(fbn==FBN) fbn=0; int i=fbn++,r=h_glyph(cp,fbpx[i]); fbt[i].cp=cp; fbt[i].adv=(short)(r&0xffff); fbt[i].col=(short)(r>>16); return i; }
 static void fbput(float x,float y,float z,u32 c,int i){
-  float k=z*S/48,X0=(x+OX)*S-4*k,Y0=(y+OY)*S-48*k; int x0=(int)fmx(ifl(X0),CX0),x1=(int)fmn(ifl(X0+64*k)+1,CX1),y0=(int)fmx(ifl(Y0),CY0),y1=(int)fmn(ifl(Y0+64*k)+1,CY1); int al=(int)(ALPHA*255); float q=1/k; int box=q>1.5f?(int)(q+.5f):1;
+  const u32 *PX=fbpx[i]; int NN=64; float ks=1; if(z*S>66&&fbt[i].col){ PX=fbbig(fbt[i].cp); NN=128; ks=2; }
+  float k=z*S/48,X0=(x+OX)*S-4*k,Y0=(y+OY)*S-48*k; int x0=(int)fmx(ifl(X0),CX0),x1=(int)fmn(ifl(X0+64*k)+1,CX1),y0=(int)fmx(ifl(Y0),CY0),y1=(int)fmn(ifl(Y0+64*k)+1,CY1); int al=(int)(ALPHA*255); float q=ks/k; int box=q>1.5f?(int)(q+.5f):1;
   for(int iy=y0;iy<y1;iy++) for(int ix=x0;ix<x1;ix++){ float sx=(ix+.5f-X0)*q-.5f,sy=(iy+.5f-Y0)*q-.5f; float a=0,r=0,g=0,b=0,w=0;
-    if(box>1){ int X=ifl(sx-box*.5f+.5f),Y=ifl(sy-box*.5f+.5f); for(int v=0;v<box;v++) for(int u=0;u<box;u++){ w++; int px=X+u,py=Y+v; if(px<0||py<0||px>63||py>63) continue; u32 p=fbpx[i][py*64+px]; float A=p>>24; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
-    else { int X=ifl(sx),Y=ifl(sy); float fx=sx-X,fy=sy-Y; for(int v=0;v<2;v++) for(int u=0;u<2;u++){ float m=(u?fx:1-fx)*(v?fy:1-fy); w+=m; int px=X+u,py=Y+v; if(px<0||py<0||px>63||py>63) continue; u32 p=fbpx[i][py*64+px]; float A=(p>>24)*m; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
+    if(box>1){ int X=ifl(sx-box*.5f+.5f),Y=ifl(sy-box*.5f+.5f); for(int v=0;v<box;v++) for(int u=0;u<box;u++){ w++; int px=X+u,py=Y+v; if(px<0||py<0||px>=NN||py>=NN) continue; u32 p=PX[py*NN+px]; float A=p>>24; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
+    else { int X=ifl(sx),Y=ifl(sy); float fx=sx-X,fy=sy-Y; for(int v=0;v<2;v++) for(int u=0;u<2;u++){ float m=(u?fx:1-fx)*(v?fy:1-fy); w+=m; int px=X+u,py=Y+v; if(px<0||py<0||px>=NN||py>=NN) continue; u32 p=PX[py*NN+px]; float A=(p>>24)*m; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
     if(a<1) continue; u32 col=c; if(fbt[i].col) col=((u32)(r/a)<<16)|((u32)(g/a)<<8)|(u32)(b/a); int m=(int)(a/w); blend(T->px+iy*T->w+ix,col,al>=255?m:(m*al)>>8); }
 }
+#endif
+#ifndef PHONEAPP
+#define gcp utf8
 #endif
 static float cw(int cp,float z,int f){
 #ifdef PHONEAPP
@@ -318,7 +331,7 @@ static float cw(int cp,float z,int f){
 static const char *tr(const char *s);                 /* translation, lang.c */
 static float FS=1;                                     /* text size setting, applied to small text only */
 static inline float fz(float z){ return z<=20?z*FS:z; }
-static float utextw(float z,int f,const char *s){ float w=0; z=fz(z); while(*s) w+=cw(utf8(&s),z,f); return w; }
+static float utextw(float z,int f,const char *s){ float w=0; z=fz(z); while(*s) w+=cw(gcp(&s),z,f); return w; }
 static float textw(float z,int f,const char *s){ return utextw(z,f,tr(s)); }
 static void gput(float x,float y,float z,int f,u32 c,int g){
   Glyph *G=glyph(f,g,z*S); int al=(int)(ALPHA*255);
@@ -344,7 +357,7 @@ static float utext(float x,float y,float z,int f,u32 c,int al,const char *s){
   if(a11y&&RECORD&&T==recT&&ALPHA>.5f){ float w=utextw(z,f,s); a_word(al==0?x:al==1?x-w*.5f:x-w,y,w,z,s); }
 #endif
   if(al) x-=utextw(z,f,s)*(al==1?.5f:1);
-  z=fz(z); while(*s) x+=gchar(x,y,z,f,c,utf8(&s));
+  z=fz(z); while(*s) x+=gchar(x,y,z,f,c,gcp(&s));
   return x;
 }
 static float text(float x,float y,float z,int f,u32 c,int al,const char *s){ return utext(x,y,z,f,c,al,tr(s)); }
@@ -352,8 +365,8 @@ static float text(float x,float y,float z,int f,u32 c,int al,const char *s){ ret
 static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){
   float w=utextw(z,f,s),k=1; if(w>maxw){ k=fmx(maxw/w,.8f); if(w*k<=maxw+.5f) { float o=FS; if(z<=20) FS*=k; else z*=k; float e=utext(x,y,z,f,c,al,s); FS=o; return e; } }
   else return utext(x,y,z,f,c,al,s);
-  float o=FS; if(z<=20) FS*=k; else z*=k; float Z=fz(z),ew=cw(0x2026,Z,f); w=ew; const char *q=s; while(*q){ const char *p=q; float a=cw(utf8(&p),Z,f); if(w+a>maxw) break; w+=a; q=p; }
-  if(al) x-=w*(al==1?.5f:1); while(s<q) x+=gchar(x,y,Z,f,c,utf8(&s)); x+=gchar(x,y,Z,f,c,0x2026); FS=o; return x;
+  float o=FS; if(z<=20) FS*=k; else z*=k; float Z=fz(z),ew=cw(0x2026,Z,f); w=ew; const char *q=s; while(*q){ const char *p=q; float a=cw(gcp(&p),Z,f); if(w+a>maxw) break; w+=a; q=p; }
+  if(al) x-=w*(al==1?.5f:1); while(s<q) x+=gchar(x,y,Z,f,c,gcp(&s)); x+=gchar(x,y,Z,f,c,0x2026); FS=o; return x;
 }
 static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){ return ufit(x,y,z,f,c,al,maxw,tr(s)); }
 
