@@ -1146,3 +1146,7 @@ Emoji|Emoji|Emoji
 Choose an emoji for the icon|Válassz emojit az ikonnak|Wähle ein Emoji für das Symbol
 Emoji pattern|Emojiminta|Emoji-Muster
 Choose up to 8 emoji|Válassz legfeljebb 8 emojit|Wähle bis zu 8 Emojis
+Lock the layout|Elrendezés zárolása|Anordnung sperren
+Icons cannot be moved by accident|Az ikonok véletlenül nem mozdulnak el|Symbole lassen sich nicht versehentlich verschieben
+Double tap to lock|Dupla koppintásra zárol|Doppeltippen zum Sperren
+On an empty spot of the home screen|A főképernyő üres helyén|Auf einer freien Stelle des Startbildschirms

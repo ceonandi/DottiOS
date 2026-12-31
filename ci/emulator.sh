@@ -93,6 +93,42 @@ adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; open files; shot home-screen-still-works; home; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 3; open calc; shot back-again; home; open music; sleep 1; shot music-still-there
+# ---------- 0.6: the graphics chip, docks, fingerprint, emoji, and coming from 0.5 ----------
+where(){ adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
+import re,sys
+t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
+for n in re.findall(r'<node[^>]*>',t):
+    if re.search(r'(text|content-desc)="[^"]*'+re.escape(sys.argv[1]),n,re.I):
+        a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+PY
+}
+press(){ XY=$(where "$1"); [ -n "$XY" ] || { swipe 180 600 180 330 400; XY=$(where "$1"); }; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
+see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
+adb logcat -d | grep 'glass:' | tee -a $O/checks.txt
+dotti; home; shot glass-home
+# the phone's own fingerprint reader: a finger is saved in Android first
+adb shell locksettings set-pin 1111 >> $O/steps.txt; adb shell am start -a android.settings.FINGERPRINT_ENROLL > /dev/null; sleep 5; adb shell input text 1111; adb shell input keyevent 66; sleep 4; shot finger-enroll
+for w in "I agree" "More" "I agree" "Start" "Next" "Continue"; do XY=$(where "$w"); [ -n "$XY" ] && { adb shell input tap $XY; sleep 2; }; done
+for i in $(seq 1 14); do "$ADB" emu finger touch 1 < /dev/null > /dev/null 2>&1; sleep .5; "$ADB" emu finger remove 1 < /dev/null > /dev/null 2>&1; sleep .5; done; shot finger-saved; press Done 2
+FP=$(adb shell dumpsys fingerprint | grep -o '"count":[0-9]*' | head -1); say "      saved fingers: $FP"
+dotti; home; open settings; press "Lock screen" 2; press "PIN" 2; shot pin-new
+pin(){ for d in "$@"; do case $d in 1) tap 92 $PY .4;; 2) tap 180 $PY .4;; 3) tap 268 $PY .4;; 4) tap 92 $((PY+78)) .4;; esac; done; sleep 1.5; }
+PY=$(( (H-530)/2+44+58+34+38 )); pin 1 2 3 4; pin 1 2 3 4; shot pin-set; home
+finger(){ "$ADB" emu finger touch $1 < /dev/null > /dev/null 2>&1; sleep .6; "$ADB" emu finger remove $1 < /dev/null > /dev/null 2>&1; sleep 1.5; }
+lockit(){ swipe 180 5 180 500 250; press "Lock" 2; }
+lockit; shot locked; see "Swipe up\|fingerprint" "locked" 2>/dev/null; swipe 180 700 180 200; shot pin-asked; pin 1 2 3 4; shot pin-opened
+lockit; shot finger-waiting; finger 9; shot finger-wrong; finger 1; shot finger-opened
+adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt
+lockit; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; pin 1 2 3 4
+adb shell locksettings clear --old 1111 >> $O/steps.txt
+home; open settings; press "Home screen" 2; press "Floating" 1; shot dock-settings; home; shot dock-floating; open settings; press "Home screen" 2; press "2 rows" 1; home
+open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; shot emoji-page; home
+# somebody who comes from 0.5
+if [ -f /tmp/old.apk ]; then
+  adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.5 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti
+  swipe 180 600 180 250; open notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; home; open settings; press "Display" 2; press "Buttons" 2; shot old-0.5; sleep 2; adb shell input keyevent 3; sleep 3
+  adb install -r results/DottiOS.apk > /dev/null; ok $? "0.6 installs over 0.5"; adb shell am start -W -n $P/.Host; sleep 8; swipe 180 600 180 250; shot new-0.6; open notes; shot new-0.6-notes; see "Zebra keeps this" "a note from 0.5 is still there"; adb shell input keyevent 4; sleep 1; dotti; open settings; press "Display" 2; shot new-0.6-display
+fi
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
 ! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
 adb shell pidof $P > /dev/null; ok $? "still running at the end"

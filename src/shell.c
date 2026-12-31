@@ -151,7 +151,7 @@ static void drop2(void){
 }
 static void dropitem(void){ if(hd.lst&&!In.moved){ hd.on=0; layout_fix(); mn.on=1; mn.idx=-1; mn.app=hd.it.id; mn.x=In.sx; mn.y=In.sy; mn.t=now; click(); return; } drop2(); if(pageT>=npage) pageT=npage-1; }
 /* lift an app from a list and carry it to the home screen */
-static void pickup(int id){ HI it={1,(u8)id,1,1,-9,0,0,0}; for(int k=0;k<nrt;k++) if(rt[k].type==1&&rt[k].id==id){ it=rt[k]; for(;k<nrt-1;k++) rt[k]=rt[k+1]; nrt--; break; } if(pageT>=npage) pageT=npage-1; startdrag(-1,it); hd.lst=1; }
+static void pickup(int id){ if(sv.x.y.lklay){ click(); return; } HI it={1,(u8)id,1,1,-9,0,0,0}; for(int k=0;k<nrt;k++) if(rt[k].type==1&&rt[k].id==id){ it=rt[k]; for(;k<nrt-1;k++) rt[k]=rt[k+1]; nrt--; break; } if(pageT>=npage) pageT=npage-1; startdrag(-1,it); hd.lst=1; }
 static void dragtick(void){
   if(!hd.on) return; anim=1; int ed=In.y<gbot()+15&&In.y>64?(In.x<20?-1:In.x>W-20?1:0):0; if(!ed) hd.eT=now; else if(now-hd.eT>480){ hd.eT=now; int m=npage; if(m>7) m=7; pageT=(int)clampf(pageT+ed,0,m); hal_vib(8); }
   if(In.rel) dropitem(); else if(!In.down) dropitem();
@@ -182,6 +182,7 @@ static void library(void){
 }
 
 /* ---------- home ---------- */
+static void lock_now(void);
 static void home_draw(void){
   u32 on=won(0); float o=OX,pg=lowHome?0:page; static float p0; static int was;
   if(ion&&In.down&&!In.own&&In.moved&&!mn.on&&fab(In.x-In.sx)>fab(In.y-In.sy)) In.own=O_PAGE;
@@ -201,7 +202,8 @@ static void home_draw(void){
         else { int t=widget(a->id,-999,0,10,10,on); if(t==A_NOTES) nOpen=sv.nn?0:-1; if(t==A_CAL){ cSel=lt/86400; cM=0; } if(t>=0) open_app(t,(Box){b.x+6,b.y+5,b.w-12,b.h-10}); } return; } }
   }
   OX=o; if(lf>0){ int q=ion; ion=ion&&lf>.9f; OX=o+(1-lf)*W; library(); OX=o; ion=q; if(lf>.5f) return; } if(lowHome||!ion) return;
-  if(mn.on&&In.down&&In.moved&&In.own!=O_DRAG&&mn.idx<nrt&&mn.idx>=0&&(now-In.t0)>380){ HI it=rt[mn.idx]; for(int i=mn.idx;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; startdrag(mn.idx,it); }
+  if(sv.x.y.lklay&&In.moved){ if(mn.on&&In.down) mn.on=0; } else if(mn.on&&In.down&&In.moved&&In.own!=O_DRAG&&mn.idx<nrt&&mn.idx>=0&&(now-In.t0)>380){ HI it=rt[mn.idx]; for(int i=mn.idx;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; startdrag(mn.idx,it); }
+  if(sv.x.y.p[0]&&press_<0&&!mn.on&&In.tap&&In.sy>50&&In.sy<gbot()){ static u32 t0; if(now-t0<380){ t0=0; lock_now(); return; } t0=now; }
   if(press_<0&&!mn.on&&In.down&&!In.moved&&!In.own&&In.sy>50&&In.sy<gbot()+10){ anim=1; if(now-In.t0>480){ sheetT=1; hal_vib(18); In.own=O_CARD; } }
 }
 static void menu_draw(void){                                          /* long-press menu on a home item, or on an app in a list */

@@ -86,7 +86,7 @@ static u32 th0[TCX*TCY],th1[TCX*TCY],recSeed; static int allDirty=1;
 #include "gl.h"
 /* Glass: the core only says where it lies. What is drawn before it is one layer, what is drawn after it another, and the graphics chip puts the glass in between.
    A layer above glass has to know how see-through each pixel is. The drawing code only knows solid colours, so such a layer is painted twice, on black and on white, and the difference gives it away. */
-static int glassOn,lvR=-1,nlv=1; static u8 lvOf[NCMD]; static u32 gflat=0xffffff;
+static int glassOn,lvR=-1,nlv=1,had=1; static u8 lvOf[NCMD]; static u32 gflat=0xffffff;
 #ifdef PHONEAPP
 static u32 *layp[GLAY]; static u32 *lt0,*lt1; void *h_map(long n); static float gset_[8]; static int gmode_; static int glOK; static float gperf;
 static int glmem(void){ if(!lt0){ long n=720L*2400*4; for(int i=1;i<GLAY;i++) layp[i]=h_map(n); lt0=h_map(n); lt1=h_map(n); } return lt0&&lt1&&layp[GLAY-1]; }
@@ -413,8 +413,8 @@ static void levels(void){ nlv=1; if(!glassOn||recFull) return; int any=0; for(in
     if(gl&&l>=GLAY){ m->k=C_RECT; gl=0; l=GLAY-1; } lvOf[i]=(u8)l; if(l>=nlv) nlv=l+1; for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ u8 *q=(gl?glA:gnA)+y*GCX+x; if(l>*q) *q=(u8)l; } } }
 #ifdef PHONEAPP
 /* paints one area of the layers above the first */
-static void layers(int x0,int y0,int x1,int y1){ int w=recT->w; Surf a={lt0,w,recT->h},b={lt1,w,recT->h};
-  for(int k=1;k<nlv;k++){ u32 *o=layp[k]; int any=0; for(int i=0;i<ncmd&&!any;i++) any=lvOf[i]==k&&cmds[i].k!=C_GLASS&&cmds[i].x0<x1&&cmds[i].x1>x0&&cmds[i].y0<y1&&cmds[i].y1>y0;
+static void layers(int k0,int k1,int x0,int y0,int x1,int y1){ int w=recT->w; Surf a={lt0,w,recT->h},b={lt1,w,recT->h};
+  for(int k=k0;k<k1;k++){ u32 *o=layp[k]; int any=0; for(int i=0;i<ncmd&&!any;i++) any=lvOf[i]==k&&cmds[i].k!=C_GLASS&&cmds[i].x0<x1&&cmds[i].x1>x0&&cmds[i].y0<y1&&cmds[i].y1>y0;
     for(int y=y0;y<y1;y++){ if(!any){ for(int x=x0;x<x1;x++) o[y*w+x]=0; continue; } for(int x=x0;x<x1;x++){ lt0[y*w+x]=0; lt1[y*w+x]=0xffffff; } } if(!any) continue;
     lvR=k; replay(&a,x0,y0,x1,y1); replay(&b,x0,y0,x1,y1); lvR=-1;
     for(int y=y0;y<y1;y++) for(int x=x0;x<x1;x++){ u32 p=lt0[y*w+x],q=lt1[y*w+x]; int d=(int)(q>>8&255)-(int)(p>>8&255),e=(int)(q&255)-(int)(p&255); if(e<d) d=e; int al=255-(d<0?0:d); int m=p>>16&255; if((int)(p>>8&255)>m) m=p>>8&255; if((int)(p&255)>m) m=p&255; if(al<m) al=m; o[y*w+x]=(u32)al<<24|(p&0xffffff); } }
@@ -422,7 +422,7 @@ static void layers(int x0,int y0,int x1,int y1){ int w=recT->w; Surf a={lt0,w,re
 #endif
 static int rec_end(void){
   levels();
-  RECORD=0; nR=0; if(recFull){ dR[nR++]=(IR){0,0,recT->w,recT->h}; allDirty=1; return 1; }
+  RECORD=0; nR=0; if(recFull){ had=1; dR[nR++]=(IR){0,0,recT->w,recT->h}; allDirty=1; return 1; }
   for(int i=0;i<TCX*TCY;i++) th1[i]=2166136261u; float tw=TCX/(float)recT->w,tht=TCY/(float)recT->h;
   for(int i=0;i<ncmd;i++){ Cmd *m=cmds+i; const u32 *w=(const u32*)m; u32 h=2166136261u^(glassOn?lvOf[i]*0x9e3779b9u:0); for(unsigned q=0;q<sizeof(Cmd)/4;q++){ if(m->k==C_POLY&&q==(unsigned)((u8*)&m->i-(u8*)m)/4) continue; if(m->k==C_GLASS&&q==(unsigned)((u8*)&m->s.w-(u8*)m)/4) continue; h=(h^w[q])*16777619u; h^=h>>15; }
     int a=(int)(m->x0*tw),b=(int)((m->x1-1)*tw)+1,c=(int)(m->y0*tht),d=(int)((m->y1-1)*tht)+1; if(a>0&&tilex(a)>m->x0) a--; if(c>0&&tiley(c)>m->y0) c--; if(b>=TCX) b=TCX-1; if(d>=TCY) d=TCY-1;
@@ -430,7 +430,9 @@ static int rec_end(void){
   static u8 dt_[TCX*TCY]; for(int i=0;i<TCX*TCY;i++){ dt_[i]=allDirty||th0[i]!=th1[i]; th0[i]=th1[i]; } allDirty=0;
   for(int y=0;y<TCY;y++) for(int x=0;x<TCX;x++) if(dt_[y*TCX+x]){ int e=x; while(e<TCX&&dt_[y*TCX+e]) e++; int f=y+1; for(;f<TCY;f++){ int ok=1; for(int q=x;q<e;q++) ok&=dt_[f*TCX+q]; if(!ok) break; } for(int j=y;j<f;j++) for(int q=x;q<e;q++) dt_[j*TCX+q]=0; dR[nR++]=(IR){tilex(x),tiley(y),tilex(e),tiley(f)}; }
 #ifdef PHONEAPP
-  if(glassOn&&nlv>1){ for(int i=0;i<nR;i++){ lvR=0; replay(recT,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); lvR=-1; layers(dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); } return nR; }
+  int h0=glassOn?had:1; had=glassOn?nlv:1; if(h0>nlv) h0=nlv;
+  if(glassOn&&nlv>1){ if(nlv>h0) layers(h0,nlv,0,0,recT->w,recT->h);              /* a layer that was not there in the last frame holds something old */
+    for(int i=0;i<nR;i++){ lvR=0; replay(recT,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); lvR=-1; layers(1,h0,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); } return nR; }
 #endif
   for(int i=0;i<nR;i++) replay(recT,dR[i].x0,dR[i].y0,dR[i].x1,dR[i].y1); return nR;
 }

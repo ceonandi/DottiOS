@@ -47,7 +47,7 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 | Oldalak hozzáadása, törlése, sorrendje, elrejtése | Mindkettő | ⬜ |
 | Több ikon mozgatása egyszerre | Mindkettő | ⬜ |
 | Nagy mappák, widgetcsomagok | Mindkettő | ⬜ |
-| Elrendezés zárolása | Mindkettő | ⬜ |
+| Elrendezés zárolása | Mindkettő | ✅ |
 | Szabad ikonelhelyezés | Mindkettő | 🟡 rácson szabad, rácson kívül nem |
 | Rejtett appok | Mindkettő | 🟡 a DottiStore-ban már van elrejtés |
 
@@ -55,10 +55,10 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 
 | Funkció | Hol | Állapot |
 |---|---|---|
-| A feltöltött készlet ellenőrzése | — | ⬜ |
-| Megjelenés mindenhol a DottiOS-ban | Mindkettő | ⬜ |
-| Emojioldal: kategóriák, magyar keresés, legutóbbiak, kedvencek | Mindkettő | ⬜ |
-| Ikonként, háttérmintaként, mappajelként | Mindkettő | ⬜ |
+| A feltöltött készlet ellenőrzése: 1000 SVG, 0 hibás, 0 hiányzó, 0 ismétlődő | — | ✅ |
+| Megjelenés mindenhol a DottiOS-ban (a hiányzó 906 a telefon készletéből) | Mindkettő | ✅ |
+| Emojioldal: kategóriák, keresés magyarul, angolul, németül, legutóbbiak, kedvencek | Mindkettő | ✅ |
+| Ikonként (DottiOS-appoknál), háttérmintaként, mappajelként | Mindkettő | ✅ |
 
 ## D. One UI-funkciók
 
@@ -101,13 +101,13 @@ A Samsung zárt szolgáltatásait (Bixby, Galaxy AI, Samsung Pay, Knox, SmartThi
 
 | Funkció | Hol | Állapot |
 |---|---|---|
-| Témák mentése, megosztása, betöltése | Mindkettő | 🟡 az üveg, a dokk és az új óra még nincs benne |
+| Témák mentése, megosztása, betöltése | Mindkettő | 🟡 mentve az üveggel, dokkal, órával; a megosztott fájlban ezek még nincsenek |
 | Időzített téma, animáció és emoji a témában | Mindkettő | ⬜ |
 | Színek háttérképből vagy kézzel | Mindkettő | ✅ |
 | Saját betűtípus, Android-ikoncsomag | Mindkettő | ⬜ |
 | Élő, videós, napi háttérkép | Mindkettő | ⬜ |
 | Állapotsor, hangerőpanel, töltés- és ujjlenyomat-animáció, indítókép | Mindkettő | ⬜ |
-| Gesztusok (dupla koppintás, élhúzás, hátkoppintás) | Mindkettő | ⬜ |
+| Gesztusok | Mindkettő | 🟡 dupla koppintásra zárol; élhúzás, hátkoppintás nincs |
 | Visszavonás, részenkénti visszaállítás | Mindkettő | ✅ |
 | Keresés a beállításokban | Mindkettő | ⬜ |
 
@@ -131,5 +131,5 @@ A bootloaderhez, az EFS-hez és a modemhez nem nyúlunk. Az A21s image-e soha ne
 | Óra legkisebb/legnagyobb, 3 nyelv | ✅ asztali |
 | Ujjlenyomat: jó, rossz, 5 rossz, PIN | ✅ asztali (a szenzor szimulálva) |
 | Ujjlenyomat valódi Android-szenzorral az emulátorban | ⬜ |
-| Fénytörés mérése képponton, olvashatóság világoson és sötéten | ⬜ |
+| Fénytörés képponton mérve (29 képpont), olvashatóság: 9,1 világos, 5,1 sötét üvegen | ✅ asztali |
 | 0.5 → 0.6 frissítés adatvesztés nélkül | ⬜ |

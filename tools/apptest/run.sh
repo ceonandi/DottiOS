@@ -9,3 +9,4 @@ clang -shared -o build/apptest/libdottios.so build/apptest/?.o -Wl,-Bsymbolic -l
 rm -rf /tmp/ph /tmp/pd; mkdir -p /tmp/pd; python3 tools/apptest/phone.py /tmp/ph
 java -Xcheck:jni -cp build/apptest com.ceonandi.dottios.Core /tmp/ph /tmp/pd
 [ -z "$1" ] || java -Xcheck:jni -cp build/apptest com.ceonandi.dottios.Core /tmp/ph /tmp/pd "$1"
+[ -z "$1" ] && python3 tools/apptest/glass.py
