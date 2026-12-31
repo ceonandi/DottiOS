@@ -13,12 +13,12 @@ It has no Google Play. Banking apps and Google Wallet usually refuse to work on 
 - Only for **SM-A135F** (Exynos 850). Not for the A137F, the A13 5G or any other model.
 - Unlocking the bootloader **erases the phone**.
 - It also breaks **Samsung Knox for good**: Samsung Wallet, Secure Folder and Samsung Pass never come back, also not with Samsung's own software.
-- People who put this kind of image on this phone before [reported that calls did not work](https://github.com/phhusson/treble_experimentations/wiki/Samsung-Galaxy-A13-(Exynos-850)). Do not use it as your only phone.
+- People who put this kind of image on this phone before [reported that calls and mobile data did not work](https://github.com/phhusson/treble_experimentations/wiki/Samsung-Galaxy-A13-(Exynos-850)). Do not use it as your only phone.
 - DottiOS's image only goes into the *system* part. Never flash anything to the bootloader (BL), EFS or modem (CP) yourself.
 
 ## 32-bit or 64-bit
 
-There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F.
+There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F, so if DottiOS says 64-bit, first make sure that the same line also says SM-A135F. The Android version on the phone must not be newer than 15.
 
 ## Before you start
 
