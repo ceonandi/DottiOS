@@ -15,7 +15,15 @@ public class Ad {
     rec("hello"); step(100); end(); tap(180, hh - 128); step(35); for (int i = 0; i < 4; i++) { tap(180, hh - 52); step(20); } tap(180, hh - 290); step(30); tap(180, hh - 44); step(30); tap(180, hh - 33); step(30); tap(180, hh - 74); step(45);
     Core.scan(R); step(400);
     save(OUT + "home0.jpg");
-    if (look) { Core.open("themes"); calm(); save(OUT + "themes.jpg"); drag(180, 640, 180, 300, 5); calm(); save(OUT + "themes2.jpg"); Core.home(); Core.open("icons"); calm(); save(OUT + "icons.jpg"); drag(180, 640, 180, 300, 5); calm(); save(OUT + "icons2.jpg"); Core.home(); Core.open("wallpaper"); calm(); save(OUT + "wall.jpg"); System.exit(0); }
+    save(OUT + "home0.jpg");
+    // eight looks: the theme is tapped in Themes, then the home screen is shown
+    double[][] at = {{100, 150}, {262, 150}, {100, 292}, {262, 292}, {100, 434}, {262, 434}, {100, 576}, {262, 576}}; String[] nm = {"picnic", "night", "lemonade", "ink", "orchid", "dunes", "jungle", "bubbles"};
+    for (int i = 1; i < 9; i++) { int q = i % 8; Core.open("themes"); calm(); drag(180, 640, 180, 300, 5); calm(); tap(at[q][0], at[q][1]); step(20); Core.home(); step(60); save(OUT + "theme_" + nm[q] + ".jpg"); }
+    // icons: the icon settings page from Settings
+    Core.open("dottipics"); step(40); calm(); for (int i = 0; i < 40; i++) step(1); rec("pics"); step(12); drag(180, 620, 180, 330, 9); step(26); drag(180, 330, 180, 640, 8); step(22); tap(300, 190); step(40); end(); save(OUT + "photo.jpg"); Core.home(); step(10);
+    Core.open("dottipics"); step(20); tap(34, 62); step(20); tap(180, 131); step(10); calm(); rec("albums"); step(30); end(); Core.home(); step(10);
+    Core.open("dottifiles"); step(40); rec("files"); step(16); drag(180, 640, 180, 380, 9); step(26); end(); Core.home(); step(10); Core.open("Download"); calm(); save(OUT + "download.jpg"); rec("download"); step(20); end(); Core.home(); step(10);
+    Core.open("dottisearch"); step(30); tap(120, 63); step(12); rec("search"); for (char c : "example.com".toCharArray()) { Core.key(c); step(2); } step(4); Core.key('\n'); step(6); for (int i = 0; i < 20; i++) { Thread.sleep(40); step(1); } step(16); drag(180, 600, 180, 360, 9); for (int i = 0; i < 24; i++) { Thread.sleep(15); step(1); } end();
     System.exit(0);
   }
 }

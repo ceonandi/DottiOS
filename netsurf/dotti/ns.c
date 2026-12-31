@@ -47,7 +47,7 @@
 
 int dfetch_init(void); int dpicture_init(void);
 
-struct gui_window { struct browser_window *bw; int sx, sy, loading, dirty, cx, cy, ch, zoom, found, err; char url[1024], title[200], status[120]; };
+struct gui_window { struct browser_window *bw; int sx, sy, loading, dirty, cx, cy, ch, zoom, found, err, needjs; char url[1024], title[200], status[120]; };
 static struct gui_window *T[NS_TABS]; static int cur = -1, vw = 720, vh = 1200, quitting;
 static nsfb_t *fb; static NsState st; static unsigned *pic, *pub; static int pw, ph;
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t cv; static pthread_t th; static int up;
@@ -74,12 +74,26 @@ static nserror w_setscroll(struct gui_window *g, const struct rect *r)
 	clampscroll(g); g->dirty = 1; return NSERROR_OK;
 }
 static nserror w_dims(struct gui_window *g, int *w, int *h) { *w = vw; *h = vh; return NSERROR_OK; }
+/* a page with scripts and next to no words of its own usually needs JavaScript */
+static int needsjs(struct gui_window *g)
+{
+	struct hlcache_handle *c = browser_window_get_content(g->bw); size_t n = 0, i = 0; const char *s = c ? (const char *) content_get_source_data(c, &n) : 0; int scripts = 0, words = 0;
+	if (!s || strncmp(g->url, "http", 4) || content_get_type(c) != CONTENT_HTML) return 0;
+	while (i < n) {
+		if (s[i] == '<') {
+			const char *skip = 0; if (i + 7 < n && !strncasecmp(s + i, "<script", 7)) { scripts++; skip = "</script"; } else if (i + 6 < n && !strncasecmp(s + i, "<style", 6)) skip = "</style"; else if (i + 9 < n && !strncasecmp(s + i, "<noscript", 9)) skip = "</noscript"; else if (i + 6 < n && !strncasecmp(s + i, "<title", 6)) skip = "</title";
+			if (skip) { size_t l = strlen(skip); i++; while (i + l < n && strncasecmp(s + i, skip, l)) i++; }
+			while (i < n && s[i] != '>') i++; i++;
+		} else { if ((unsigned char) s[i] > 32 && (i == 0 || (unsigned char) s[i - 1] <= 32 || s[i - 1] == '>')) words++; i++; }
+	}
+	return scripts >= 2 && words < 90;
+}
 static nserror w_event(struct gui_window *g, enum gui_window_event e)
 {
 	switch (e) {
 	case GW_EVENT_REMOVE_CARET: g->ch = 0; break;
-	case GW_EVENT_START_THROBBER: g->loading = 1; g->err = 0; break;
-	case GW_EVENT_STOP_THROBBER: g->loading = 0; { char b[1300]; if (!strncmp(g->url, "http", 4)) { snprintf(b, sizeof b, "%s\n%s", g->url, g->title); event(4, idx(g), b); } } break;
+	case GW_EVENT_START_THROBBER: g->loading = 1; g->err = g->needjs = 0; break;
+	case GW_EVENT_STOP_THROBBER: g->loading = 0; g->needjs = needsjs(g); { char b[1300]; if (!strncmp(g->url, "http", 4)) { snprintf(b, sizeof b, "%s\n%s", g->url, g->title); event(4, idx(g), b); } } break;
 	case GW_EVENT_NEW_CONTENT: g->ch = 0; g->sx = g->sy = 0; g->found = 0; break;
 	default: break;
 	}
@@ -141,8 +155,7 @@ static void draw(struct gui_window *g)
 	if (pub) for (int y = 0; y < vh; y++) { unsigned *o = pub + (size_t) y * vw, *s = (unsigned *) (px + y * stride); for (int x = 0; x < vw; x++) o[x] = s[x] & 0xffffff; }
 	st.tab = cur; st.gen++; st.loading = g->loading; st.back = browser_window_back_available(g->bw); st.fwd = browser_window_forward_available(g->bw); st.w = vw; st.h = vh; st.sx = g->sx; st.sy = g->sy; st.dw = w; st.dh = h; st.caret = g->ch > 0; st.zoom = g->zoom; st.found = g->found;
 	int ps = browser_window_get_page_info_state(g->bw); st.secure = ps == PAGE_STATE_SECURE || ps == PAGE_STATE_SECURE_ISSUES; snprintf(st.url, sizeof st.url, "%s", g->url); snprintf(st.title, sizeof st.title, "%s", g->title);
-	/* a page with scripts and next to nothing to show usually needs JavaScript */
-	st.needjs = 0; if (!g->loading && !strncmp(g->url, "http", 4) && h <= vh * 11 / 10) { struct hlcache_handle *c = browser_window_get_content(g->bw); size_t n = 0; const uint8_t *s = c ? content_get_source_data(c, &n) : 0; int k = 0; if (s && content_get_type(c) == CONTENT_HTML) for (size_t i = 0; i + 7 < n && k < 4; i++) k += s[i] == '<' && !strncasecmp((const char *) s + i, "<script", 7); st.needjs = k >= 2 && n > 4000; }
+	st.needjs = g->needjs && !g->loading;
 	pthread_mutex_unlock(&mu); nsx_wake();
 }
 
