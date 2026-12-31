@@ -33,7 +33,7 @@ open files; shot files; home; open holiday; shot download
 adb shell ls $S/Download | tee $O/download-before.txt
 tap 318 235 1; shot selected; tap 318 $((H-60)) 1; shot asks; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "nothing is deleted before the yes"
 tap 270 $((H-70)) 2; shot deleted; adb shell ls $S/DottiOS/Trash/holiday.txt > /dev/null; ok $? "deleted file is in the bin"
-home; open files; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; shot files-home; tap 300 548 2; shot bin; tap 150 169 1; tap 95 $((H-54)) 2; shot restored; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "and can be put back"
+home; open files; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; shot files-home; tap 300 450 2; shot bin; tap 150 169 1; tap 95 $((H-54)) 2; shot restored; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "and can be put back"
 adb shell find $S/DCIM $S/Pictures -type f | sort | md5sum > /tmp/after.txt; adb shell find $S/DCIM $S/Pictures -name '*.jpg' | wc -l | tee -a $O/checks.txt
 home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
 open music; tap 180 200 4; shot music; home; open settings; shot settings; home
@@ -42,8 +42,8 @@ open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home;
 adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
-adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
-adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 2
+adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; open files; shot home-screen-still-works; home; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
+adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 3; open calc; shot back-again; home; open music; sleep 1; shot music-still-there
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
 ! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
 adb shell pidof $P > /dev/null; ok $? "still running at the end"

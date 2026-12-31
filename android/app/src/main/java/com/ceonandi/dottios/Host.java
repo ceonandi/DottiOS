@@ -81,7 +81,10 @@ public final class Host extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        final Host old = it;
         it = this;
+        if (old != null && old != this) old.finish();                 // as the home screen Android starts a second copy: only the newest one counts
+        if (Core.running() && getIntent() != null && getIntent().hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6));
         Pictures.cache = new File(getCacheDir(), "small");
         Pictures.cache.mkdirs();
         work.execute(() -> { Pictures.tidy(); final File[] l = new File(cache()).listFiles(); if (l != null) for (File f : l) f.delete(); });
@@ -93,9 +96,9 @@ public final class Host extends Activity {
         movie.setVisibility(View.INVISIBLE);
         movie.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             Surface s;
-            @Override public void onSurfaceTextureAvailable(SurfaceTexture t, int w, int h) { s = new Surface(t); Media.surface(s); fit(); }
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture t, int w, int h) { s = new Surface(t); if (it == Host.this) Media.surface(s); fit(); }
             @Override public void onSurfaceTextureSizeChanged(SurfaceTexture t, int w, int h) { fit(); }
-            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { Media.surface(null); s.release(); return true; }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { if (it == Host.this || it == null) Media.surface(null); s.release(); return true; }
             @Override public void onSurfaceTextureUpdated(SurfaceTexture t) { }
         });
         Media.sized = this::fit;
@@ -109,10 +112,10 @@ public final class Host extends Activity {
                 final Surface n = s = new Surface(t);
                 Core.begin(Host.this, bw, bh, caps());
                 final int x = bw, y = bh;
-                Core.post(() -> { Core.resize(x, y); Core.surface(n); });
+                Core.post(() -> { front = n; Core.resize(x, y); Core.surface(n); });
             }
             @Override public void onSurfaceTextureSizeChanged(SurfaceTexture t, int w, int h) { size(w, h); t.setDefaultBufferSize(bw, bh); final int x = bw, y = bh; Core.post(() -> { Core.resize(x, y); Core.touch(2, 0, 0); }); }
-            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { final Surface o = s; Core.post(() -> { Core.surface(null); o.release(); t.release(); }); return false; }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { final Surface o = s; Core.post(() -> { if (front == o) { front = null; Core.surface(null); } o.release(); t.release(); }); return false; }
             @Override public void onSurfaceTextureUpdated(SurfaceTexture t) { }
         });
         final FrameLayout.LayoutParams all = new FrameLayout.LayoutParams(-1, -1);
@@ -141,7 +144,7 @@ public final class Host extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); }
 
     @Override protected void onStart() { super.onStart(); Core.visible = true; Core.post(() -> { }); }
-    @Override protected void onStop() { Core.visible = false; Media.hidden(this); mic(false); Core.post(() -> { }); super.onStop(); }
+    @Override protected void onStop() { if (it == this) { Core.visible = false; Media.hidden(this); Core.post(() -> { }); } mic(false); super.onStop(); }
     @Override protected void onResume() {
         super.onResume();
         bars();
@@ -171,6 +174,7 @@ public final class Host extends Activity {
     }
     /** only used on the DottiOS thread */
     private static final String[] roots = new String[5];
+    private static Surface front;
     private final boolean[] waiting = new boolean[5];
 
     /** looks through one place in the background and hands the result to DottiOS */

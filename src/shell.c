@@ -351,7 +351,7 @@ static void events(void){
   }
 }
 /* ---------- the three buttons, for people who do not like gestures ---------- */
-static void access_page(void);
+static void access_page(void); static int redraw_;
 static int navat(float x){ return x<120?0:x<240?1:2; }
 static void navbar(void){
   if(!sv.x.nav) return; OX=OY=0; ALPHA=1; u32 bt=now-bt0; int dark=offSt==3||scrOff; u32 bg=dark?0:bt<2000||(setupOn&&stp0())?0x0b5351:cBg; rect(0,H,W,60,bg); if(dark||setupOn||bt<2000) return; float y=H+22; int p=In.own==O_NAV&&In.down?navat(In.sx):-1;
@@ -375,7 +375,7 @@ static int endframe(void){ navbar(); int ch=rec_end(); verify(); if(ch) filter()
 int os_frame(u32 ms,int local){
   dt=ms-now; now=ms; lt=local; for(int i=0;i<14;i++) if(nts[i].a[0]&&!nts[i].t) nts[i].t=lt; fdt=fmn(dt*.001f,.05f); events(); tBudget=1;
   while(kt_!=kh){ int c=kq[kt_&63]; kt_++; dirty=1; lastTouch=now; if(fBuf){ if(c=='\n'&&fBuf==qry) goKey=1; else typecp(c); } else if(app==A_CALC&&apSt==2){ if(c=='\n') ckey('='); else if(c==8) ckey('<'); else if(c==',') ckey('.'); else if((c>='0'&&c<='9')||isop(c)||c=='.'||c=='%'||c=='=') ckey(c); else if(c=='('||c==')') ckey('b'); } else if(pinSt&&c>='0'&&c<='9'&&pinN<4){ pinB[pinN++]=c; pinB[pinN]=0; } else if(pinSt&&c==8&&pinN) pinB[--pinN]=0; }
-  if(hwk){ int k=hwk; hwk=0; dirty=1; lastTouch=now; if(k==1){ if(scrOff) scrOff=0; else { if(!setupOn) lock_now(); scrOff=1; } } else if(k==2){ scrOff=0; pmT=1; } else if(k==5||k==6){ if(!setupOn&&unlocked) nav_do(k==6,pinSt||qs>0||pmT||rcT); } else { sv.sound=k==3; changed(); } if(caps&CAP_LIGHT) hal_light(scrOff?-1:(int)(sv.bright*100)); }
+  if(hwk){ int k=hwk; hwk=0; dirty=1; lastTouch=now; if(k==1){ if(scrOff) scrOff=0; else { if(!setupOn) lock_now(); scrOff=1; } } else if(k==2){ scrOff=0; pmT=1; } else if(k==5||k==6){ redraw_=3; if(!setupOn&&unlocked) nav_do(k==6,pinSt||qs>0||pmT||rcT); } else { sv.sound=k==3; changed(); } if(caps&CAP_LIGHT) hal_light(scrOff?-1:(int)(sv.bright*100)); }
   if(nextApp>=0&&spA>=0&&apSt==2&&splitok(nextApp)){ int a=nextApp; nextApp=-1; if(a==spA) spFo=0; else if(a==app) spFo=1; else { int *q=spFo?&app:&spA; app_left(*q); *q=a; run_front(a); } blur(); dirty=1; }
   if(nextApp>=0){ int a=nextApp; nextApp=-1; open_app(a,(Box){W/2-60,H/2-120,120,240}); } if(offReq){ offSt=offReq; offReq=0; }
   if(restored){ restored=0; while(nrun) kill_app(run[0]); if(sv.lang<0||sv.lang>2) sv.lang=0; if(sv.clk<0||sv.clk>=NCLK) sv.clk=0; sv.bright=clampf(sv.bright,.25f,1); if(sv.x.nth<0||sv.x.nth>6) sv.x.nth=0; sv.x.v=4; relook(); dchanged(); page=pageT=0; notify(A_SET,tr("Backup restored"),tr("Everything is back"),0); }
@@ -387,6 +387,7 @@ int os_frame(u32 ms,int local){
   int sec=lt!=lastSec; if(sec){ if(lt/60!=lastSec/60){ dirty=1; if(sv.mode==2&&autodark()!=sv.dark){ theme(); wallDirty=1; } minute_tick(); } else if(tmRun||rcOn||(app>=0&&apSt==2&&(app==A_CLOCK||app==A_SET||app==A_TASKS))) dirty=1; } lastSec=lt;
   if(unlocked&&!setupOn&&!ringOn&&sv.autolock&&now-lastTouch>(sv.autolock==1?60000u:300000u)&&!tmRun&&!rcOn&&!bPlay&&md.st!=2&&!gSlide) lock_now();
   if(scrOff){ if(ringOn||(In.down&&!(caps&CAP_LIGHT))){ scrOff=0; if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100)); } else { if(!dirty) return 0; dirty=0; target(&scr); OX=OY=0; ALPHA=1; rect(0,0,W,H,0); allDirty=1; nR=1; dR[0]=(IR){0,0,scr.w,scr.h}; In.press=In.tap=0; if(In.rel) In.down=In.rel=0; return 1; } }
+  if(redraw_){ redraw_--; anim=1; }                       /* a page that closed on Back is drawn again without it */
   if(!dirty&&!anim) return 0;
   dirty=anim=0; frames++; warmOn=warmNow(); target(&scr); OX=OY=0; ALPHA=1; ion=1; if(wallDirty) wallpaper_cache(); rec_begin(&scr,(u32)bright_()*8+(warmOn?1+sv.x.nlS%3:0));
   u32 bt=now-bt0; u32 bbg=0x0b5351;
