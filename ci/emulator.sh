@@ -3,10 +3,11 @@
 P=com.ceonandi.dottios; S=/sdcard; O=results; BAD=0; N=10; mkdir -p $O
 say(){ echo "$1" | tee -a $O/checks.txt; }
 ok(){ if [ "$1" = 0 ]; then say "ok    $2"; else say "FAIL  $2"; BAD=1; fi; }
-K=3; H=800
+K=3; H=800; ADB=$(command -v adb)
+adb(){ timeout 90 "$ADB" "$@" < /dev/null; }        # no single step may hang the build
 tap(){ adb shell input tap $(($1*K)) $(($2*K)); sleep ${3:-1}; }
 swipe(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($3*K)) $(($4*K)) ${5:-200}; sleep 1.2; }
-shot(){ N=$((N+1)); adb exec-out screencap -p > $O/$N-$1.png; }
+shot(){ N=$((N+1)); echo "$(date +%T) $1" >> $O/steps.txt; adb exec-out screencap -p > $O/$N-$1.png; }
 home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
 open(){ swipe 180 300 180 520 180; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep 2; }
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -41,8 +42,8 @@ open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home;
 adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
-adb shell cmd role add-role-holder android.app.role.HOME $P; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
-adb shell cmd role add-role-holder android.app.role.HOME com.google.android.apps.nexuslauncher; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 2
+adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
+adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 2
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
 ! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
 adb shell pidof $P > /dev/null; ok $? "still running at the end"
