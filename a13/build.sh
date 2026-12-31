@@ -1,0 +1,31 @@
+#!/bin/bash
+# Takes an open-source Android system image that anyone can install (a GSI, built by TrebleDroid from AOSP) and puts DottiOS in it
+# as part of the system and as the home screen. Nothing else in the image is changed. It only makes a file: it never touches a phone.
+set -euxo pipefail
+TAG=${TAG:-ci-20250415}; REPO=TrebleDroid/treble_experimentations; mkdir -p out m
+gh api repos/$REPO/releases/tags/$TAG --jq '.assets[]|.name+" "+(.size|tostring)' | tee out/base-files.txt
+N=$(gh api repos/$REPO/releases/tags/$TAG --jq '.assets[].name' | grep -E 'arm64' | grep -E 'vanilla' | grep -vE 'arm32|binder64|old|secure|vndklite' | head -1); [ -n "$N" ]
+gh release download $TAG -R $REPO -p "$N" -O base.img.xz; sha256sum base.img.xz | tee out/base-sha256.txt; echo "$REPO $TAG $N" > out/base.txt
+xz -dT0 base.img.xz; file base.img | tee -a out/base.txt
+if file base.img | grep -qi sparse; then simg2img base.img raw.img; mv raw.img base.img; fi
+A=$(stat -c %s DottiOS.apk); [ "$A" -gt 1000000 ]
+file base.img | grep -q ext4
+e2fsck -fy base.img || [ $? -le 2 ]
+truncate -s $(( $(stat -c %s base.img) + 400*1024*1024 )) base.img; resize2fs base.img; e2fsck -fy -E unshare_blocks base.img || [ $? -le 2 ]
+sudo mount -o loop,rw base.img m; R=m/system; [ -f $R/build.prop ]; grep -E 'ro.build.version.(release|security_patch)=|ro.system.build.fingerprint=' $R/build.prop | tee -a out/base.txt
+put(){ # file, place, rights, a file next to it whose security label is right
+  sudo install -D -o root -g root -m $3 $1 $R/$2; sudo setfattr -n security.selinux -v "$(sudo getfattr --only-values -n security.selinux $4 | tr -d '\0')" $R/$2; }
+L=$R/framework/framework-res.apk
+sudo mkdir -p $R/priv-app/DottiOS; sudo chmod 755 $R/priv-app/DottiOS; sudo setfattr -n security.selinux -v u:object_r:system_file:s0 $R/priv-app/DottiOS
+put DottiOS.apk priv-app/DottiOS/DottiOS.apk 644 $L
+put a13/privapp-permissions-dottios.xml etc/permissions/privapp-permissions-dottios.xml 644 $L
+put a13/dottios.sh bin/dottios-home.sh 755 $L
+python3 a13/boot.py bootanimation.zip; put bootanimation.zip media/bootanimation.zip 644 $L
+# the image has its own helper that runs after the start; DottiOS's line goes at its end
+S=$(sudo find $R/bin $R/etc -name 'phh-on-boot.sh' | head -1); [ -n "$S" ]; X=$(sudo getfattr --only-values -n security.selinux $S | tr -d '\0'); sudo tail -c 400 $S
+sudo sh -c "sed -i '/^exit 0\$/d' $S; printf '\n# DottiOS\nsh /system/bin/dottios-home.sh &\n' >> $S"; sudo setfattr -n security.selinux -v "$X" $S; sudo sh -n $S
+sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added.txt
+cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
+sudo umount m; e2fsck -fy base.img || [ $? -le 1 ]; resize2fs -M base.img; e2fsck -fn base.img
+truncate -s %4096 base.img; mv base.img DottiOS-0.5-A13-system.img; ls -l DottiOS-0.5-A13-system.img | tee out/image.txt; sha256sum DottiOS-0.5-A13-system.img | tee out/sha256.txt
+xz -T0 -6 DottiOS-0.5-A13-system.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.5-A13-system.img.xz) -lt 2000000000 ]
