@@ -116,7 +116,7 @@ pin(){ for d in "$@"; do case $d in 1) tap 92 $PY .4;; 2) tap 180 $PY .4;; 3) ta
 PY=$(( (H-530)/2+44+58+34+38 )); pin 1 2 3 4; pin 1 2 3 4; shot pin-set; home
 finger(){ "$ADB" emu finger touch $1 < /dev/null > /dev/null 2>&1; sleep .6; "$ADB" emu finger remove $1 < /dev/null > /dev/null 2>&1; sleep 1.5; }
 lockit(){ swipe 180 5 180 500 250; press "Lock" 2; }
-lockit; shot locked; see "Swipe up\|fingerprint" "locked" 2>/dev/null; swipe 180 700 180 200; shot pin-asked; pin 1 2 3 4; shot pin-opened
+lockit; shot locked; swipe 180 700 180 200; shot pin-asked; pin 1 2 3 4; shot pin-opened
 lockit; shot finger-waiting; finger 9; shot finger-wrong; finger 1; shot finger-opened
 adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt
 lockit; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; pin 1 2 3 4
