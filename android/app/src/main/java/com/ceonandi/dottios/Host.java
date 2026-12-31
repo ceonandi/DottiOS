@@ -63,7 +63,8 @@ import java.util.concurrent.TimeUnit;
 public final class Host extends Activity {
     static Host it;
     private static final int MIC = 1, EXPORT = 2, IMPORT = 4, VIB = 8, TORCH = 256, SHARE = 2048, WEB = 32768, MEDIA = 131072, PHONE = 262144, LOCKED = 524288, PART = 1048576;
-    private static final int ASK_MEDIA = 1, ASK_MIC = 2, PICK = 3, HOME = 4;
+    static final int ASK_MEDIA = 1, ASK_MIC = 2, PICK = 3, HOME = 4, WIDGET = 5, WIDGET2 = 6, VOICE = 7, ASK = 20;
+    private Cam cam; private Widgets widgets; private Keys keys; private Reader reader;
     private final Handler main = new Handler(Looper.getMainLooper());
     final ExecutorService work = Executors.newSingleThreadExecutor(), scan = Executors.newSingleThreadExecutor();
     /** the newest request first, because that is what is on the screen now */
@@ -88,7 +89,6 @@ public final class Host extends Activity {
         Pictures.cache = new File(getCacheDir(), "small");
         Pictures.cache.mkdirs();
         work.execute(() -> { Pictures.tidy(); final File[] l = new File(cache()).listFiles(); if (l != null) for (File f : l) f.delete(); });
-        fonts();
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         box = new FrameLayout(this);
@@ -123,7 +123,12 @@ public final class Host extends Activity {
         box.addView(movie, new FrameLayout.LayoutParams(-1, -1));
         box.addView(view, all);
         view.setOnTouchListener((v, e) -> touched(e));
+        widgets = new Widgets(this, box);
+        keys = new Keys(this, box);
+        reader = new Reader(view);
         setContentView(box);
+        incoming(getIntent());
+        App.main.postDelayed(() -> { Installer.daily(); Backups.daily(); }, 8000);
         try { final CameraManager c = (CameraManager) getSystemService(CAMERA_SERVICE); for (String id : c.getCameraIdList()) if (Boolean.TRUE.equals(c.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) { torch = id; break; } } catch (Exception ignored) { }
         registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         getContentResolver().registerContentObserver(MediaStore.Files.getContentUri("external"), true, watch);
@@ -139,30 +144,25 @@ public final class Host extends Activity {
         super.onDestroy();
     }
 
-    /** NetSurf reads its fonts and its licence from ordinary files */
-    private void fonts() {
-        final File d = new File(getFilesDir(), "ns"), mark = new File(d, "v" + BuildNumber.of(this));
-        if (mark.exists()) return;
-        d.mkdirs();
-        try {
-            for (String n : getAssets().list("ns")) try (InputStream i = getAssets().open("ns/" + n); FileOutputStream o = new FileOutputStream(new File(d, n))) { final byte[] b = new byte[65536]; int k; while ((k = i.read(b)) > 0) o.write(b, 0, k); }
-            final File[] old = d.listFiles((x, n) -> n.startsWith("v")); if (old != null) for (File f : old) f.delete();
-            mark.createNewFile();
-        } catch (java.io.IOException e) { Log.w("DottiOS", "fonts", e); }
-    }
-
     private void size(int w, int h) { bw = Math.min(720, w) & ~1; bh = (int) ((long) h * bw / w) & ~1; if (bw * bh > 720 * 1700) { bh = 1700; bw = (int) ((long) w * bh / h) & ~1; if (bw * bh > 720 * 1700) bw = 720 * 1700 / bh & ~1; } }
 
     /** Android's Home button, when DottiOS is the home screen */
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); else { setIntent(i); incoming(i); } }
 
-    @Override protected void onStart() { super.onStart(); Core.visible = true; Core.post(() -> { }); }
-    @Override protected void onStop() { if (it == this) { Core.visible = false; Media.hidden(this); Core.post(() -> { }); } mic(false); super.onStop(); }
+    @Override protected void onStart() {
+        super.onStart(); Core.visible = true; Core.post(() -> { }); widgets.listen(true);
+        Apps.start(); Notes.again(); Dates.send(); Texts.watch(); Ring.report(this); Core.tell(17, "");
+        if (camPaused) { camPaused = false; op(260, 0, camMode, ""); }
+    }
+    private boolean camPaused; private int camMode;
+    /** a number to dial, from another app */
+    private void incoming(Intent i) { if (i != null && i.getData() != null && "tel".equals(i.getData().getScheme())) { final String n = i.getData().getSchemeSpecificPart(); App.main.postDelayed(() -> Pages.dial(n), 700); } else if (i != null && Intent.ACTION_DIAL.equals(i.getAction())) App.main.postDelayed(() -> Pages.dial(""), 700); }
+    @Override protected void onStop() { if (it == this) { Core.visible = false; Media.hidden(this); Core.post(() -> { }); } mic(false); widgets.listen(false); if (cam != null) { camPaused = true; cam.close(); cam = null; } super.onStop(); }
     @Override protected void onResume() {
         super.onResume();
         bars();
         if (askMedia) { askMedia = false; if (!allFiles()) requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO} : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, ASK_MEDIA); }
-        access();
+        access(); App.run(App.bg, Apps::stats);
     }
     @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); if (on) bars(); }
     private void bars() { final WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.hide(WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); } }
@@ -229,11 +229,62 @@ public final class Host extends Activity {
             case 102: main.post(() -> pick(a)); break;
             case 103: main.post(() -> { if (a != 0 && !has(Manifest.permission.RECORD_AUDIO)) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC); else mic(a != 0); }); break;
             case 104: try { if (torch != null) ((CameraManager) getSystemService(CAMERA_SERVICE)).setTorchMode(torch, a != 0); } catch (Exception ignored) { } break;
+            case 19: Weather.ask(s); break;
+            case 200: Pages.open(a); break;
+            case 201: Pages.act(this, a, s); break;
+            case 202: Pages.back(a); break;
+            case 203: main.post(() -> ask(a)); break;
+            case 205: break;
+            case 206: main.post(() -> Dates.open(this, s)); break;
+            case 207: main.post(() -> Dates.add(this, a)); break;
+            case 210: Apps.icon(a, s); break;
+            case 211: Apps.again(); break;
+            case 212: main.post(() -> { if (b != 0) check("Open " + s, () -> Apps.open(a)); else Apps.open(a); }); break;
+            case 213: main.post(() -> Apps.remove(this, a)); break;
+            case 214: main.post(() -> Apps.info(a)); break;
+            case 215: main.post(() -> Apps.search(this, s)); break;
+            case 220: Notes.clear(); break;
+            case 221: main.post(() -> Apps.flip(this, a, b)); break;
+            case 222: Notes.dismiss(a); break;
+            case 223: Notes.answer(a, s); break;
+            case 224: main.post(() -> Notes.open(this, a)); break;
+            case 230: main.post(() -> keys.show(a, b, s)); break;
+            case 231: main.post(() -> keys.hide()); break;
+            case 232: Keys.suggest(a, s); break;
+            case 233: main.post(() -> keys.voice(a)); break;
+            case 240: main.post(() -> check(s, () -> Core.tell(7, "" + a))); break;
+            case 241: main.post(() -> lock(a, s)); break;
+            case 250: main.post(() -> widgets.add(a)); break;
+            case 251: main.post(() -> widgets.tap(a, b)); break;
+            case 252: main.post(() -> widgets.remove(a, b)); break;
+            case 253: main.post(() -> widgets.show(a, s)); break;
+            case 260: main.post(() -> { if (a == 0) { if (!has(Manifest.permission.CAMERA)) { Core.tell(10, "3\t0\t"); return; } if (cam != null) cam.close(); camMode = b; cam = new Cam(this, movie, b); } else if (a == 1) { if (cam != null) cam.close(); cam = null; camPaused = false; } else { if (a == 5) camMode = b; if (cam != null) cam.op(a, b); } }); break;
+            case 261: main.post(() -> { if (a == 0) ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("QR", s)); else if (s.matches("(?i)https?://.*")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true); else Apps.search(this, s); }); break;
             default: Log.w("DottiOS", "unknown request " + op);
         }
     }
 
-    private void go(Intent i, boolean tell) { try { startActivity(i); } catch (Exception e) { if (tell) Core.post(() -> Core.say(6, 0)); } }
+    /** Android asks, and only when the thing is used for the first time. After two refusals Android stays silent, so its settings open instead */
+    void ask(int k) {
+        if (k == 3) { go(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), true); return; }
+        final String[] p = k == 4 ? new String[]{Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO} : k == 5 ? new String[]{Manifest.permission.READ_CALENDAR} : k == 6 ? new String[]{Manifest.permission.READ_CONTACTS, Manifest.permission.WRITE_CONTACTS} : k == 7 ? new String[]{Manifest.permission.CALL_PHONE} : k == 8 ? new String[]{Manifest.permission.READ_SMS, Manifest.permission.SEND_SMS, Manifest.permission.READ_CONTACTS} : k == 9 ? new String[]{Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE} : new String[]{"android.permission.POST_NOTIFICATIONS"};
+        final String key = "asked" + k; final int n = App.prefs().getInt(key, 0);
+        App.prefs().edit().putInt(key, n + 1).apply();
+        main.post(() -> { if (n > 1 && !shouldShowRequestPermissionRationale(p[0])) go(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())), true); else requestPermissions(p, ASK + k); });
+    }
+    /** the fingerprint, or the phone's own PIN */
+    private void check(String what, Runnable ok) {
+        try {
+            new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle(what).setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new android.os.CancellationSignal(), getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { ok.run(); }
+                @Override public void onAuthenticationError(int code, CharSequence s) { if (code == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL) Core.tell(21, "7\tSet a PIN in Android first"); }
+            });
+        } catch (Exception e) { Core.tell(21, "7\tSet a PIN in Android first"); }
+    }
+    /** locking needs the same check as unlocking, so nobody can lock the owner out or in */
+    void lock(int id, String name) { final boolean on = App.prefs().getBoolean("lock" + id, false); main.post(() -> check(on ? "Remove the lock" : "Lock this app", () -> { App.prefs().edit().putBoolean("lock" + id, !on).apply(); Core.tell(14, id + "\t" + (on ? 0 : 1)); Core.tell(21, "7\t" + P.clean(name) + (on ? " is no longer locked" : " is locked now")); })); }
+
+    void go(Intent i, boolean tell) { if (Looper.myLooper() != Looper.getMainLooper()) { main.post(() -> go(i, tell)); return; } try { startActivity(i); } catch (Exception e) { if (tell) Core.post(() -> Core.say(6, 0)); } }
 
     private void share(int node, String s) {
         final Intent i = new Intent(Intent.ACTION_SEND);
@@ -254,7 +305,7 @@ public final class Host extends Activity {
         askMedia = !someFiles();
         try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, me)); } catch (Exception e) { go(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), true); }
     }
-    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code == ASK_MEDIA) access(); if (code == ASK_MIC) { if (has(Manifest.permission.RECORD_AUDIO)) mic(true); else Core.post(() -> Core.mic(null, 0)); } }
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code >= ASK) { App.run(App.bg, Apps::stats); People.forget(); Dates.send(); if (code == ASK + 4 && has(Manifest.permission.CAMERA)) { if (cam != null) cam.close(); cam = new Cam(this, movie, camMode); } else Pages.fresh(Pages.now); return; } if (code == ASK_MEDIA) access(); if (code == ASK_MIC) { if (has(Manifest.permission.RECORD_AUDIO)) mic(true); else Core.post(() -> Core.mic(null, 0)); } }
 
     /** copies one real file. The new file appears under its name only when it is complete, and nothing is ever replaced */
     private void copy(int node, String s) {
@@ -272,7 +323,7 @@ public final class Host extends Activity {
 
     /* ---------- video layer, saved web pages ---------- */
     void video(boolean on) { main.post(() -> movie.setVisibility(on ? View.VISIBLE : View.INVISIBLE)); }
-    private void fit() { if (Media.vw <= 0 || movie.getWidth() == 0) return; final float w = movie.getWidth(), h = movie.getHeight(), k = Math.min(w / Media.vw, h / Media.vh); final Matrix m = new Matrix(); m.setScale(Media.vw * k / w, Media.vh * k / h, w / 2, h / 2); movie.setTransform(m); }
+    private void fit() { if (cam != null || Media.vw <= 0 || movie.getWidth() == 0) return; final float w = movie.getWidth(), h = movie.getHeight(), k = Math.min(w / Media.vw, h / Media.vh); final Matrix m = new Matrix(); m.setScale(Media.vw * k / w, Media.vh * k / h, w / 2, h / 2); movie.setTransform(m); }
     private void html(int node, int find, String s) {
         if (find != 0) { if (page != null) page.findAllAsync(s); return; }
         if (page == null) { page = new WebView(this); page.getSettings().setJavaScriptEnabled(false); page.getSettings().setBlockNetworkLoads(true); page.getSettings().setAllowFileAccess(true); page.setVisibility(View.GONE); box.addView(page, new FrameLayout.LayoutParams(1, 1)); }
@@ -313,6 +364,9 @@ public final class Host extends Activity {
         try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType(kind == 1 ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE), PICK); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); }
     }
     @Override protected void onActivityResult(int req, int res, Intent d) {
+        if (req == WIDGET || req == WIDGET2) { widgets.result(req, res, d); return; }
+        if (req == VOICE) { final java.util.ArrayList<String> l = d == null ? null : d.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS); if (l != null && !l.isEmpty()) Core.tell(13, l.get(0)); return; }
+        if (req == HOME) { Pages.fresh(Pages.SET); return; }
         if (req != PICK || res != RESULT_OK || d == null || d.getData() == null) return;
         final Uri u = d.getData(); final int kind = pickKind;
         work.execute(() -> {

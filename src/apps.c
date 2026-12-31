@@ -58,9 +58,17 @@ static void app_clock(void){
   }
   int cur=0; for(int i=0;i<4;i++) if(TB[i]==ckTab) cur=i; int q=seg(H-98,4,ckL,cur); if(q>=0) ckTab=TB[q];
 }
-static void clock_tick(void){ if(tmRun&&(int)(tmEnd-now)<=0){ tmRun=0; tmLeft=0; alarmN=12; alarmAt=now; notify(A_CLOCK,tr("Time’s up"),tr("Tap to stop the timer sound"),0); dirty=1; } }
+static void clock_tick(void){
+#ifdef PHONEAPP
+  if(tmRun&&(int)(tmEnd-now)<=0){ tmRun=0; tmLeft=0; dirty=1; } return;
+#endif
+  if(tmRun&&(int)(tmEnd-now)<=0){ tmRun=0; tmLeft=0; alarmN=12; alarmAt=now; notify(A_CLOCK,tr("Time’s up"),tr("Tap to stop the timer sound"),0); dirty=1; } }
 static void ring_go(const char *l){ ringOn=1; memset(ringL,0,24); int n=slen(l); if(n>23)n=23; memcpy(ringL,l,n); alarmN=12; alarmAt=now; dirty=1; }
 static void minute_tick(void){
+#ifdef PHONEAPP
+  return;
+#endif
+
   int t=lt%86400,h=t/3600,m=t/60%60,d=(civil(lt/86400).wd+6)%7; for(int i=0;i<sv.nal;i++) if(sv.al[i].on&&sv.al[i].h==h&&sv.al[i].m==m&&(!sv.al[i].days||sv.al[i].days>>d&1)){ if(!sv.al[i].days){ sv.al[i].on=0; changed(); } ring_go(sv.al[i].t); }
   if(h==8&&m==0) for(int i=0;i<sv.ne;i++) if(sv.ev[i].day==lt/86400) notify(A_CAL,sv.ev[i].t,tr("Today"),0);
 }
@@ -165,7 +173,11 @@ static void app_paint(void){
 static int cM=0,cSel=-1,cEd=-1; static float cSlide;
 static int evmonth(int day){ Date t=civil(lt/86400),d=civil(day); return (d.y-t.y)*12+d.m-t.m; }
 static int dim(int y,int m){ static const u8 d[]={31,28,31,30,31,30,31,31,30,31,30,31}; return m==2&&(y%4==0&&(y%100||y%400==0))?29:d[m-1]; }
-static int hasev(int day){ for(int i=0;i<sv.ne;i++) if(sv.ev[i].day==day) return 1; return 0; }
+static int hasev(int day){
+#ifdef PHONEAPP
+  if(xevday(day)) return 1;
+#endif
+  for(int i=0;i<sv.ne;i++) if(sv.ev[i].day==day) return 1; return 0; }
 static void ev_done(void){ if(cEd>=0){ if(fBuf==sv.ev[cEd].t) blur(); if(!sv.ev[cEd].t[0]){ for(int i=cEd;i<sv.ne-1;i++) sv.ev[i]=sv.ev[i+1]; sv.ne--; } cEd=-1; changed(); } }
 static void app_cal(void){
   int td=lt/86400; Date t=civil(td); if(cSel<0) cSel=td; int m0=t.y*12+t.m-1+cM,y=m0/12,m=m0%12+1; char b[48]={0};
@@ -181,6 +193,10 @@ static void app_cal(void){
   float ey=188+((n+off+6)/7)*47+4; dstr(b,civil(cSel),2); utext(24,ey+8,17,1,cFg,0,b); ey+=22; int cnt=0;
   for(int i=0;i<sv.ne;i++) if(sv.ev[i].day==cSel&&cnt<4){ rrect(20,ey,320,42,16,cCard); disc(42,ey+21,5,cAcc); Clip q=clip(56,ey,240,42); float ex=utext(58,ey+26.5f,15.5f,0,cFg,0,sv.ev[i].t); if(cEd==i&&fBuf){ if(((now-fT0)/530)%2==0) rect(ex+1,ey+11,2,20,cAcc); if(!sv.ev[i].t[0]) text(64,ey+26.5f,15.5f,0,cSub,0,"What’s happening?"); anim=1; } unclip(q); cross(318,ey+21,5,2.2f,cSub);
     if(tap(298,ey,42,42)){ click(); if(cEd>=0&&cEd!=i) ev_done(); else { sv.ev[i].t[0]=0; cEd=i; ev_done(); } break; } if(tap(20,ey,278,42)){ cEd=i; focus(sv.ev[i].t,55,1); } ey+=48; cnt++; }
+#ifdef PHONEAPP
+  if(cEd<0){ float y0=ey; int n_=0; for(int i=0;i<nxe;i++) n_+=xe[i].day==cSel; static Scr xs; float hh=H-y0-76; if(n_&&hh>40){ Clip z=clip(0,y0,W,hh); scroll(&xs,0,y0,W,hh,n_*48+4); float oo=OY; OY-=xs.y; for(int i=0;i<nxe;i++) if(xe[i].day==cSel){ rrect(20,ey,320,42,16,held(20,ey,320,42)?mix(cCard,cFg,.07f):cCard); disc(42,ey+21,5,xe[i].col); char h_[16]={0}; if(xe[i].min>=0){ cat2(h_,xe[i].min/60); cat(h_,":"); cat2(h_,xe[i].min%60); } ufit(58,ey+26.5f,15.5f,0,cFg,0,210,xe[i].t); utext(326,ey+26.5f,13.5f,0,cSub,2,h_); if(tap(20,ey,320,42)){ click(); h_java(206,0,0,xe[i].id); } ey+=48; } OY=oo; unclip(z); }
+    ey=H-72; if(xst[XS_CAL]){ if(button(186,ey+2,154,40,"Phone calendar",0)) h_java(207,cSel,0,""); } else if(button(186,ey+2,154,40,"Show my calendar",0)) h_java(203,5,0,""); }
+#endif
   if(cEd<0&&sv.ne<EVS&&cnt<4&&button(20,ey+2,136,40,"Add event",0)){ cEd=sv.ne++; sv.ev[cEd].day=cSel; sv.ev[cEd].t[0]=0; focus(sv.ev[cEd].t,55,1); }
   OY=o; unclip(k);
 }

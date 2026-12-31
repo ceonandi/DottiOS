@@ -162,6 +162,10 @@ static int inside(float px,float py,float x,float y,float w,float h){
   return lx>=x&&lx<x+w&&ly>=y&&ly<y+h&&qx>=CX0&&qx<CX1&&qy>=CY0&&qy<CY1;
 }
 static int tap(float x,float y,float w,float h){
+#ifdef PHONEAPP
+  if(a11y&&ion&&RECORD&&natp<260&&ALPHA>.5f){ float X=(x+OX)*S,Y=(y+OY)*S,X2=fmn(X+w*S,CX1),Y2=fmn(Y+h*S,CY1); X=fmx(X,CX0); Y=fmx(Y,CY0); if(X2-X>8&&Y2-Y>8){ atp[natp].x=X; atp[natp].y=Y; atp[natp].w=X2-X; atp[natp++].h=Y2-Y; } }
+#endif
+
   if(!ion||!In.tap||!inside(In.sx,In.sy,x,y,w,h)) return 0;
   In.tap=0; dirty=1; return 1;
 }
@@ -224,7 +228,7 @@ static void typecp(int cp){
   if(chkOn&&cp=='\n'&&n+5<fCap){ int a=fCar; while(a>0&&fBuf[a-1]!='\n') a--; if(ischk(fBuf+a)){ memmove(fBuf+fCar+5,fBuf+fCar,n-fCar+1); memcpy(fBuf+fCar,"\n[ ] ",5); fCar+=5; changed(); return; } }
   if(cp==8){ if(fCar>0){ int k=1; while(fCar-k>0&&((u8)fBuf[fCar-k]&0xc0)==0x80) k++; memmove(fBuf+fCar-k,fBuf+fCar,n-fCar+1); fCar-=k; changed(); } return; }
   if(cp=='\n'&&fLines==1){ blur(); fDoneKey=1; return; }
-  char u[3]; int k=1; if(cp<128) u[0]=cp; else if(cp<0x800){ u[0]=0xc0|(cp>>6); u[1]=0x80|(cp&63); k=2; } else { u[0]=0xe0|(cp>>12); u[1]=0x80|((cp>>6)&63); u[2]=0x80|(cp&63); k=3; }
+  char u[4]; int k=1; if(cp<128) u[0]=cp; else if(cp<0x800){ u[0]=0xc0|(cp>>6); u[1]=0x80|(cp&63); k=2; } else if(cp<0x10000){ u[0]=0xe0|(cp>>12); u[1]=0x80|((cp>>6)&63); u[2]=0x80|(cp&63); k=3; } else { u[0]=0xf0|(cp>>18); u[1]=0x80|((cp>>12)&63); u[2]=0x80|((cp>>6)&63); u[3]=0x80|(cp&63); k=4; }
   if(n+k>=fCap) return;
   memmove(fBuf+fCar+k,fBuf+fCar,n-fCar+1); memcpy(fBuf+fCar,u,k); fCar+=k; changed();
 }
@@ -275,7 +279,12 @@ static float editarea(char *t,int cap,float x,float y,float w,float z,float lh,i
 #define KBH 252.f
 static int kShift=1,kSym,kKey=-1; static u32 kRep;
 static int kbUp(void){ return fBuf!=0; }
+#ifdef PHONEAPP
+void h_java(int op,int a,int b,const char *s); static int kbSys,kbEmo; static float kbIme=280; static char sugg[3][40]; static u32 sugT; static char *kbFor; static int kbN0; static void kstrip(float y0); static void kemoji(float y0);
+static float kbTop(void){ return H-(kbSys?kbIme:KBH+42)*kbA; }
+#else
 static float kbTop(void){ return H-KBH*kbA; }
+#endif
 static const char *K0[2][3]={{"qwertyuiop","asdfghjkl","zxcvbnm"},{"1234567890","@#&_-+()/","*\"':;!?$%="}};
 static const char *alts(int c){
   switch(c){ case'a':return LANG==2?"äáàâa":LANG?"áäaà":"áàäâa"; case'e':return"éèêëe"; case'i':return"íîïi"; case'o':return LANG==2?"öóôo":"óöőôo"; case'u':return LANG==2?"üúùu":"úüűùu";
@@ -288,10 +297,19 @@ static int upper(int c){
 static void autoshift(void){ kShift=fBuf&&(fCar==0||fBuf[fCar-1]=='\n'||(fCar>1&&fBuf[fCar-1]==' '&&(fBuf[fCar-2]=='.'||fBuf[fCar-2]=='!'||fBuf[fCar-2]=='?'))); }
 static void keyfire(int c){ click(); if(c==1){ kShift=!kShift; return; } if(c==2){ kSym=!kSym; return; } if(c==3){ blur(); return; } typecp(kShift?upper(c):c); autoshift(); }
 static void keyboard(void){
-  int show=fBuf!=0; ease(&kbA,show,18); if(kbA<=0) return;
+  int show=fBuf!=0; ease(&kbA,show,18);
+#ifdef PHONEAPP
+  if(!show&&kbFor){ kbFor=0; kbEmo=0; if(kbSys) h_java(231,0,0,""); }
+  if(show&&(fBuf!=kbFor||(kbSys&&edits==-1))){ kbFor=fBuf; sugg[0][0]=sugg[1][0]=sugg[2][0]=0; if(kbSys){ if(edits==-1) edits=0; h_java(230,fCar,fLines,fBuf); } }
+  if(kbSys) return;
+#endif
+  if(kbA<=0) return;
   float y0=kbTop(); static int last; if(show&&!last){ kSym=0; autoshift(); } last=show;
-  rect(0,y0,W,KBH+40,mix(cBg,cFg,.07f));
+  rect(0,y0,W,KBH+90,mix(cBg,cFg,.07f));
   if(ion&&In.press&&!In.own&&In.sy>=y0){ In.own=O_KB; In.press=0; kKey=-1; }
+#ifdef PHONEAPP
+  if(kbEmo&&show){ kemoji(y0); return; } kstrip(y0); y0+=42;
+#endif
   int live=ion&&In.own==O_KB&&show, hot=0; float hx=0,hy=0; const char *al=0;
   struct { float x,y,w; int c; const char *l; } k[36]; int n=0; char lab[36][4];
   for(int r=0;r<3;r++){ const char *s=K0n(r); int m=slen(s); float kw=m>7&&r==2?243.f/m:35.2f,x=r==2?(W-m*kw)/2:(W-m*35.2f)/2; for(int i=0;i<m;i++){ k[n].x=x+i*kw; k[n].y=y0+8+r*50; k[n].w=kw; k[n].c=s[i]; int cp=kShift&&!kSym?upper(s[i]):s[i]; lab[n][0]=cp; lab[n][1]=0; k[n].l=lab[n]; n++; } }

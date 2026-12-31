@@ -30,7 +30,7 @@ static void open_file(int i){
   int k=fkind(i); if(k==K_PIC){ if(defapp(0)==A_PAINT&&!dk.nd[i].src&&dk.nd[i].parent==D_PICS){ pOpen=i; switch_app(A_PAINT); } else { gOpen=i; gFrom=-2; switch_app(A_GALLERY); } }
   else if(k==K_TEXT){ if(defapp(1)==A_NOTES&&!dk.nd[i].src){ static char t[NLEN]; int n=dk.nd[i].len; if(n>NLEN-1)n=NLEN-1; memcpy(t,fs_data(i),n); t[n]=0; int q=note_new(t); if(q>=0){ nOpen=q; switch_app(A_NOTES); } } else { ed_open(i); switch_app(A_EDIT); } }
   else if(k==K_REC){ rSel=i; if(hasapp(A_REC)) switch_app(A_REC); } else if(k==K_VID&&hasapp(A_VIDEO)){ vOpen=i; switch_app(A_VIDEO); } else if(k==K_MUS&&hasapp(A_MUSIC)){ md_play(i); switch_app(A_MUSIC); }
-  else if(k==K_WEB){ if(hasapp(A_WEB)&&defapp(2)==A_WEB&&web_file(i)) switch_app(A_WEB); else { ed_open(i); switch_app(A_EDIT); } } else if(k==K_ZIP){ unzN=i; askyes2("Unpack this zip file here?","Unpack",unz_do); } else if(seq(ext(dk.nd[i].name),".theme")&&defapp(3)==A_SET){ go(P_THEME); switch_app(A_SET); }
+  else if(k==K_WEB){ if(caps&CAP_PHONE&&dk.nd[i].src>=2) hal_x(XVIEW,i,0,0,0); else if(hasapp(A_WEB)&&defapp(2)==A_WEB&&web_file(i)) switch_app(A_WEB); else { ed_open(i); switch_app(A_EDIT); } } else if(k==K_ZIP){ unzN=i; askyes2("Unpack this zip file here?","Unpack",unz_do); } else if(seq(ext(dk.nd[i].name),".theme")&&defapp(3)==A_SET){ go(P_THEME); switch_app(A_SET); }
   else if(caps&CAP_PHONE&&dk.nd[i].src>=2) hal_x(XVIEW,i,0,0,0);
   else { static const char *Wh[3]={"DottiOS cannot open this kind of file yet","The A13 cannot play this in DottiOS yet","Save it to this device to open it elsewhere"}; notify(A_FILES,tr(k==K_VID||k==K_MUS?Wh[1]:Wh[0]),caps&CAP_EXPORT?tr(Wh[2]):fnm(i),0); fDet=i; }
 }
@@ -196,6 +196,9 @@ static Scr cS2; static int ctEd; static u32 cpT; static int cpR; static const u3
 static void avatar(int i,float x,float y,float r){ u32 h=shash(sv.ct[i].name)%6; disc(x,y,r,CC[h]); char b[6]={0}; const char *q=sv.ct[i].name; if(*q){ utf8(&q); memcpy(b,sv.ct[i].name,q-sv.ct[i].name); cap1(b); utext(x,y+r*.36f,r*1.02f,1,0xffffff,1,b); } }
 static void ct_del(void){ for(int k=ctOpen;k<sv.nct-1;k++) sv.ct[k]=sv.ct[k+1]; sv.nct--; ctOpen=-1; ctEd=0; changed(); }
 static void app_contacts(void){
+#ifdef PHONEAPP
+  if(!ctSrc&&ctOpen<0){ xpage(A_CONTACTS); return; } if(ctOpen<0){ if(back()){ ctSrc=0; pgFor=-1; return; } }
+#endif
   DLG_IN; if(ctOpen>=sv.nct) ctOpen=-1;
   if(ctOpen>=0&&!ctEd){ int i=ctOpen; if(back()){ ctOpen=-1; DLG_OUT return; } if(button(262,43,78,38,"Edit",0)) ctEd=1; { float x=236; starp(x,62,14,6.5f,5,sv.ct[i].fav?0xffb800:cSoft); if(tap(x-24,38,48,48)){ sv.ct[i].fav^=1; changed(); click(); } }
     avatar(i,180,150,54); ufit(180,240,27,1,cFg,1,312,sv.ct[i].name); static const char *CL[3]={"Phone","Email","Note"}; const char *V[3]={sv.ct[i].phone,sv.ct[i].mail,sv.ct[i].note}; float y=268; int any=0; for(int k=0;k<3;k++) if(V[k][0]){ any=1; int cp=cpT&&now-cpT<1300&&cpR==k; rrect(20,y,320,68,24,held(20,y,320,68)?mix(cCard,cFg,.07f):cCard); text(40,y+26,13,0,cSub,0,CL[k]); ufit(40,y+50,17,1,cFg,0,212,V[k]); text(320,y+41,13.5f,1,cp?cFg:cAcc,2,cp?"Copied":"Copy"); if(cp) anim=1; if(tap(20,y,320,68)){ memset(clipb,0,64); memcpy(clipb,V[k],slen(V[k])+1); cpT=now|1; cpR=k; click(); } y+=76; } if(!any) text(180,y+30,16,0,cSub,1,"No details yet. Tap Edit."); DLG_OUT return; }
@@ -371,16 +374,10 @@ static const char *ENN[NENG]={"DuckDuckGo","Google","Ecosia","Bing","Startpage"}
 #endif
 
 static void hostof(const char *u,char *o,int max){ const char *p=u; while(*p&&!(p[0]=='/'&&p[1]=='/')) p++; if(*p) p+=2; else p=u; if(p[0]=='w'&&p[1]=='w'&&p[2]=='w'&&p[3]=='.') p+=4; int n=0; while(*p&&*p!='/'&&*p!='?'&&n<max-1) o[n++]=*p++; o[n]=0; }
-#ifdef PHONEAPP
-#include "netui.c"
-#endif
 static void web_hide(void){ if(wShown){ wShown=0; hal_x(XHTMLBOX,0,0,0,0); } }
 static void hist_put(const char *t,const char *u){ if(wt[wc].priv) return; int n=sv.x.nhist<39?sv.x.nhist:39; memmove(sv.x.hist+1,sv.x.hist,n*sizeof(Bmk)); memset(sv.x.hist,0,sizeof(Bmk)); int k=slen(t); if(k>47)k=47; memcpy(sv.x.hist[0].t,t,k); k=slen(u); if(k>159)k=159; memcpy(sv.x.hist[0].u,u,k); sv.x.hist[0].at=lt; if(sv.x.nhist<40) sv.x.nhist++; changed(); }
 static void blink_(const Bmk *b,float y,int del,int hist);
 static void web_open(const char *u,const char *t,int node){ if(!wt[wc].on) memset(wt+wc,0,sizeof wt[0]); wt[wc].on=1; memset(wt[wc].u,0,160); memset(wt[wc].t,0,48); int k=slen(u); if(k>159)k=159; memcpy(wt[wc].u,u,k); k=slen(t); if(k>47)k=47; memcpy(wt[wc].t,t,k); wt[wc].node=node; wPg=0; wFind=0; 
-#ifdef PHONEAPP
-  if(node>0){ char p[760]={0},q[700]; q[0]=0; if(dk.nd[node].src>=2) fs_real(node,q,690); if(!q[0]) return; cat(p,"file://"); int n=slen(p); for(const u8 *z=(const u8*)q;*z&&n<750;z++) if(*z<=32||*z=='%'||*z=='#'||*z=='?'||*z>126){ p[n++]='%'; p[n++]="0123456789ABCDEF"[*z>>4]; p[n++]="0123456789ABCDEF"[*z&15]; } else p[n++]=*z; ns_go(p); } else ns_go(u); return;
-#endif
   hist_put(t,u); web_hide(); if(node>0) hal_x(XHTML,node,0,0,0); else if(caps&CAP_FRAME) hal_x(XHTML,0,0,wt[wc].u,slen(wt[wc].u)); }
 static int web_file(int i){ if(!(caps&CAP_WEB)) return 0; char u[160]={0}; cat(u,"file:"); fs_path(i,u+5); web_open(u,fnm(i),i); return 1; }
 /* an address, or words to look up */
@@ -412,11 +409,7 @@ static void app_web_(void){
 }
 
 static void app_web(void){
-#ifdef PHONEAPP
-  app_net();
-#else
   app_web_();
-#endif
 }
 /* ================= clipboard history and the app-wide helpers ================= */
 static void clip_put(const char *t){ if(!t||!t[0]) return; char b[200]={0}; int n=slen(t); if(n>199){ n=199; while(n&&((u8)t[n]&0xc0)==0x80) n--; } memcpy(b,t,n); int k=0; for(;k<sv.x.nclip&&k<7;k++) if(seq(sv.x.clips[k],b)) break; if(k==sv.x.nclip&&sv.x.nclip<8) sv.x.nclip++; for(;k>0;k--) memcpy(sv.x.clips[k],sv.x.clips[k-1],200); memcpy(sv.x.clips[0],b,200); if(t!=clipb){ int m=slen(t); if(m>4095)m=4095; memcpy(clipb,t,m); clipb[m]=0; } changed(); }
@@ -491,9 +484,12 @@ static void app_maps(void){}
 #endif
 
 /* ================= DottiStore: what is on this device ================= */
-static Scr stS; static int stT; static const char *STD[NAPP]={"Clock, alarms, stopwatch and timer","Sums with a history","Eat dots and grow","A little drum machine","Notes, checklists and pictures","Days and events","Draw with your finger","Everything you can change","All your files in one place","Photos, albums and an editor","People you know","Things to do, with reminders","Record with the microphone","Write and change text files","Commands for DottiOS","What is using the processor","Find the mines","Join equal dots","Units of every kind","A dot for every day you did it","Falling groups of dots","Remember where things are","Problems explained in plain words","Plays your music files","Plays your video files","Tabs, bookmarks and web search","A forecast for your town","The world, without internet","Add, hide and remove apps"};
+static Scr stS; static int stT; static const char *STD[NAPP]={"Clock, alarms, stopwatch and timer","Sums with a history","Eat dots and grow","A little drum machine","Notes, checklists and pictures","Days and events","Draw with your finger","Everything you can change","All your files in one place","Photos, albums and an editor","People you know","Things to do, with reminders","Record with the microphone","Write and change text files","Commands for DottiOS","What is using the processor","Find the mines","Join equal dots","Units of every kind","A dot for every day you did it","Falling groups of dots","Remember where things are","Problems explained in plain words","Plays your music files","Plays your video files","Tabs, bookmarks and web search","A forecast for your town","The world, without internet","Add, hide and remove apps","Calls and the call list","Text messages","Photos, video and QR codes"};
 static int stfix(int a){ return a==A_SET||a==A_FILES||a==A_STORE||a==A_HELP; }
 static void app_store(void){
+#ifdef PHONEAPP
+  static int own; if(!own){ xpage(A_STORE); if(ctSrc){ ctSrc=0; own=1; } return; } if(back()){ own=0; pgFor=-1; return; } rrect(262,56,78,40,20,cBg);
+#endif
   atitle(A_STORE,312); static const char *T[2]={"Installed","Removed"}; int gone=0; for(int i=0;i<NAPPS;i++) gone+=canapp(i)&&sv.x.gone>>i&1; int q=seg(110,2,T,stT); if(q>=0){ stT=q; stS.y=0; } int L[NAPP],n=0; for(int i=0;i<NAPPS;i++) if(canapp(i)&&(sv.x.gone>>i&1)==(u32)stT) L[n++]=i; for(int i=1;i<n;i++) for(int j=i;j>0&&cmpn(aname(L[j]),aname(L[j-1]))<0;j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; }
   Clip c=clip(0,168,W,H-168); scroll(&stS,0,168,W,H-168,n*122+110); float o=OY; OY-=stS.y; float y=174; if(!n){ tfit(180,H*.45f,16,0,cSub,1,310,"Nothing is removed. Every app is here."); }
   for(int k=0;k<n;k++){ int i=L[k]; if(y-stS.y<H&&y-stS.y>40){ rrect(20,y,320,114,28,cCard); icon(i,56,y+38,23); ufit(92,y+34,17,1,cFg,0,230,aname(i)); tfit(92,y+54,13,0,cSub,0,234,STD[i]); if(stT){ if(button(36,y+68,288,36,"Install",1)){ sv.x.gone&=~(1u<<i); layout_fix(); changed(); break; } } else { int hd_=sv.x.hide>>i&1; if(button(36,y+68,88,36,"Open",1)) switch_app(i); if(button(132,y+68,92,36,hd_?"Show":"Hide",0)&&i!=A_STORE&&i!=A_SET){ sv.x.hide^=1u<<i; layout_fix(); changed(); } if(!stfix(i)){ if(button(232,y+68,92,36,"Remove",0)){ sv.x.gone|=1u<<i; if(isrun(i)) kill_app(i); layout_fix(); changed(); break; } } else tfit(278,y+91,13,0,cSub,1,92,"Always here"); } } y+=122; }
@@ -503,12 +499,22 @@ static void app_store(void){
 /* ================= plumbing ================= */
 static void apps_tick(void){
   job_tick(); md_tick(); if(batt>=0&&lt-sv.x.batT>=600){ int k=(lt-sv.x.batT)/600; if(k>144||sv.x.batT<=0) k=144; for(int i=0;i<144;i++) sv.x.bat[i]=i+k<144?sv.x.bat[i+k]:0; sv.x.bat[143]=(short)(batt*100+1.5f); sv.x.batT=lt; changed(); }
+#ifndef PHONEAPP
   if(snoozeAt&&lt>=snoozeAt){ snoozeAt=0; ring_go(ringL); } static int l; if(l!=lt){ l=lt; for(int i=0;i<sv.ntd;i++) if(sv.td[i].due&&!sv.td[i].told&&!sv.td[i].done&&sv.td[i].due<=lt){ sv.td[i].told=1; changed(); notify(A_TODO,sv.td[i].t,tr("Reminder"),i); } }
+#endif
 }
 static void apps_init(void){ int q=sv.quiet; sv.quiet=1; for(int i=0;i<sv.ne;i++) if(sv.ev[i].day==lt/86400&&sv.setup) notify(A_CAL,sv.ev[i].t,tr("Today"),0); sv.quiet=q; }
 static void app_reset(int a){ if(a==A_NOTES){ nOpen=-1; nUn=-1; nPicO=0; nq[0]=0; chkOn=0; } else if(a==A_CLOCK){ ckTab=0; alOpen=-1; } else if(a==A_CALC){ cx[0]=0; cDone=chOn=0; } else if(a==A_SNAKE) sState=0; else if(a==A_BEATS){ bPlay=0; bStep=-1; } else if(a==A_SET) sPg=0; else if(a==A_FILES){ f_goto(0); fHome=1; fOp=0; fDet=0; } else if(a==A_MUSIC){ if(!md.vid) md_stop(); mFull=0; } else if(a==A_VIDEO){ if(md.vid) md_stop(); vOpen=0; } else if(a==A_WEB){ web_hide(); wPg=0; } else if(a==A_WX) wxEd=0; else if(a==A_GALLERY){ gOpen=-1; gFrom=-1; gSlide=0; edOn=0; gTab=gAlb=0; } else if(a==A_CONTACTS){ ctOpen=-1; ctEd=0; cq[0]=0; } else if(a==A_TODO) tOpen=-1; else if(a==A_REC){ if(rcOn) rec_stop(); hal_play(0,0); rPlay=-1; } else if(a==A_EDIT){ if(edDirty) ed_save(); edNode=0; } else if(a==A_TERM){ tn=0; tb_[0]=0; tcwd=0; } else if(a==A_MINES) mines_new(); else if(a==A_MERGE) merge_new(); else if(a==A_HABIT) hbO=-1; else if(a==A_STACK) kst=0; else if(a==A_PAIRS) prS=0; else if(a==A_HELP){ hpP=ckT=0; hpO=-1; } }
-static void app_left(int a){ if(a==A_PAINT) paint_keep(); if(a==A_EDIT&&edDirty) ed_save(); dlg.on=ask.on=shm.on=0; chkOn=0; web_hide(); if(a==A_VIDEO&&md.vid){ md_stop(); vOpen=0; picId[2]=-1; } if(a==A_GALLERY) gSlide=0; if(a==A_NOTES) nUn=-1; pk.on=0; ctEd=0; if(a==A_CONTACTS&&ctOpen>=0&&!sv.ct[ctOpen].name[0]) ct_del(); if(a==A_TODO&&tOpen>=0&&!sv.td[tOpen].t[0]){ td_del(tOpen); tOpen=-1; } if(a==A_HABIT&&hbO>=0&&!sv.hb[hbO].n[0]){ hb_del(hbO); hbO=-1; } if(a==A_STACK&&kst==1) kt0=now; ckT=0; }
-static void (*AFN[NAPP])(void)={app_clock,app_calc,app_snake,app_beats,app_notes2,app_cal,app_paint,app_set,app_files,app_gallery,app_contacts,app_todo,app_rec,app_edit,app_term,app_tasks,app_mines,app_merge,app_conv,app_habit,app_stack,app_pairs,app_help,app_music,app_video,app_web,app_wx,app_maps,app_store};
+static void app_left(int a){
+#ifdef PHONEAPP
+  pgFor=-1; if(a==A_CAM&&camOn){ camOn=0; camRec=0; h_java(260,1,0,""); }
+#endif
+  if(a==A_PAINT) paint_keep(); if(a==A_EDIT&&edDirty) ed_save(); dlg.on=ask.on=shm.on=0; chkOn=0; web_hide(); if(a==A_VIDEO&&md.vid){ md_stop(); vOpen=0; picId[2]=-1; } if(a==A_GALLERY) gSlide=0; if(a==A_NOTES) nUn=-1; pk.on=0; ctEd=0; if(a==A_CONTACTS&&ctOpen>=0&&!sv.ct[ctOpen].name[0]) ct_del(); if(a==A_TODO&&tOpen>=0&&!sv.td[tOpen].t[0]){ td_del(tOpen); tOpen=-1; } if(a==A_HABIT&&hbO>=0&&!sv.hb[hbO].n[0]){ hb_del(hbO); hbO=-1; } if(a==A_STACK&&kst==1) kt0=now; ckT=0; }
+#ifndef PHONEAPP
+static void app_phone(void){} static void app_msg(void){} static void app_cam(void){}
+#endif
+static void (*AFN[NAPP])(void)={app_clock,app_calc,app_snake,app_beats,app_notes2,app_cal,app_paint,app_set,app_files,app_gallery,app_contacts,app_todo,app_rec,app_edit,app_term,app_tasks,app_mines,app_merge,app_conv,app_habit,app_stack,app_pairs,app_help,app_music,app_video,app_web,app_wx,app_maps,app_store,app_phone,app_msg,app_cam};
+
 /* a file or photo from the browser's picker, already in the shared buffer */
 void os_import(int kind,int w,int h,int n){
   if(kind>=3){ if(kind==3&&backup_read(n)) return; notify(A_SET,tr("That is not a DottiOS backup"),tr("Nothing was changed"),0); return; }

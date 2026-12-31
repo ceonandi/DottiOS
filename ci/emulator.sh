@@ -18,7 +18,7 @@ for i in 1 2 3; do F=0; for d in DCIM Download Pictures Documents Music; do adb 
 adb logcat -c
 adb install -r results/DottiOS.apk; ok $? "installs"
 adb shell am start -W -n $P/.Host; sleep 6; shot welcome
-tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-290)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; shot why
+tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; shot why
 tap 180 $((H-104)) 4; shot android-page
 adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee $O/top.txt; grep -qi settings $O/top.txt; ok $? "Allow access opens Android's settings page"
 adb shell input keyevent 4; sleep 3; shot media-question
@@ -37,11 +37,54 @@ home; open files; adb shell input keyevent 4; sleep 1; adb shell input keyevent 
 adb shell find $S/DCIM $S/Pictures -type f | sort | md5sum > /tmp/after.txt; adb shell find $S/DCIM $S/Pictures -name '*.jpg' | wc -l | tee -a $O/checks.txt
 home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
 open music; tap 180 200 4; shot music; home; open settings; shot settings; home
-# the real web, drawn by NetSurf
-open dottisearch; shot search-start; tap 120 63 1; adb shell input text "netsurf%sbrowser"; sleep 1; adb shell input keyevent 66; sleep 12; shot search-results; tap 100 330 8; shot search-opened; swipe 180 600 180 250; sleep 1; shot search-scrolled
-web(){ tap 120 63 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep ${3:-12}; shot "web-$2"; }
-web en.wikipedia.org/wiki/Frog wikipedia; web www.netsurf-browser.org netsurf; web lite.cnn.com cnn; web example.com example 6; web www.mojeek.com/search?q=budapest mojeek; web expired.badssl.com badcert 8; web www.youtube.com youtube
-adb logcat -d | grep -c 'Fatal signal' ; home
+# ---------- 0.5: Android apps, web search, alarms, phone apps ----------
+top(){ adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity'; }
+hastop(){ top | tee -a $O/top.txt | grep -q "$1"; ok $? "$2"; }
+back(){ adb shell input keyevent 4; sleep ${1:-1.5}; }
+dotti(){ adb shell am start -n $P/.Host > /dev/null; sleep ${1:-3}; }
+swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; shot library; swipe 180 700 180 200; shot library-your-apps; home
+swipe 180 300 180 520 180; adb shell input text "settings"; sleep 1; shot find-android-app; home
+open chrome; sleep 6; shot opened-chrome; hastop com.android.chrome "opens an Android app from Find"; dotti
+swipe 180 300 180 520 180; adb shell input text "teal%sfrogs"; sleep 1; adb shell input keyevent 66; sleep 10; shot web-search; hastop com.android.chrome "a web search opens in the default browser"; dotti
+# alarms. The list is written the way DottiOS writes it, then Android has to do the rest
+adb root > /dev/null; sleep 4; adb wait-for-device
+F=/data/user_de/0/$P/shared_prefs/alarms.xml
+open dotticlock; tap 64 729; shot alarm-tab; tap 310 640 1.5; shot alarm-new; sleep 2; adb shell cat $F > $O/alarms-from-dottios.txt; grep -q 'A&#9;\|A	' $O/alarms-from-dottios.txt; ok $? "an alarm made in DottiClock reaches Android"; home
+ring(){ # seconds from now, what
+  adb shell am force-stop com.android.chrome; NOW=$(adb shell date +%s | tr -d '\r'); T=$(( (NOW+$1)*1000 ))
+  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"list\">Z&#9;0&#9;$T&#9;0&#9;$2&#10;</string></map>\n" > /tmp/alarms.xml
+  adb shell am kill $P; adb shell "kill -9 \$(pidof $P)" 2>/dev/null; sleep 1; adb push /tmp/alarms.xml $F > /dev/null; adb shell "chown \$(stat -c %u:%g /data/user_de/0/$P) $F; chmod 660 $F; restorecon $F"
+  adb shell am broadcast -a android.intent.action.TIME_SET -n "$P/.Ring\$Wake" > /dev/null; sleep 2; adb shell "kill -9 \$(pidof $P)" 2>/dev/null; adb shell dumpsys alarm | grep -A3 "$P" | head -8 >> $O/alarm-list.txt; }
+rang(){ adb shell dumpsys activity services $P | grep -q 'ServiceRecord.*Ring'; ok $? "$1"; }
+hush(){ adb shell am start-foreground-service -n $P/.Ring -a stop > /dev/null 2>&1; adb shell "am startservice -n $P/.Ring -a stop" > /dev/null 2>&1; sleep 2; }
+adb shell pm grant $P android.permission.POST_NOTIFICATIONS
+ring 25 Closed; adb shell input keyevent 3; adb shell pidof $P > /dev/null; [ $? != 0 ]; ok $? "DottiOS is really closed before the alarm"; sleep 28; shot alarm-closed; rang "alarm rings while DottiOS is closed"; hush
+ring 25 Screen; adb shell input keyevent 223; sleep 28; shot alarm-screen-off; rang "alarm rings with the screen off"; adb shell dumpsys power | grep -q 'mWakefulness=Awake'; ok $? "and turns the screen on"; hastop AlarmScreen "and shows the alarm screen"; hush; adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 1
+adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb shell dumpsys deviceidle force-idle > /dev/null; ring 25 Saver; adb shell input keyevent 223; sleep 30; rang "alarm rings with battery saver and deep sleep on"; hush; adb shell dumpsys deviceidle unforce > /dev/null; adb shell settings put global low_power 0; adb shell dumpsys battery reset; adb shell input keyevent 224; adb shell wm dismiss-keyguard
+ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; N2=$(adb shell date +%s | tr -d '\r'); L=$(( T/1000-N2 )); say "restarted, $L seconds before the alarm"; [ $L -gt 0 ] && sleep $((L+6)); shot alarm-after-restart; rang "alarm rings after a restart, before DottiOS was opened"; adb root > /dev/null; sleep 3; adb wait-for-device; hush
+adb shell input keyevent 82; adb shell wm dismiss-keyguard; sleep 2; dotti 8; swipe 180 600 180 250; shot after-restart
+# notifications of all apps
+adb shell cmd notification allow_listener $P/$P.Notes; adb shell cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello > /dev/null 2>&1; adb shell cmd notification post -t "Parcel" t2 "Arrives tomorrow" > /dev/null 2>&1; sleep 3; swipe 180 6 180 500; sleep 1; shot notifications; tap 180 120 0.5; home
+# contacts, messages, calls, calendar
+for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
+R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
+adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$ID --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'Anna Teal'"; adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$ID --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:'+3630555001'"
+adb emu sms send +3630555001 "Shall we meet at six?" > /dev/null; sleep 4; adb shell am force-stop $P; dotti 7; swipe 180 600 180 250
+open dotticontacts; sleep 1; shot contacts; tap 180 330 2; shot contact; back; home
+open dottimessages; sleep 1; shot messages; tap 180 214 2; shot message; tap 120 $((H-40)) 1; adb shell input text "Yes"; sleep 1; shot message-typing; tap 318 $((H-294-40)) 4; shot message-sent; adb shell content query --uri content://sms/sent --projection body | tee $O/sent.txt | grep -q Yes; ok $? "a text message is sent and stored"; back; home
+open dottiphone; sleep 1; for k in "82 200" "180 200" "278 200" "82 275"; do tap $k 0.3; done; shot phone; home
+open dottiphone; sleep 1; for d in 1 2 3 4 5 6 7; do tap 82 200 0.2; done; tap 180 502 5; shot calling; adb shell dumpsys telecom | grep -iE 'state|Call ' | head -20 > $O/telecom.txt; adb shell dumpsys telecom | grep -qE 'DIALING|ACTIVE|CONNECTING'; ok $? "places a call"; adb shell input keyevent 6; sleep 2; dotti
+open dotticalendar; sleep 1; shot calendar; home
+# camera
+open dotticamera; sleep 6; shot camera; C0=$(adb shell ls $S/DCIM/Camera | grep -c IMG_); tap 180 $((H-104)) 6; shot camera-after; C1=$(adb shell ls $S/DCIM/Camera | grep -c IMG_); [ "$C1" -gt "$C0" ]; ok $? "takes a photo"; tap 180 $((H-189)) 3; tap 180 $((H-104)) 5; shot filming; tap 180 $((H-104)) 4; adb shell ls -l $S/DCIM/Camera | tee $O/camera.txt | grep -q VID_; ok $? "films a video"; home
+# sharing into DottiOS
+adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Shared-words" -n $P/.Receive > /dev/null; sleep 4; shot shared; home
+# this phone, updates, keyboard, store, weather
+open settings; tap 180 512 2; shot this-phone; swipe 180 700 180 250; shot this-phone2; home
+open dottistore; sleep 1; shot store; tap 180 144 1; adb shell input text "calculator"; sleep 1; adb shell input keyevent 66; sleep 1; tap 97 208 8; shot store-found; tap 180 320 5; shot store-app; home
+open weather; tap 180 200 1; adb shell input text "Budapest"; sleep 1; adb shell input keyevent 66; sleep 8; shot weather; home
+open music; tap 180 200 4; adb shell input keyevent 3; sleep 4; adb shell dumpsys media_session | grep -A12 $P | grep -q 'state=PLAYING\|state=3\|PlaybackState {state=3'; ok $? "music goes on in the background"; adb shell cmd statusbar expand-notifications; sleep 2; shot music-controls; adb shell cmd statusbar collapse; dotti; open music; tap 180 640 1; home
+adb unroot > /dev/null; sleep 4; adb wait-for-device; adb logcat -d | grep -c 'Fatal signal'; home
 # data has to survive an update
 open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
 adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update

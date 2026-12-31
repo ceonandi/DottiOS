@@ -6,7 +6,7 @@ int  h_open(const char *p,int flags); long h_read(int f,void *b,long n); long h_
 int  h_rename(const char *a,const char *b); int h_unlink(const char *p,int dir); int h_mkdir(const char *p); int h_there(const char *p);
 void *h_map(long n); void h_unmap(void *p,long n); unsigned h_us(void);
 void h_save(int slot,const void *p,int n); int h_load(int slot,void *p,int max); void h_space(const char *p,float *total,float *freeKB);
-void h_java(int op,int a,int b,const char *s); int h_decode(const char *path,int slot,int max,unsigned *out,int *w,int *h); const char *h_cache(void); const char *h_nsdir(void); int h_rung(void);
+void h_java(int op,int a,int b,const char *s); int h_decode(const char *path,int slot,int max,unsigned *out,int *w,int *h); const char *h_cache(void);
 void h_sound(int k,float f,int ms); void h_voice(const void *mulaw,int n);
 /* android.c, used by host.c */
 void os_init(int w,int h,unsigned seed); void os_resize(int w,int h); void os_touch(int t,float x,float y); void os_key(int c); void os_button(int k); void os_battery(float l,int c); void os_setcaps(int c); void os_flush(void);

@@ -2,7 +2,7 @@ name: Android app
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md']
+    paths-ignore: ['README.md', 'a13/**', '.github/workflows/a13.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -37,6 +37,8 @@ jobs:
           set -o pipefail
           mkdir -p results
           python3 tools/mklang.py
+          pip install --quiet --break-system-packages wordfreq || pip install --quiet wordfreq
+          python3 tools/words.py android/app/src/main/assets/words
           cd android
           if [ "$HAVE_KEY" = true ]; then T=Release; else T=Debug; fi
           gradle --no-daemon --stacktrace assemble$T 2>&1 | tee ../results/build.log
@@ -54,7 +56,7 @@ jobs:
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           sh ci/samples.sh
       - name: Try the app in an emulator
-        timeout-minutes: 12
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -62,7 +64,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front none
           script: sh ci/emulator.sh
       - name: Keep screenshots and logs
         if: always()
@@ -78,7 +80,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.4.${{ github.run_number }}" "$RUNNER_TEMP/DottiOS.apk" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS 0.4 preview (build ${{ github.run_number }})" --notes-file ci/notes.md
+          gh release create "v0.5.${{ github.run_number }}" "$RUNNER_TEMP/DottiOS.apk" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS 0.5 (build ${{ github.run_number }})" --notes-file ci/notes.md
       - name: No key yet
         if: env.HAVE_KEY != 'true'
         run: echo "::warning::The secret DOTTI_KEY is missing, so nothing was published."

@@ -28,6 +28,7 @@ final class Media {
         final int s = st, pos, dur;
         if (p != null && s >= 2 && s <= 4) { pos = p.getCurrentPosition(); dur = Math.max(0, p.getDuration()); } else { pos = 0; dur = 0; }
         Core.post(() -> Core.media(s, pos, dur));
+        Play.now(s, pos, dur, vid);
     }
 
     static void open(Host h, String path, boolean video) {
@@ -53,6 +54,8 @@ final class Media {
         try (MediaMetadataRetriever r = new MediaMetadataRetriever()) {
             r.setDataSource(path);
             final String t = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_TITLE), a = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_ARTIST);
+            final String n = t != null && !t.trim().isEmpty() ? t.trim() : path.substring(path.lastIndexOf('/') + 1).replaceAll("\\.[^.]*$", "");
+            main.post(() -> Play.song(n, a == null ? "" : a.trim()));
             if (t != null && !t.trim().isEmpty()) Core.post(() -> Core.tag(Core.b(t.trim()), Core.b(a == null ? "" : a.trim())));
         } catch (Exception ignored) { }
     }
@@ -66,11 +69,11 @@ final class Media {
     static void speed(float s) { if (p != null && st >= 2 && st <= 4) try { final boolean on = st == 2; p.setPlaybackParams(new PlaybackParams().setSpeed(s)); if (!on) p.pause(); } catch (Exception ignored) { } }
     static void surface(Surface s) { screen = s; if (p != null && vid) try { p.setSurface(s); } catch (Exception ignored) { } }
     static void hidden(Host h) { if (vid) play(h, false); }
-    static void close() { main.removeCallbacks(tick); if (p != null) { p.release(); p = null; } st = 0; vw = vh = 0; if (focus != null && Host.it != null) { Host.it.audio().abandonAudioFocusRequest(focus); focus = null; } }
+    static void close() { main.removeCallbacks(tick); if (p != null) { p.release(); p = null; } st = 0; vw = vh = 0; if (!vid) Play.now(0, 0, 0, false); if (focus != null) { App.it.getSystemService(AudioManager.class).abandonAudioFocusRequest(focus); focus = null; } }
 
     private static void focus(Host h, boolean on) {
         if (focus != null) return;
         focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) play(h, false); }, main).build();
-        h.audio().requestAudioFocus(focus);
+        App.it.getSystemService(AudioManager.class).requestAudioFocus(focus);
     }
 }

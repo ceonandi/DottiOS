@@ -1,6 +1,6 @@
 /* App icons: a shape, a symbol and colours. Packs set all three, and each app can override them. */
 enum { Y_CLOCK, Y_CALC, Y_SNAKE, Y_BEATS, Y_NOTES, Y_CAL, Y_PAINT, Y_SET, Y_FILES, Y_GALLERY, Y_PERSON, Y_TODO, Y_MIC, Y_TEXT, Y_TERM, Y_PULSE, Y_MINE, Y_MERGE,
-  Y_HEART, Y_STAR, Y_MOON, Y_SUN, Y_BOLT, Y_HOUSE, Y_MUSIC, Y_SMILE, Y_CROWN, Y_CAT, Y_LEAF, Y_CUP, Y_KEY, Y_GEM, Y_FLAG, Y_GHOST, Y_PLANET, Y_DOTS, Y_SWAP, Y_HABIT, Y_STACK, Y_PAIRS, Y_HELP, Y_PLAY, Y_BAG, Y_GLOBE, Y_CLOUD, Y_PIN, NSYM };
+  Y_HEART, Y_STAR, Y_MOON, Y_SUN, Y_BOLT, Y_HOUSE, Y_MUSIC, Y_SMILE, Y_CROWN, Y_CAT, Y_LEAF, Y_CUP, Y_KEY, Y_GEM, Y_FLAG, Y_GHOST, Y_PLANET, Y_DOTS, Y_SWAP, Y_HABIT, Y_STACK, Y_PAIRS, Y_HELP, Y_PLAY, Y_BAG, Y_GLOBE, Y_CLOUD, Y_PIN, Y_CALL, Y_CHAT, Y_CAM, NSYM };
 #define NSHAPE 7
 static const char *SHN[NSHAPE]={"Circle","Squircle","Square","Flower","Hexagon","Drop","Leaf"};
 
@@ -67,6 +67,9 @@ static void sym(int id,float x,float y,float u,u32 f,u32 h,u32 bg){
     case Y_BAG:{ ring(x,y-7*u,6*u,3*u,h); rrect(x-13*u,y-6*u,26*u,20*u,6*u,f); disc(x-5*u,y+1*u,2.2f*u,bg); disc(x+5*u,y+1*u,2.2f*u,bg); break; }
     case Y_GLOBE:{ disc(x,y,14*u,f); disc(x-4*u,y-3*u,5.6f*u,h==f?bg:h); disc(x+5.5f*u,y+4.5f*u,4*u,h==f?bg:h); disc(x+5*u,y-7*u,2.4f*u,h==f?bg:h); break; }
     case Y_CLOUD:{ disc(x+7*u,y-6*u,7*u,h); disc(x-6*u,y+4*u,7.6f*u,f); disc(x+2*u,y,8.6f*u,f); disc(x+9*u,y+5*u,6.4f*u,f); rrect(x-10*u,y+3*u,23*u,8.4f*u,4.2f*u,f); break; }
+    case Y_CALL:{ line(x-7.5f*u,y-7*u,x-1*u,y+3.6f*u,5.4f*u,f); line(x-1*u,y+3.6f*u,x+8*u,y+7.6f*u,5.4f*u,f); line(x-8.4f*u,y-9.6f*u,x-5.4f*u,y-4.4f*u,8.6f*u,f); line(x+4.6f*u,y+6.8f*u,x+9.6f*u,y+9.6f*u,8.6f*u,f); disc(x+7*u,y-7.4f*u,3.4f*u,h); break; }
+    case Y_CHAT:{ rrect(x-14*u,y-12*u,28*u,20*u,9*u,f); float p[6]={x-8*u,y+5*u,x+1*u,y+7*u,x-9*u,y+14*u}; poly(p,3,f); for(int i=0;i<3;i++) disc(x+(i-1)*7*u,y-2*u,2.2f*u,i==1?h:bg); break; }
+    case Y_CAM:{ rrect(x-14.5f*u,y-8*u,29*u,20*u,6*u,f); rrect(x-6*u,y-12.4f*u,12*u,8*u,3*u,f); disc(x,y+2*u,7*u,bg); disc(x,y+2*u,4*u,h); break; }
     case Y_PIN:{ disc(x,y-4*u,10.4f*u,f); float p[6]={x-8.6f*u,y+1.6f*u,x+8.6f*u,y+1.6f*u,x,y+15*u}; poly(p,3,f); disc(x,y-4*u,4.2f*u,h==f?bg:h); break; }
     default: for(int i=0;i<9;i++) disc(x+(i%3-1)*10*u,y+(i/3-1)*10*u,(i==4?4.6f:3.2f)*u,i==4?h:f); break;
   }
@@ -74,11 +77,11 @@ static void sym(int id,float x,float y,float u,u32 f,u32 h,u32 bg){
 }
 
 /* app index = its default symbol, for the first apps */
-#define NAPP 29
-static const u8 ASYM[NAPP]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,Y_SWAP,Y_HABIT,Y_STACK,Y_PAIRS,Y_HELP,Y_MUSIC,Y_PLAY,Y_GLOBE,Y_CLOUD,Y_PIN,Y_BAG};
-static const u32 ACOL[NAPP]={0x24302e,0xff8a1f,0x2bb673,0x3a63f0,0xffcf33,0xffffff,0xff6f9c,0x7e8b94, 0x2b8fe0,0x8a5bd6,0x12a594,0xe5472d,0xd13b66,0xf4efe4,0x101614,0x0f766e,0x5b6673,0xf2b705, 0x0891b2,0x15803d,0x6d28d9,0xdb2777,0xea580c, 0xbe185d,0xc2410c,0x0f9d94,0x2f7bff,0x2bb673,0xf2b705};
-static const u32 AFG[NAPP]={0xffffff,0xffffff,0xffffff,0xffffff,0x4a3500,0x1b1e1d,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x24302e,0xeafff4,0xffffff,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x3a2c00};
-static const u32 AHI[NAPP]={0xff6b4a,0x5a2a00,0xffd23f,0xffd23f,0xe5472d,0xe5472d,0xffffff,0xffffff, 0xbfe0ff,0xffd23f,0xffffff,0xffd9c2,0xffd23f,0xff6b4a,0x2bb673,0xffd23f,0xff6b4a,0xe5472d, 0xffd23f,0xbbf7d0,0xffd23f,0xffd23f,0xffe2b8, 0xffffff,0xc2410c,0xffd23f,0xffd23f,0x0b5351,0xe5472d};
+#define NAPP 32
+static const u8 ASYM[NAPP]={0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,Y_SWAP,Y_HABIT,Y_STACK,Y_PAIRS,Y_HELP,Y_MUSIC,Y_PLAY,Y_GLOBE,Y_CLOUD,Y_PIN,Y_BAG,Y_CALL,Y_CHAT,Y_CAM};
+static const u32 ACOL[NAPP]={0x24302e,0xff8a1f,0x2bb673,0x3a63f0,0xffcf33,0xffffff,0xff6f9c,0x7e8b94, 0x2b8fe0,0x8a5bd6,0x12a594,0xe5472d,0xd13b66,0xf4efe4,0x101614,0x0f766e,0x5b6673,0xf2b705, 0x0891b2,0x15803d,0x6d28d9,0xdb2777,0xea580c, 0xbe185d,0xc2410c,0x0f9d94,0x2f7bff,0x2bb673,0xf2b705,0x2bb673,0x3a63f0,0x24302e};
+static const u32 AFG[NAPP]={0xffffff,0xffffff,0xffffff,0xffffff,0x4a3500,0x1b1e1d,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x24302e,0xeafff4,0xffffff,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff, 0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0x3a2c00,0xffffff,0xffffff,0xffffff};
+static const u32 AHI[NAPP]={0xff6b4a,0x5a2a00,0xffd23f,0xffd23f,0xe5472d,0xe5472d,0xffffff,0xffffff, 0xbfe0ff,0xffd23f,0xffffff,0xffd9c2,0xffd23f,0xff6b4a,0x2bb673,0xffd23f,0xff6b4a,0xe5472d, 0xffd23f,0xbbf7d0,0xffd23f,0xffd23f,0xffe2b8, 0xffffff,0xc2410c,0xffd23f,0xffd23f,0x0b5351,0xe5472d,0xffd23f,0xffd23f,0xff6b4a};
 #define NPACK 6
 static const char *PKN[NPACK]={"Dotti","Mono","Paper","Accent","Pastel","Glow"};
 typedef struct { int shape,sym; u32 bg,fg,hi; } Look;

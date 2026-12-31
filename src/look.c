@@ -1,24 +1,25 @@
 /* DottiOS look: wallpapers, clock faces, home widgets. All drawn in units, so any of them can be shown small as a live preview. */
 /* Only the system apps carry Dotti in their name; everything else, now or added later, has a plain name. aname() is the one name shown everywhere: the person's own name first, then DottiNotes or Notes */
-static const char *ANAME[NAPP]={"Clock","Calc","Snake","Beats","Notes","Calendar","Paint","Settings","Files","Pics","Contacts","Tasks","Recorder","Text","Terminal","Monitor","Mines","Merge","Convert","Habits","Tumble","Pairs","Help","Music","Video","Search","Weather","Maps","Store"};
-static const char *ALTN[NAPP]={"Alarm","Calculator","","","","","Drawing","","","Gallery","","To-do","Voice","Text Editor","","Task Manager","","","Converter","","","","","Songs","Movies","Browser","Forecast","World map","Apps"};   /* 0.2 names still work in Find and Terminal */
-static int sysapp(int a){ static const char *S[9]={"Clock","Calc","Notes","Calendar","Files","Pics","Contacts","Search","Store"}; for(int i=0;i<9;i++) if(seq(ANAME[a],S[i])) return 1; return 0; }
+static const char *ANAME[NAPP]={"Clock","Calc","Snake","Beats","Notes","Calendar","Paint","Settings","Files","Pics","Contacts","Tasks","Recorder","Text","Terminal","Monitor","Mines","Merge","Convert","Habits","Tumble","Pairs","Help","Music","Video","Search","Weather","Maps","Store","Phone","Messages","Camera"};
+static const char *ALTN[NAPP]={"Alarm","Calculator","","","","","Drawing","","","Gallery","","To-do","Voice","Text Editor","","Task Manager","","","Converter","","","","","Songs","Movies","Browser","Forecast","World map","Apps","Dialer","SMS","Photo"};   /* 0.2 names still work in Find and Terminal */
+static int sysapp(int a){ static const char *S[11]={"Clock","Calc","Notes","Calendar","Files","Pics","Contacts","Store","Phone","Messages","Camera"}; for(int i=0;i<11;i++) if(seq(ANAME[a],S[i])) return 1; return 0; }
 static const char *dname(int a){ static char b[NAPP][24]; if(!b[a][0]){ cat(b[a],"Dotti"); cat(b[a],ANAME[a]); } return b[a]; }   /* also the 0.3 name, so Find still knows DottiSnake */
-static const char *ownname(int a){ const char *p=sv.x.nm[a]; while(*p==' ') p++; return *p?p:0; }
+#include "phone0.c"
+static const char *ownname(int a){ if(a>=NAPP) return xown(a); const char *p=sv.x.nm[a]; while(*p==' ') p++; return *p?p:0; }
 static const char *basename_(int a){ return sv.x.plain||!sysapp(a)?tr(ANAME[a]):dname(a); }
-static const char *aname(int a){ const char *p=ownname(a); return p?p:basename_(a); }
+static const char *aname(int a){ if(a>=NAPP) return xname(a); const char *p=ownname(a); return p?p:basename_(a); }
 static int back(void);
 static void atitle(int a,float w){ const char *s=aname(a); float z=34; while(z>21&&utextw(z,1,s)>w) z-=1; ufit(24,98,z,1,cFg,0,w,s); }
-enum { A_CLOCK, A_CALC, A_SNAKE, A_BEATS, A_NOTES, A_CAL, A_PAINT, A_SET, A_FILES, A_GALLERY, A_CONTACTS, A_TODO, A_REC, A_EDIT, A_TERM, A_TASKS, A_MINES, A_MERGE, A_CONV, A_HABIT, A_STACK, A_PAIRS, A_HELP, A_MUSIC, A_VIDEO, A_WEB, A_WX, A_MAPS, A_STORE };
+enum { A_CLOCK, A_CALC, A_SNAKE, A_BEATS, A_NOTES, A_CAL, A_PAINT, A_SET, A_FILES, A_GALLERY, A_CONTACTS, A_TODO, A_REC, A_EDIT, A_TERM, A_TASKS, A_MINES, A_MERGE, A_CONV, A_HABIT, A_STACK, A_PAIRS, A_HELP, A_MUSIC, A_VIDEO, A_WEB, A_WX, A_MAPS, A_STORE, A_PHONE, A_MSG, A_CAM };
 /* what this device can run at all, and what the person has kept */
-static int canapp(int a){ if(a<0||a>=NAPPS) return 0; if(a==A_REC) return (caps&CAP_MIC)!=0; if(a==A_MUSIC||a==A_VIDEO) return (caps&CAP_MEDIA)!=0; if(a==A_WEB) return (caps&CAP_WEB)!=0; if(a==A_WX) return (caps&CAP_ASK)!=0;
+static int canapp(int a){ if(a<0||a>=NAPPS) return 0; if(a==A_REC) return (caps&CAP_MIC)!=0; if(a==A_MUSIC||a==A_VIDEO) return (caps&CAP_MEDIA)!=0; if(a==A_WEB) return 0; if(a>=A_PHONE) return (caps&CAP_PHONE)!=0; if(a==A_WX) return (caps&(CAP_ASK|CAP_PHONE))!=0;
 #ifdef LITE
   if(a==A_MAPS) return 0;
 #endif
   return 1; }
 static const char *noplay(void){ return caps&CAP_PHONE?"This phone cannot play this file":"This browser cannot play this file"; }
-static int hasapp(int a){ return canapp(a)&&!(sv.x.gone>>a&1); }
-static int showapp(int a){ return hasapp(a)&&!(sv.x.hide>>a&1); }
+static int hasapp(int a){ if(a>=NAPP) return xhas(a); return canapp(a)&&!(sv.x.gone>>a&1); }
+static int showapp(int a){ if(a>=NAPP) return xhas(a)&&!xhid(a); return hasapp(a)&&!(sv.x.hide>>a&1); }
 
 /* the look of one app icon: pack first, then the person's own choices */
 static Look packlook(int id,int pk){
@@ -33,9 +34,17 @@ static Look look(int id){ Look k=tint(packlook(id,sv.pack)); if(id<MAXAPP&&sv.ic
 
 /* a picture from Files as an icon, cut to the icon's shape where that is a circle or a square */
 static Surf *thumb(int node);
+static void xicon(int id,float x,float y,float r);
 static int ipnode(int id){ return id<MAXAPP&&sv.x.ipic[id][0]?fs_find(D_PICS,sv.x.ipic[id]):-1; }
-static void icon(int id,float x,float y,float r){ int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
+static void cover(Surf *s,float x,float y,float w,float h,float r);
+static void icon(int id,float x,float y,float r){ if(id>=NAPP){ xicon(id,x,y,r); return; } int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
 
+#ifdef PHONEAPP
+static void xicon(int id,float x,float y,float r){ int i=id-XB; if(id<XB||i>=XN||!xa[i].got){ disc(x,y,r,cSoft); return; } int q=sv.shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r,o=RK; RK=1; xa[i].s.px=xpx[i]; xa[i].s.w=xa[i].s.h=XI; cover(&xa[i].s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
+static void badge(int id,float x,float y,float r){ int n=xbadge(id); if(!n) return; char b[8]={0}; if(n>99) cat(b,"99"); else cati(b,n); float bx=x+r*.72f,by=y-r*.72f; disc(bx,by,9.5f,0xe5472d); utext(bx,by+4,11,1,0xffffff,1,b); }
+#else
+static void xicon(int id,float x,float y,float r){ (void)id; disc(x,y,r,cSoft); } static void badge(int id,float x,float y,float r){ (void)id; (void)x; (void)y; (void)r; }
+#endif
 /* ---------- wallpapers ---------- */
 static void wallpaper_draw(int id,float w,float h){
   const Wall *q=WALL+id; float k=w/360,al=ALPHA; Clip c=clip(0,0,w,h); rect(0,0,w,h,q->bg);
@@ -83,12 +92,20 @@ static float lockclock(int st,u32 on,u32 bg){
 }
 
 /* ---------- home widgets ---------- */
+#ifdef PHONEAPP
+static void xwdraw(int k,float x,float y,float w,float h){ if(k<0||k>7) return; x+=4; y+=4; w-=8; h-=8; if(xws[k].w>0) cover(&xws[k],x,y,w,h,24); else { rrect(x,y,w,h,24,cCard); sym(Y_BAG,x+w/2,y+h/2,.7f,cSub,cSub,cCard); } }
+#endif
 static const char *WGN[NWG]={"Date","Dial clock","Month","Note","To-do","Photo","Digital clock"};
 static const u8 WGS[NWG][4][2]={{{4,2},{4,1}},{{2,2},{1,1}},{{4,3},{4,2}},{{4,1},{4,2},{2,2}},{{4,2},{2,2},{4,3}},{{2,2},{4,2},{4,3},{1,1}},{{4,1},{2,1}}};
 static int wgdef(int k){ return k==WG_DIAL||k==WG_PHOTO?2:4; }
 static void greet(char *b){ int h=lt/3600%24; cat(b,tr(h<5?"Good night":h<11?"Good morning":h<18?"Good afternoon":"Good evening")); if(sv.name[0]){ cat(b,", "); cat(b,sv.name); } }
 /* draws in the box and returns the app a tap should open, or -1 */
 static int widget(int kind,float x,float y,float w,float h,u32 on){
+#ifdef PHONEAPP
+  if(kind>=NWG){ xwdraw(kind-NWG,x,y,w,h); return -1; }
+#else
+  if(kind>=NWG) return -1;
+#endif
   char b[60]={0}; int td=lt/86400; Date d=civil(td); x+=6; y+=5; w-=12; h-=10;
   if(kind==WG_DATE){ dstr(b,d,0); float z=h>140?38:32; ufit(x+6,y+z+10,z,1,on,0,w-10,b); dstr(b,d,1); utext(x+7,y+z+38,19,0,on,0,b); float yy=y+z+58; int done=0;
     for(int i=0;i<sv.ne&&h>120;i++) if(sv.ev[i].day==td){ float ww=fmn(utextw(15,0,sv.ev[i].t)+52,w-10); rrect(x+6,yy,ww,38,19,cCard); disc(x+25,yy+19,5,cAcc); ufit(x+38,yy+24.5f,15,0,cFg,0,ww-50,sv.ev[i].t); done=1; break; }

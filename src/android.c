@@ -4,6 +4,7 @@
 static char kname[40]="Android";
 #define KNAME kname
 #define APPCOUNT NAPP
+void h_java(int op,int a,int b,const char *s);
 #include "gfx.c"
 #include "lang.c"
 #include "core.c"
@@ -17,9 +18,6 @@ static int dim(int y,int m); static int hasev(int day);
 #include "shell.c"
 #include "setup.c"
 #include "host.h"
-const char *a_nsdir(void){ return h_nsdir(); } void a_nsdl(void){ char d[260]={0}; if(MNT[4][0]&&!(caps&(CAP_LOCKED|CAP_PART))){ cat(d,MNT[4]); cat(d,"/Download"); } ns_downloads(d); }
-
-static void ns_about(int k){ if(k==2){ static const char *U="https://github.com/ceonandi/DottiOS"; hal_x(XTAB,0,0,U,slen(U)); return; } char u[500]={0}; if(k==1){ cat(u,"file://"); cat(u,h_nsdir()); cat(u,"/licence.txt"); } else cat(u,"https://www.netsurf-browser.org/"); if(wt[wc].u[0]) tab_new(0); open_app(A_WEB,(Box){0,0,W,H}); web_open("about:blank",tr("NetSurf"),0); ns_go(u); }
 typedef long L_; typedef unsigned long long u64;
 enum { N_fsync=1, N_renameat, N_unlinkat };
 #define P_(x) ((L_)(x))
@@ -49,7 +47,8 @@ static void fav_save(void){ static u32 o[4000]; int n=0; for(int k=0;k<favN;k++)
 static void fav_load(void){ static int on; if(on) return; on=1; favN=h_load(2,fav,sizeof fav)/4; }
 
 /* ---------- storage ---------- */
-void hal_save(int s,const void *p,int n){ h_save(s,p,n); if(s==1) fav_save(); }
+static void xsync(int force);
+void hal_save(int s,const void *p,int n){ if(s==0) xsync(1); h_save(s,p,n); if(s==1) fav_save(); }
 int hal_load(int s,void *p,int max){ return h_load(s,p,max); }
 static int mkdirs(char *d){ for(int i=(int)slen(mnt[4])+1;d[i];i++) if(d[i]=='/'){ d[i]=0; h_mkdir(d); d[i]='/'; } return h_mkdir(d); }
 /* what DottiOS made itself leaves as an ordinary file: drawings as PNG, recordings as WAV */
@@ -83,7 +82,7 @@ void hal_sound(int k,float f,int ms){ h_sound(k,f,ms); } void hal_play(const voi
 /* ---------- the list of real files. Android looks through the storage in the background and hands over what it found;
    files that were there before keep their place, so an open picture stays open ---------- */
 static int hh_[65536],hn_[FN]; static u32 hkey(int par,const char *s){ u32 h=(u32)par*2654435761u; while(*s) h=(h^(u8)*s++)*16777619u; return (h^h>>16)&65535; }
-void a_root(int v,const char *p){ int k=slen(p); if(v<2||v>=NVOL||k>199) return; memset(mnt[v],0,200); memcpy(mnt[v],p,k); MNT[v]=mnt[v]; if(v==4) a_nsdl(); } int a_gen(void){ return opgen; } void a_scanning(int on){ if(scanOn!=on){ scanOn=on; dirty=1; } }
+void a_root(int v,const char *p){ int k=slen(p); if(v<2||v>=NVOL||k>199) return; memset(mnt[v],0,200); memcpy(mnt[v],p,k); MNT[v]=mnt[v]; } int a_gen(void){ return opgen; } void a_scanning(int on){ if(scanOn!=on){ scanOn=on; dirty=1; } }
 void a_gone(int v){ for(int i=1;i<FN;i++) if(dk.nd[i].type&&dk.nd[i].src==v) dk.nd[i].type=0; spT[v]=spF[v]=0; mnt[v][0]=0; MNT[v]=""; fchanged(); }
 int a_merge(int v,Scan *s,int gen,int last){
   if(gen!=opgen||jn>jh||dqn) return 0; fav_load(); int root=0,chg=0; static u8 seen[FN]; memset(seen,0,sizeof seen); memset(hh_,0,sizeof hh_); for(int i=1;i<FN;i++) if(dk.nd[i].type&&dk.nd[i].src==v){ if(dk.nd[i].fl&FL_ROOT){ root=i; continue; } u32 h=hkey(dk.nd[i].parent,dk.nd[i].name); hn_[i]=hh_[h]; hh_[h]=i; }
@@ -98,10 +97,11 @@ int a_merge(int v,Scan *s,int gen,int last){
 
 /* ---------- called by host.c ---------- */
 void a_caps(int c){ acaps=c; if(scr.w) os_setcaps(c); } void a_name(const char *k){ kname[0]=0; int n=slen(k); if(n<40) cat(kname,k); }
-int a_frame(u32 ms,int local){ lx_work(); if(scr.w) ns_tick(); return os_frame(ms,local); }
-int a_idle(int used){ if(h_rung()){ dirty=1; } if(anim||dirty||dqn) return used<15?15-used:0; int w=1000-(int)(now%1000); if(alarmN&&w>40) w=40; if((saveAt||diskAt)&&w>200) w=200; return w; }
+#include "feed.c"
+int a_frame(u32 ms,int local){ lx_work(); if(scr.w) xsync(0); return os_frame(ms,local); }
+int a_idle(int used){ if(anim||dirty||dqn) return used<15?15-used:0; int w=1000-(int)(now%1000); if(alarmN&&w>40) w=40; if((saveAt||diskAt)&&w>200) w=200; return w; }
 int a_nrect(int **r){ *r=&dR[0].x0; return nR; } u32 *a_pixels(int *w,int *h){ *w=scr.w; *h=scr.h; return scr.px; } void a_redraw(void){ allDirty=1; dirty=1; } int a_thumb(void){ return TS; }
-int a_video(void){ return md.node&&md.vid&&vOpen==md.node&&app==A_VIDEO&&apSt==2&&spA<0&&md.st>=2&&md.st<=4; }
+int a_video(void){ if(app==A_CAM&&apSt==2&&camOn==2&&spA<0) return 1; return md.node&&md.vid&&vOpen==md.node&&app==A_VIDEO&&apSt==2&&spA<0&&md.st>=2&&md.st<=4; }
 /* Android plays the video on a layer below; DottiOS leaves that part black and the app makes black see-through */
 void a_media(int st,int pos,int dur){ if(md.vid&&st>=2&&st<=4){ for(int i=0;i<4;i++) picb[2][i]=0; os_media(st,pos,dur,2,2); } else os_media(st,pos,dur,0,0); }
 u8 *os_big(void){ return (u8*)picb; } int os_bigsize(void){ return sizeof picb; } u8 *os_buf(void){ return qbuf; } int os_bufsize(void){ return sizeof qbuf; }

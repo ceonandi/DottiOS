@@ -72,7 +72,7 @@ static void span(u32 *row,int a,int b,u32 c,int al){
    While RECORD is on, drawing calls for the screen are written down instead of drawn. At the end of the
    frame every small tile gets a fingerprint of the calls that touch it. Tiles whose fingerprint did not
    change since the last frame are left alone, and the calls are replayed for the rest. */
-enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE };
+enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE, C_FB };
 typedef struct { int k; short x0,y0,x1,y1; u32 c; float a[7],S,ox,oy,al; int i,j; Surf s; } Cmd;
 #ifdef BARE
 #define NCMD 5000
@@ -270,11 +270,32 @@ static Glyph *glyph(int f,int g,float px){
 }
 static int utf8(const char **s){
   const u8 *p=(const u8*)*s; int c=*p++;
+  if(c>=0xf0&&p[0]&&p[1]&&p[2]){ c=((c&7)<<18)|((p[0]&63)<<12)|((p[1]&63)<<6)|(p[2]&63); p+=3; } else
   if(c>=0xe0&&p[0]&&p[1]){ c=((c&15)<<12)|((p[0]&63)<<6)|(p[1]&63); p+=2; }
   else if(c>=0xc0&&p[0]){ c=((c&31)<<6)|(p[0]&63); p++; }
   *s=(const char*)p; return c;
 }
-static float cw(int cp,float z,int f){ return fadv[fmap[f]][gid(cp)]*z*.001f; }
+#ifdef PHONEAPP
+/* letters and emoji that DottiOS's own fonts do not have are drawn by Android: 64 x 64 pixels, 48 to the em, baseline at 48 */
+int h_glyph(int cp,unsigned *out);
+#define FBN 256
+static struct { int cp; short adv,col; } fbt[FBN]; static u32 fbpx[FBN][64*64]; static int fbn;
+static int infont(int cp){ if(cp<127) return 1; for(int i=95;i<NGLYPH;i++) if(CHARSET[i]==cp) return 1; return 0; }
+static int nowidth(int cp){ return cp==0xfe0f||cp==0x200d||(cp>=0x1f3fb&&cp<=0x1f3ff)||cp==0x200b||cp==0x200e||cp==0x200f||(cp>=0x2066&&cp<=0x2069); }
+static int fbi(int cp){ for(int i=0;i<fbn;i++) if(fbt[i].cp==cp) return i; if(fbn==FBN) fbn=0; int i=fbn++,r=h_glyph(cp,fbpx[i]); fbt[i].cp=cp; fbt[i].adv=(short)(r&0xffff); fbt[i].col=(short)(r>>16); return i; }
+static void fbput(float x,float y,float z,u32 c,int i){
+  float k=z*S/48,X0=(x+OX)*S-4*k,Y0=(y+OY)*S-48*k; int x0=(int)fmx(ifl(X0),CX0),x1=(int)fmn(ifl(X0+64*k)+1,CX1),y0=(int)fmx(ifl(Y0),CY0),y1=(int)fmn(ifl(Y0+64*k)+1,CY1); int al=(int)(ALPHA*255); float q=1/k; int box=q>1.5f?(int)(q+.5f):1;
+  for(int iy=y0;iy<y1;iy++) for(int ix=x0;ix<x1;ix++){ float sx=(ix+.5f-X0)*q-.5f,sy=(iy+.5f-Y0)*q-.5f; float a=0,r=0,g=0,b=0,w=0;
+    if(box>1){ int X=ifl(sx-box*.5f+.5f),Y=ifl(sy-box*.5f+.5f); for(int v=0;v<box;v++) for(int u=0;u<box;u++){ w++; int px=X+u,py=Y+v; if(px<0||py<0||px>63||py>63) continue; u32 p=fbpx[i][py*64+px]; float A=p>>24; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
+    else { int X=ifl(sx),Y=ifl(sy); float fx=sx-X,fy=sy-Y; for(int v=0;v<2;v++) for(int u=0;u<2;u++){ float m=(u?fx:1-fx)*(v?fy:1-fy); w+=m; int px=X+u,py=Y+v; if(px<0||py<0||px>63||py>63) continue; u32 p=fbpx[i][py*64+px]; float A=(p>>24)*m; a+=A; r+=(p>>16&255)*A; g+=(p>>8&255)*A; b+=(p&255)*A; } }
+    if(a<1) continue; u32 col=c; if(fbt[i].col) col=((u32)(r/a)<<16)|((u32)(g/a)<<8)|(u32)(b/a); int m=(int)(a/w); blend(T->px+iy*T->w+ix,col,al>=255?m:(m*al)>>8); }
+}
+#endif
+static float cw(int cp,float z,int f){
+#ifdef PHONEAPP
+  if(cp>126&&!infont(cp)) return nowidth(cp)?0:fbt[fbi(cp)].adv*z/48;
+#endif
+  return fadv[fmap[f]][gid(cp)]*z*.001f; }
 static const char *tr(const char *s);                 /* translation, lang.c */
 static float FS=1;                                     /* text size setting, applied to small text only */
 static inline float fz(float z){ return z<=20?z*FS:z; }
@@ -288,11 +309,21 @@ static void gput(float x,float y,float z,int f,u32 c,int g){
     for(int ix=x0;ix<x1;ix++) if(m[ix]) blend(row+ix,c,al>=255?m[ix]:(m[ix]*al)>>8); }
 }
 static float gchar(float x,float y,float z,int f,u32 c,int cp){
+#ifdef PHONEAPP
+  if(cp>126&&!infont(cp)){ if(nowidth(cp)) return 0; int i=fbi(cp); float ad=fbt[i].adv*z/48; if(RECORDING){ float k=z*S/48,X=(x+OX)*S-4*k,Y=(y+OY)*S-48*k; Cmd *m=rec(C_FB,ifl(X),ifl(Y),ifl(X+64*k)+1,ifl(Y+64*k)+1); if(m){ m->c=c; m->a[0]=x; m->a[1]=y; m->a[2]=z; m->i=i; m->j=cp; } } else fbput(x,y,z,c,i); return ad; }
+#endif
   f=fmap[f]; int g=gid(cp); float ad=fadv[f][g]*z*.001f; if(RECORDING){ float Y=(y+OY)*S; if(Y<CY0-z*S||Y>CY1+z*S*1.6f) return ad; Glyph *G=glyph(f,g,z*S); if(!G->w) return ad; int px=ifl((x+OX)*S+.5f)+G->x,py=ifl((y+OY)*S+.5f)+G->y; Cmd *m=rec(C_CHAR,px,py,px+G->w,py+G->h); if(m){ m->c=c; m->a[0]=x; m->a[1]=y; m->a[2]=z; m->i=f; m->j=g; } return ad; }
   gput(x,y,z,f,c,g); return ad;
 }
 /* al: 0 left, 1 centre, 2 right. y is the baseline. utext draws a person's own words, text translates. */
+#ifdef PHONEAPP
+static int a11y; static struct { float x,y,w,h; short s; } atx[400]; static int natx; static char abuf[24000]; static int nabuf; static struct { float x,y,w,h; } atp[260]; static int natp;
+static void a_word(float x,float y,float w,float z,const char *s){ int n=0; while(s[n]) n++; if(!n||natx>=400||nabuf+n+1>=(int)sizeof abuf) return; float X=(x+OX)*S,Y=(y-z+OY)*S,X2=X+w*S,Y2=Y+z*1.3f*S; if(X2<=CX0||X>=CX1||Y2<=CY0||Y>=CY1) return; atx[natx].x=X; atx[natx].y=Y; atx[natx].w=X2-X; atx[natx].h=Y2-Y; atx[natx++].s=(short)nabuf; memcpy(abuf+nabuf,s,n+1); nabuf+=n+1; }
+#endif
 static float utext(float x,float y,float z,int f,u32 c,int al,const char *s){
+#ifdef PHONEAPP
+  if(a11y&&RECORD&&T==recT&&ALPHA>.5f){ float w=utextw(z,f,s); a_word(al==0?x:al==1?x-w*.5f:x-w,y,w,z,s); }
+#endif
   if(al) x-=utextw(z,f,s)*(al==1?.5f:1);
   z=fz(z); while(*s) x+=gchar(x,y,z,f,c,utf8(&s));
   return x;
@@ -327,7 +358,11 @@ static void replay(Surf *t,float x0,float y0,float x1,float y1){
   int i0=0; for(int i=ncmd-1;i>0;i--){ Cmd *m=cmds+i; if(m->k==C_RECT&&m->al>=1&&m->a[4]*m->S<1&&m->x0<=x0&&m->y0<=y0&&m->x1>=x1&&m->y1>=y1&&(m->a[0]+m->ox)*m->S<=x0+.01f&&(m->a[1]+m->oy)*m->S<=y0+.01f&&(m->a[0]+m->a[2]+m->ox)*m->S>=x1-.01f&&(m->a[1]+m->a[3]+m->oy)*m->S>=y1-.01f){ i0=i; break; } }
   for(int i=i0;i<ncmd;i++){ Cmd *m=cmds+i; if(m->x0>=x1||m->x1<=x0||m->y0>=y1||m->y1<=y0) continue; S=m->S; OX=m->ox; OY=m->oy; ALPHA=m->al; CX0=fmx(x0,m->x0); CY0=fmx(y0,m->y0); CX1=fmn(x1,m->x1); CY1=fmn(y1,m->y1); float *a=m->a;
     switch(m->k){ case C_RECT: rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RING: ring(a[0],a[1],a[2],a[3],m->c); break; case C_LINE: line(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_SHADOW: shadow(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); break;
-      case C_BLIT: blitStride=m->i; blit(&m->s,a[0],a[1],a[2],a[3],a[4]); blitStride=0; break; case C_CHAR: gput(a[0],a[1],a[2],m->i,m->c,m->j); break; case C_POLY: poly(farena+m->i,m->j,m->c); break; case C_SHAPE: shape(m->i,a[0],a[1],a[2],m->c); break; } }
+      case C_BLIT: blitStride=m->i; blit(&m->s,a[0],a[1],a[2],a[3],a[4]); blitStride=0; break; case C_CHAR: gput(a[0],a[1],a[2],m->i,m->c,m->j); break; 
+#ifdef PHONEAPP
+      case C_FB: fbput(a[0],a[1],a[2],m->c,m->i); break;
+#endif
+      case C_POLY: poly(farena+m->i,m->j,m->c); break; case C_SHAPE: shape(m->i,a[0],a[1],a[2],m->c); break; } }
   T=ot; S=s; OX=ox; OY=oy; ALPHA=al; blitStride=st; RECORD=r; RK=rk0; CX0=o.a; CY0=o.b; CX1=o.c; CY1=o.d;
 }
 /* too much on screen to write down: draw this frame the plain way */

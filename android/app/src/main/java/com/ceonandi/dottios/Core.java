@@ -41,13 +41,29 @@ final class Core {
     private static volatile int video;
 
     static void post(Runnable r) { todo.add(r); synchronized (bell) { bell.notify(); } }
-    static native void netGot(int id, int kind, byte[] data, int n);
+    static native void feed(int k, byte[] d);
+    static native void icon(int i, int[] p);
+    static native void wpic(int k, int w, int h, int[] p);
+    static native byte[] nodes();
+    /** hands a piece of text from Android to DottiOS. What the numbers mean is in src/feed.c */
+    static void tell(int k, String s) { final byte[] d = b(s); post(() -> feed(k, d)); }
 
-    /** NetSurf has something new to show. Called on NetSurf's thread */
-    static void ring() { synchronized (bell) { rung = true; bell.notify(); } }
-    private static boolean rung;
-    static void net(int id, byte[] url, byte[] body, byte[] type, byte[] headers) { if (url == null) Net.cancel(id); else Net.get(id, s(url), body, type == null ? null : s(type), headers == null ? "" : s(headers)); }
-    static int[] webPicture(byte[] d) { try { return Pictures.web(d); } catch (Throwable e) { return null; } }
+    private static android.graphics.Paint pen;
+    private static final android.graphics.Bitmap slate = android.graphics.Bitmap.createBitmap(64, 64, android.graphics.Bitmap.Config.ARGB_8888);
+    /** one letter or emoji that DottiOS's own fonts lack: the width, then 64 x 64 pixels */
+    static int[] glyph(int cp) {
+        final String s = new String(Character.toChars(cp));
+        if (pen == null) { pen = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG); pen.setTextSize(48); pen.setColor(0xffffffff); }
+        slate.eraseColor(0);
+        final int w = Math.max(1, Math.min(56, Math.round(pen.measureText(s))));
+        new android.graphics.Canvas(slate).drawText(s, 4, 48, pen);
+        final int[] o = new int[64 * 64 + 1];
+        slate.getPixels(o, 1, 64, 0, 0, 64, 64);
+        boolean col = false;
+        for (int i = 1; i < o.length && !col; i++) { final int c = o[i]; if (c >>> 24 > 128) { final int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255; col = Math.abs(r - g) > 12 || Math.abs(g - b) > 12 || r < 200; } }
+        o[0] = w | (col ? 65536 : 0);
+        return o;
+    }
 
     static byte[] b(String s) { return s.getBytes(StandardCharsets.UTF_8); }
     static String s(byte[] b) { return new String(b, StandardCharsets.UTF_8); }
@@ -79,9 +95,7 @@ final class Core {
                     if (!visible && wait < 400) wait = 400;
                 } else wait = 60000;
                 synchronized (bell) {
-                    final boolean r2 = rung;
-                    rung = false;
-                    if (!r2 && todo.isEmpty() && wait > 0) try { bell.wait(wait); } catch (InterruptedException e) { return; }
+                    if (todo.isEmpty() && wait > 0) try { bell.wait(wait); } catch (InterruptedException e) { return; }
                 }
             }
         }, "DottiOS");
@@ -90,6 +104,6 @@ final class Core {
     }
 
     /** What DottiOS asks of Android. Called on the DottiOS thread. */
-    static void op(int op, int a, int b, byte[] s) { Host h = Host.it; if (h != null) h.op(op, a, b, s(s)); }
+    static void op(int op, int a, int b, byte[] s) { if (op == 225) { Ring.set(App.it, s(s)); return; } Host h = Host.it; if (h != null) h.op(op, a, b, s(s)); }
     static int[] decodeNow(byte[] path, int slot, int max) { try { return Pictures.decode(s(path), slot, max); } catch (Throwable e) { return null; } }
 }

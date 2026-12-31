@@ -12,7 +12,7 @@ public class Ad {
   public static void main(String[] v) throws Exception {
     String R = "/tmp/adph", D = "/tmp/adpd"; boolean look = v.length > 0; new File(D + "/ns").mkdirs(); for (File f : new File("netsurf/assets/ns").listFiles()) java.nio.file.Files.copy(f.toPath(), new File(D + "/ns/" + f.getName()).toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING); for (File f : new File(D).listFiles()) if (f.isFile()) f.delete();
     Core.surface("x"); Core.start(Core.b(D), Core.b(D), Core.b("Android"), W, H, Core.BASE, 7); Core.battery(.86f, 0); Core.root(4, Core.b(R)); Core.surface("x");
-    rec("hello"); step(100); end(); tap(180, hh - 128); step(35); for (int i = 0; i < 4; i++) { tap(180, hh - 52); step(20); } tap(180, hh - 290); step(30); tap(180, hh - 44); step(30); tap(180, hh - 33); step(30); tap(180, hh - 74); step(45);
+    rec("hello"); step(100); end(); tap(180, hh - 128); step(35); for (int i = 0; i < 4; i++) { tap(180, hh - 52); step(20); } tap(180, hh - 332); step(30); tap(180, hh - 44); step(30); tap(180, hh - 33); step(30); tap(180, hh - 74); step(45);
     Core.scan(R); step(400);
     save(OUT + "home0.jpg");
     save(OUT + "home0.jpg");

@@ -78,7 +78,7 @@ static const Hp HP1[HN1]={
  {"No microphone here.","The app or browser that shows DottiOS does not let it use the microphone.","Open the page in Chrome and tap Allow. On the PC and the A13, recording does not work yet."},
  {"That is not a DottiOS backup","The file you picked is something else, or it is damaged. Nothing was changed.","Pick the file named DottiOS-backup. Do not open and save it in another app first."},
  {"No SD card","The phone version keeps everything on an SD card. It could not find or read one.","Turn the phone off, put in a card formatted as FAT32 or exFAT, and start again."},
- {"My alarm did not ring","Alarms only work while DottiOS is open and running.","Keep it open, or use your normal phone alarm for anything important."},
+ {"My alarm did not ring","The Android app rings by itself, also when it is closed. In a browser, alarms only work while DottiOS is open.","After Force stop, open DottiOS once. Check that Android lets DottiOS send notifications."},
  {"I forgot my PIN","Nobody can read your PIN, not even DottiOS. It can only be removed by erasing.","After 3 wrong tries, tap Forgot PIN and type the word shown. Then restore a backup."},
  {"Everything is slow","DottiOS draws every dot with the processor.","Close apps in recent apps, and set Animations to Fast or Off in Settings."}};
 static const Hp HP2[HN2]={

@@ -85,7 +85,14 @@ static void split_draw(void){
 static void take_snap(void){ snap.gen=++sgen; Surf *t=T; Clip c={CX0,CY0,CX1,CY1}; target(&snap); run_app(0); T=t; CX0=c.a;CY0=c.b;CX1=c.c;CY1=c.d; }
 static void app_leave(void);
 static void split_end(void); static int splitok(int a); static int nextApp;
-static void open_app(int id,Box from){ if(!hasapp(id)) return; if(spPick>=0){ int k=spPick; spPick=-1; if(k!=id&&splitok(id)){ if(app>=0) app_leave(); app=id; apSt=2; spA=k; spFo=1; run_front(k); run_front(id); dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; dirty=1; return; } notify(-1,tr("That app needs the whole screen"),tr("Pick another one for the second half"),0); return; } if(spA>=0) split_end(); if(app==id&&apSt){ if(apSt==3) apSt=1; return; } if(app>=0) app_leave(); if(id==A_SET) lkOn=0; app=id; R=from; apSt=1; run_front(id); take_snap(); click(); dwT=0; rcT=0; fo=-1; mn.on=0; }
+#ifdef PHONEAPP
+static int authId=-1; static void xaopen(int id){ xr()->cnt[id-XB]+=xr()->cnt[id-XB]<60000; changed(); blur(); click(); h_java(212,id-XB,locked(id),""); }
+#endif
+static void open_app(int id,Box from){ if(!hasapp(id)) return;
+#ifdef PHONEAPP
+  if(id>=XB){ xaopen(id); return; } if(locked(id)&&authId!=id){ h_java(240,id,0,aname(id)); return; } authId=-1;
+#endif
+  if(spPick>=0){ int k=spPick; spPick=-1; if(k!=id&&splitok(id)){ if(app>=0) app_leave(); app=id; apSt=2; spA=k; spFo=1; run_front(k); run_front(id); dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; dirty=1; return; } notify(-1,tr("That app needs the whole screen"),tr("Pick another one for the second half"),0); return; } if(spA>=0) split_end(); if(app==id&&apSt){ if(apSt==3) apSt=1; return; } if(app>=0) app_leave(); if(id==A_SET) lkOn=0; app=id; R=from; apSt=1; run_front(id); take_snap(); click(); dwT=0; rcT=0; fo=-1; mn.on=0; }
 static void app_leave(void){ if(app<0) return; if(spA>=0) split_end(); if(apSt==2) take_snap(); th_save(app); app_left(app); fBuf=0; kbA=0; selA=selB=-1; mnOn=0; if(app==A_CAL) ev_done(); }
 static void close_app(void){ if(app<0) return; if(apSt==2) R=(Box){0,0,W,H}; app_leave(); apSt=3; dirty=1; }
 static void kill_app(int a){ if(app==a){ app_leave(); app=-1; apSt=0; } run_drop(a); app_reset(a); dirty=1; }
@@ -102,7 +109,7 @@ static int freecell(const HI *a,int n,int from,int w,int h,int *p,int *x,int *y)
 /* the saved layout may not fit this screen or grid: place what fits first, then find room for the rest */
 static void layout_fix(void){
   nrt=0; static HI late[72]; int nl=0; npage=1;
-  for(int i=0;i<sv.nhome&&i<72;i++){ HI a=sv.home[i]; if(a.type==1&&!showapp(a.id)) continue; if(a.w>cols()) a.w=cols(); if(a.type==3){ int fits=a.h<=rows(); for(int k=0;k<4&&!fits;k++) if(WGS[a.id][k][0]&&WGS[a.id][k][1]<=rows()){ a.w=WGS[a.id][k][0]>cols()?cols():WGS[a.id][k][0]; a.h=WGS[a.id][k][1]; fits=1; } if(!fits) a.h=rows(); } if(occ(rt,nrt,-1,a.page,a.x,a.y,a.w,a.h)) late[nl++]=a; else rt[nrt++]=a; }
+  for(int i=0;i<sv.nhome&&i<72;i++){ HI a=sv.home[i]; if(a.type==1&&!showapp(a.id)) continue; if(a.w>cols()) a.w=cols(); if(a.type==3&&a.id>=NWG){ if(a.h>rows()) a.h=rows(); } else if(a.type==3){ int fits=a.h<=rows(); for(int k=0;k<4&&!fits;k++) if(WGS[a.id][k][0]&&WGS[a.id][k][1]<=rows()){ a.w=WGS[a.id][k][0]>cols()?cols():WGS[a.id][k][0]; a.h=WGS[a.id][k][1]; fits=1; } if(!fits) a.h=rows(); } if(occ(rt,nrt,-1,a.page,a.x,a.y,a.w,a.h)) late[nl++]=a; else rt[nrt++]=a; }
   for(int i=0;i<nl;i++){ int p,x,y; if(late[i].page<0){ int ok=0; for(int k=0;k<2*cols()&&!ok;k++) if(!occ(rt,nrt,-1,-1,k%cols(),k/cols(),1,1)){ late[i].x=k%cols(); late[i].y=k/cols(); ok=1; } if(ok){ rt[nrt++]=late[i]; continue; } } if(freecell(rt,nrt,late[i].page<0?2:late[i].page,late[i].w,late[i].h,&p,&x,&y)){ late[i].page=p; late[i].x=x; late[i].y=y; rt[nrt++]=late[i]; } }
   for(int i=0;i<nrt;i++) if(rt[i].page+1>npage) npage=rt[i].page+1; if(pageT>npage) pageT=npage; dirty=1;
 }
@@ -120,7 +127,7 @@ static Box icon_box(int id){
 static void foldicon(Fold *f,float x,float y,float r){ rrect(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
 static void drawitem(HI *a,Box b,u32 on,int press_){
   if(a->type==3){ widget(a->id,b.x,b.y,b.w,b.h,on); return; } float x,y,r=irad(); icenter(b,a->page<0,&x,&y); if(press_) r*=.92f;
-  if(a->type==1) icon(a->id,x,y,r); else foldicon(sv.fold+a->id,x,y,r);
+  if(a->type==1){ icon(a->id,x,y,r); badge(a->id,x,y,r); } else foldicon(sv.fold+a->id,x,y,r);
   if(sv.labels){ u32 c=a->page<0?cFg:on; float yy=a->page<0?y+fmx(48,irad()+17):y+irad()+17; const char *nm=a->type==1?aname(a->id):sv.fold[a->id].name[0]?tr(sv.fold[a->id].name):tr("Folder"); if(a->page>=0){ float A=ALPHA; ALPHA=A*.38f; for(int k=0;k<4;k++) ufit(x+(k&1?.9f:-.9f),yy+(k&2?1.2f:-.5f),lsz(),0,wbg(0),1,b.w-4,nm); ALPHA=A; } if(a->type==1) ufit(x,yy,lsz(),0,c,1,b.w-4,aname(a->id)); else tfit(x,yy,lsz(),0,c,1,b.w-4,sv.fold[a->id].name[0]?sv.fold[a->id].name:"Folder"); }
 }
 static void startdrag(int idx,HI it){ hd.on=1; hd.lst=0; hd.idx=idx; hd.it=it; hd.eT=now; hal_vib(18); mn.on=0; In.own=O_DRAG; dirty=1; }
@@ -149,17 +156,22 @@ static void dragdraw(void){
 }
 
 /* ---------- App Library: the page after the last home page. The more an app is used, the bigger its dot ---------- */
-static const char *CATN[4]={"Everyday","Create","Games","System"}; static const signed char CATL[4][12]={{A_CLOCK,A_CALC,A_CAL,A_NOTES,A_TODO,A_CONTACTS,A_CONV,A_HABIT,A_WEB,A_WX,A_MAPS,-1},{A_PAINT,A_BEATS,A_GALLERY,A_REC,A_EDIT,A_MUSIC,A_VIDEO,-1,-1,-1,-1,-1},{A_SNAKE,A_MINES,A_MERGE,A_STACK,A_PAIRS,-1,-1,-1,-1,-1,-1,-1},{A_SET,A_FILES,A_STORE,A_TASKS,A_TERM,A_HELP,-1,-1,-1,-1,-1,-1}};
-static void bycount(int *L,int n){ for(int i=1;i<n;i++) for(int j=i;j>0&&sv.cnt[L[j]]>sv.cnt[L[j-1]];j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; } }
+static const char *CATN[4]={"Everyday","Create","Games","System"}; static const signed char CATL[4][12]={{A_CLOCK,A_CALC,A_CAL,A_NOTES,A_TODO,A_CONTACTS,A_CONV,A_HABIT,A_PHONE,A_MSG,A_WX,A_MAPS},{A_PAINT,A_BEATS,A_GALLERY,A_REC,A_EDIT,A_MUSIC,A_VIDEO,A_CAM,-1,-1,-1,-1},{A_SNAKE,A_MINES,A_MERGE,A_STACK,A_PAIRS,-1,-1,-1,-1,-1,-1,-1},{A_SET,A_FILES,A_STORE,A_TASKS,A_TERM,A_HELP,-1,-1,-1,-1,-1,-1}};
+static void bycount(int *L,int n){ for(int i=1;i<n;i++) for(int j=i;j>0&&cntof(L[j])>cntof(L[j-1]);j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; } }
 static void library(void){
-  static Scr s; Clip c=clip(0,34,W,H-34); float top=OY,a0=ALPHA; scroll(&s,0,34,W,H-34,692); OY-=s.y; text(24,92,31,1,cFg,0,"App Library"); rrect(20,108,320,48,24,cCard); ring(45,130,7,2.6f,cSub); line(50,135.5f,54.5f,140,2.8f,cSub); tfit(68,138,16.5f,0,cSub,0,240,"Find apps, notes, files"); if(tap(20,108,320,48)){ dwT=1; qry[0]=0; dwS.y=0; focus(qry,38,1); click(); }
-  int L[NAPP],n=0; for(int i=0;i<NAPPS;i++) if(showapp(i)) L[n++]=i; bycount(L,n); rrect(20,168,320,126,34,cCard); text(40,194,14.5f,1,cSub,0,"Suggestions");
+  static Scr s; Clip c=clip(0,34,W,H-34); float top=OY,a0=ALPHA; static float lh=692; scroll(&s,0,34,W,H-34,lh); OY-=s.y; text(24,92,31,1,cFg,0,"App Library"); rrect(20,108,320,48,24,cCard); ring(45,130,7,2.6f,cSub); line(50,135.5f,54.5f,140,2.8f,cSub); tfit(68,138,16.5f,0,cSub,0,240,"Find apps, notes, files"); if(tap(20,108,320,48)){ dwT=1; qry[0]=0; dwS.y=0; focus(qry,38,1); click(); }
+  int L[NAPP+XN],n=0; for(int i=0;i<NAPPS;i++) if(showapp(i)) L[n++]=i; for(int i=XB;i<XB+XN;i++) if(showapp(i)) L[n++]=i; bycount(L,n); rrect(20,168,320,126,34,cCard); text(40,194,14.5f,1,cSub,0,"Suggestions");
   for(int i=0;i<4&&i<n;i++){ float x=62+i*78.7f,y=234; int h=held(x-39,204,78,88); if(sv.x.astyle||!(app==L[i]&&apSt)) icon(L[i],x,y,h?25:27); ufit(x,280,12.5f,0,cFg,1,76,aname(L[i])); if(hold(x-39,204,78,88,430)){ int id=L[i]; OY=top; unclip(c); pickup(id); return; } if(tap(x-39,204,78,88)){ libB=(Box){x-27,y-27-s.y,54,54}; OY=top; unclip(c); open_app(L[i],libB); return; } }
   static const float P[6][3]={{48,86,33},{113,72,23},{101,122,18},{57,140,14},{24,133,10},{135,133,9}};
   for(int k=0;k<4;k++){ float x=20+(k&1)*166,y=306+(k>>1)*184; int m=0,C[12]; for(int i=0;i<12;i++) if(CATL[k][i]>=0&&showapp(CATL[k][i])) C[m++]=CATL[k][i]; bycount(C,m); int hd_=held(x,y,154,172); rrect(x,y,154,172,34,hd_?mix(cCard,cFg,.05f):cCard); tfit(x+20,y+28,14.5f,1,cSub,0,120,CATN[k]);
     for(int i=0;i<m&&i<6;i++) if(sv.x.astyle||!(app==C[i]&&apSt)) icon(C[i],x+P[i][0],y+P[i][1],P[i][2]);
     for(int i=0;i<2&&i<m;i++){ float X=x+P[i][0],Y=y+P[i][1],r=P[i][2]; if(tap(X-r,Y-r,r*2,r*2)){ libB=(Box){X-r,Y-r-s.y,r*2,r*2}; OY=top; unclip(c); open_app(C[i],libB); return; } }
     if(tap(x,y,154,172)){ memset(&libF,0,sizeof libF); cat(libF.name,CATN[k]); for(int i=0;i<m;i++) libF.app[libF.n++]=C[i]; fo=100; foA=0; foRen=0; click(); } }
+  lh=692;
+#ifdef PHONEAPP
+  { int m=0; for(int i=XB;i<XB+XN;i++) if(showapp(i)) L[m++]=i; for(int i=1;i<m;i++) for(int j=i;j>0&&cmpn(aname(L[j]),aname(L[j-1]))<0;j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; } float y=686; text(24,y+18,20,1,cFg,0,"Your apps"); y+=34;
+    for(int i=0;i<m;i++){ float x=57+(i&3)*82,yy=y+30+(i>>2)*96; if(yy-s.y>H+60) continue; if(yy-s.y>-60){ int h=held(x-40,yy-32,80,92); icon(L[i],x,yy,h?25:27); badge(L[i],x,yy,27); ufit(x,yy+46,12.5f,0,cFg,1,78,aname(L[i])); } if(hold(x-40,yy-32,80,92,430)){ int id=L[i]; OY=top; unclip(c); pickup(id); return; } if(tap(x-40,yy-32,80,92)){ OY=top; unclip(c); open_app(L[i],libB); return; } } lh=720+((m+3)/4)*96+30; }
+#endif
   ALPHA=a0; OY=top; unclip(c);
 }
 
@@ -176,7 +188,11 @@ static void home_draw(void){
     for(int i=0;i<nrt;i++){ HI *a=rt+i; if((a->page<0)!=pass) continue; Box b=cellbox(a); if(!pass){ OX=o-ifl(pg*W*S)/S; if(b.x+b.w<pg*W||b.x>pg*W+W) continue; }
       int h=held(b.x,b.y,b.w,b.h); if(h) press_=i; if(a->type==1&&a->id==st) { if(sv.labels){ float x,y; icenter(b,pass,&x,&y); ufit(x,pass?y+48:y+irad()+17,lsz(),0,pass?cFg:on,1,b.w-4,aname(a->id)); } } else drawitem(a,b,on,h);
       if(h&&hold(b.x,b.y,b.w,b.h,430)&&!mn.on){ mn.on=1; mn.idx=i; mn.app=-1; mn.x=b.x+b.w/2-(pass?0:pg*W); mn.y=b.y; mn.t=now; hal_vib(18); }
-      if(!mn.on&&tap(b.x,b.y,b.w,b.h)){ OX=o; float x,y,r=irad(); if(!pass) b.x-=pg*W; icenter(b,pass,&x,&y); Box f={x-r,y-r,r*2,r*2}; if(a->type==1) open_app(a->id,f); else if(a->type==2){ fo=a->id; foA=0; foRen=0; click(); } else { int t=widget(a->id,-999,0,10,10,on); if(t==A_NOTES) nOpen=sv.nn?0:-1; if(t==A_CAL){ cSel=lt/86400; cM=0; } if(t>=0) open_app(t,(Box){b.x+6,b.y+5,b.w-12,b.h-10}); } return; } }
+      if(!mn.on&&tap(b.x,b.y,b.w,b.h)){ OX=o; float x,y,r=irad(); if(!pass) b.x-=pg*W; icenter(b,pass,&x,&y); Box f={x-r,y-r,r*2,r*2}; if(a->type==1) open_app(a->id,f); else if(a->type==2){ fo=a->id; foA=0; foRen=0; click(); } 
+#ifdef PHONEAPP
+        else if(a->id>=NWG){ h_java(251,a->id-NWG,((int)((In.sx-b.x-4)/(b.w-8)*1000)<<16)|(int)((In.sy-b.y-4)/(b.h-8)*1000),""); return; }
+#endif
+        else { int t=widget(a->id,-999,0,10,10,on); if(t==A_NOTES) nOpen=sv.nn?0:-1; if(t==A_CAL){ cSel=lt/86400; cM=0; } if(t>=0) open_app(t,(Box){b.x+6,b.y+5,b.w-12,b.h-10}); } return; } }
   }
   OX=o; if(lf>0){ int q=ion; ion=ion&&lf>.9f; OX=o+(1-lf)*W; library(); OX=o; ion=q; if(lf>.5f) return; } if(lowHome||!ion) return;
   if(mn.on&&In.down&&In.moved&&In.own!=O_DRAG&&mn.idx<nrt&&mn.idx>=0&&(now-In.t0)>380){ HI it=rt[mn.idx]; for(int i=mn.idx;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; startdrag(mn.idx,it); }
@@ -184,15 +200,22 @@ static void home_draw(void){
 }
 static void menu_draw(void){                                          /* long-press menu on a home item, or on an app in a list */
   if(!mn.on||(mn.app<0&&mn.idx>=nrt)) { mn.on=0; return; } static HI none; HI *a=mn.app>=0?&none:rt+mn.idx; int ty=mn.app>=0?1:a->type,id=mn.app>=0?mn.app:a->id; static const char *M1[]={"Rename","Edit icon","Remove"},*M2[]={"Rename","Remove"},*M3[]={"Resize","Remove"}; const char **m=ty==1?M1:ty==2?M2:M3; int n=mn.app>=0?2:ty==1?3:2,rem=mn.app>=0?9:n-1;
+#ifdef PHONEAPP
+  static const char *M4[]={"Rename","Lock or unlock","App info","Uninstall","Remove"}; static const char *M5[]={"Rename","Edit icon","Lock or unlock","Remove"}; int xm=ty==1&&id>=XB; if(xm){ m=M4; n=mn.app>=0?4:5; rem=mn.app>=0?9:4; } else if(ty==1&&id!=A_SET){ m=M5; n=mn.app>=0?3:4; rem=mn.app>=0?9:3; }
+#endif
   float w=168,h=n*52.f,x=clampf(mn.x-w/2,14,W-14-w),y=mn.y>H*.45f?mn.y-h-6:mn.y+(mn.app>=0?20:fmn(a->h*cellh(),200)+2); y=clampf(y,40,H-h-20);
-  shadow(x,y,w,h,24,18,.35f); rrect(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; if(i==rem){ if(ty==2) sv.fold[id].n=0; for(int k=mn.idx;k<nrt-1;k++) rt[k]=rt[k+1]; nrt--; layout_save(); } else if(ty==1&&i==0){ renA=id; renS=0; focus(sv.x.nm[id],24,1); autoshift(); } else if(ty==1){ sApp=id; sPar=P_ICONS; sPg=P_ICON; sS[P_ICON].y=0; open_app(A_SET,(Box){mn.x-29,mn.y,58,58}); } else if(ty==2){ fo=id; foA=0; foRen=1; focus(sv.fold[fo].name,19,1); }
-        else { int k=0,cur=0; while(k<4&&WGS[a->id][k][0]){ if(WGS[a->id][k][0]==a->w&&WGS[a->id][k][1]==a->h) cur=k; k++; } for(int t=1;t<=k;t++){ int q=(cur+t)%k,nw=WGS[a->id][q][0],nh=WGS[a->id][q][1]; if(nw>cols()) nw=cols(); if(nh>rows()) continue; HI b=*a; b.w=nw; b.h=nh; if(b.x+nw>cols()) b.x=cols()-nw; if(b.y+nh>rows()) b.y=rows()-nh; if(!occ(rt,nrt,mn.idx,b.page,b.x,b.y,nw,nh)||q==cur){ *a=b; break; } int p,xx,yy; HI keep=*a; a->page=99; if(freecell(rt,nrt,keep.page,nw,nh,&p,&xx,&yy)){ b.page=p; b.x=xx; b.y=yy; *a=b; pageT=p; break; } *a=keep; } layout_save(); } return; } }
+  shadow(x,y,w,h,24,18,.35f); rrect(x,y,w,h,24,cCard); for(int i=0;i<n;i++){ if(held(x,y+i*52,w,52)) rrect(x+5,y+5+i*52,w-10,42,18,cSoft); tfit(x+w/2,y+32+i*52,16,1,i==rem?0xe5472d:cFg,1,w-20,m[i]); if(tap(x,y+i*52,w,52)){ click(); mn.on=0; 
+#ifdef PHONEAPP
+        if(xm&&i>0&&i!=rem){ if(i==1) h_java(241,id,0,aname(id)); else h_java(i==2?214:213,id-XB,0,""); return; } if(ty==1&&!xm&&id!=A_SET&&i==2){ h_java(241,id,0,aname(id)); return; } if(ty==3&&i==rem&&a->id>=NWG){ int k=a->id-NWG; h_java(252,k,xr()->wid[k],""); xr()->wid[k]=0; xws[k].w=0; }
+#endif
+        if(i==rem){ if(ty==2) sv.fold[id].n=0; for(int k=mn.idx;k<nrt-1;k++) rt[k]=rt[k+1]; nrt--; layout_save(); } else if(ty==1&&i==0){ renA=id; renS=0; focus(nmbuf(id),24,1); autoshift(); } else if(ty==1){ sApp=id; sPar=P_ICONS; sPg=P_ICON; sS[P_ICON].y=0; open_app(A_SET,(Box){mn.x-29,mn.y,58,58}); } else if(ty==2){ fo=id; foA=0; foRen=1; focus(sv.fold[fo].name,19,1); }
+        else if(a->id>=NWG){ int nh=a->h>=4?1:a->h+1; HI b=*a; b.h=nh; if(b.y+nh>rows()) b.y=rows()-nh; if(b.y>=0&&!occ(rt,nrt,mn.idx,b.page,b.x,b.y,b.w,nh)) *a=b; layout_save(); } else { int k=0,cur=0; while(k<4&&WGS[a->id][k][0]){ if(WGS[a->id][k][0]==a->w&&WGS[a->id][k][1]==a->h) cur=k; k++; } for(int t=1;t<=k;t++){ int q=(cur+t)%k,nw=WGS[a->id][q][0],nh=WGS[a->id][q][1]; if(nw>cols()) nw=cols(); if(nh>rows()) continue; HI b=*a; b.w=nw; b.h=nh; if(b.x+nw>cols()) b.x=cols()-nw; if(b.y+nh>rows()) b.y=rows()-nh; if(!occ(rt,nrt,mn.idx,b.page,b.x,b.y,nw,nh)||q==cur){ *a=b; break; } int p,xx,yy; HI keep=*a; a->page=99; if(freecell(rt,nrt,keep.page,nw,nh,&p,&xx,&yy)){ b.page=p; b.x=xx; b.y=yy; *a=b; pageT=p; break; } *a=keep; } layout_save(); } return; } }
   if(ion&&In.tap){ In.tap=0; mn.on=0; dirty=1; }
 }
 /* rename any app. The new name shows everywhere while you type */
 static void ren_draw(void){
   ease(&renS,renA>=0,18); if(renA<0) return; float a=ALPHA; ALPHA=a*.45f*renS; rect(0,0,W,H,0); ALPHA=a*renS; float y=fmx(44,H*.12f); rrect(8,y,344,214,34,cBg); icon(renA,64,y+44,22); tfit(100,y+38,19,1,cFg,0,220,"Rename app"); ufit(100,y+59,14,0,cSub,0,220,aname(renA)); namefield(y+80,renA);
-  int own=ownname(renA)!=0; if(button(40,y+152,134,46,"Original name",0)&&own){ memset(sv.x.nm[renA],0,24); fCar=0; changed(); } int done=button(186,y+152,134,46,"Done",1); if(done||fBuf!=sv.x.nm[renA]){ if(!ownname(renA)) memset(sv.x.nm[renA],0,24); blur(); renA=-1; changed(); } ALPHA=a; if(kbA>0||fBuf) keyboard(); if(ion&&In.tap&&(In.sy<y||In.sy>y+214)){ In.tap=0; blur(); }
+  int own=ownname(renA)!=0; if(button(40,y+152,134,46,"Original name",0)&&own){ memset(nmbuf(renA),0,24); fCar=0; changed(); } int done=button(186,y+152,134,46,"Done",1); if(done||fBuf!=nmbuf(renA)){ if(!ownname(renA)) memset(nmbuf(renA),0,24); blur(); renA=-1; changed(); } ALPHA=a; if(kbA>0||fBuf) keyboard(); if(ion&&In.tap&&(In.sy<y||In.sy>y+214)){ In.tap=0; blur(); }
 }
 static void fold_draw(void){
   if(fo<0){ return; } Fold *f=fo==100?&libF:sv.fold+fo; if(!f->n){ fo=-1; return; } ease(&foA,1,18); float a=ALPHA; ALPHA=a*.45f*foA; rect(0,0,W,H,0); ALPHA=a*foA; int rw=(f->n+2)/3; float h=86+rw*104,y=(H-h)/2-(kbA>0?90*kbA:0),k=.9f+.1f*foA; (void)k; rrect(24,y,312,h,40,cBg);
@@ -201,10 +224,13 @@ static void fold_draw(void){
   ALPHA=a; if(kbA>0||fBuf) keyboard(); if(ion&&In.tap){ In.tap=0; blur(); fo=-1; changed(); }
 }
 static void sheet_draw(void){                                         /* add widgets, change the wallpaper, open home settings */
-  ease(&sheet,sheetT,17); if(sheet<=0) return; float a=ALPHA; ALPHA=a*.35f*sheet; rect(0,0,W,H,0); ALPHA=a; float h=352,y=H-h*sheet; rrect(0,y,W,h+60,36,cBg); text(24,y+40,20,1,cFg,0,"Add a widget"); static float sx; static Scr s_; (void)s_;
+  ease(&sheet,sheetT,17); if(sheet<=0) return; float a=ALPHA; ALPHA=a*.35f*sheet; rect(0,0,W,H,0); ALPHA=a; float h=caps&CAP_PHONE?404:352,y=H-h*sheet; rrect(0,y,W,h+60,36,cBg); text(24,y+40,20,1,cFg,0,"Add a widget"); static float sx; static Scr s_; (void)s_;
   static float x0; if(ion&&In.down&&!In.own&&In.moved&&In.sy>y+50&&In.sy<y+220){ In.own=O_SWIPE; x0=sx; } if(ion&&In.own==O_SWIPE&&In.sy>y) sx=clampf(x0-(In.x-In.sx),0,NWG*150-W+30);
   for(int i=0;i<NWG;i++){ float x=20+i*150-sx,w=138; if(x>W||x<-w) continue; if(i==WG_TODO&&!hasapp(A_TODO)) { } rrect(x,y+58,w,120,24,wbg(0)); Clip c=clip(x,y+58,w,120); float s=S,ox=OX,oy=OY,k=i==WG_DIAL||i==WG_PHOTO?.72f:.4f; int o=ion; ion=0; S=s*k; float bw=i==WG_DIAL||i==WG_PHOTO?160:328,bh=i==WG_MONTH?290:i==WG_CLOCK||i==WG_NOTE?110:i==WG_DIAL||i==WG_PHOTO?160:200; OX=(ox+x+(w-bw*k)/2)/k; OY=(oy+y+58+(120-bh*k)/2)/k; widget(i,0,0,bw,bh,won(0)); S=s; OX=ox; OY=oy; ion=o; unclip(c); tfit(x+w/2,y+200,14,0,cFg,1,w,WGN[i]);
     if(tap(x,y+58,w,150)){ int w_=WGS[i][0][0],h_=WGS[i][0][1],p,xx,yy; if(w_>cols()) w_=cols(); if(h_>rows()) h_=rows(); if(freecell(rt,nrt,pageT,w_,h_,&p,&xx,&yy)&&nrt<72){ rt[nrt++]=(HI){3,(u8)i,(u8)w_,(u8)h_,(signed char)p,(signed char)xx,(signed char)yy,0}; layout_save(); pageT=p; } sheetT=0; click(); } }
+#ifdef PHONEAPP
+  if(button(20,y+290,320,44,"Widgets from your apps",0)){ sheetT=0; int k=0; while(k<8&&xr()->wid[k]) k++; if(k<8) h_java(250,k,0,""); else notify(-1,tr("Eight app widgets are the most"),tr("Remove one first"),0); return; }
+#endif
   static const char *B[3]={"Wallpaper","Icons","Grid"}; static const int PP[3]={P_WALL,P_ICONS,P_HOME}; for(int i=0;i<3;i++) if(button(20+i*109,y+232,102,48,B[i],0)){ sheetT=0; sWhich=0; go(PP[i]); open_app(A_SET,(Box){20+i*109,y+232,102,48}); return; }
   rrect(158,y+h-46,44,5,2.5f,mix(cBg,cFg,.3f)); if(ion&&In.tap&&In.sy<y){ In.tap=0; sheetT=0; dirty=1; } if(ion&&In.own==O_NONE&&In.moved&&In.y-In.sy>40) { sheetT=0; In.own=O_CARD; }
 }
@@ -213,16 +239,16 @@ static void sheet_draw(void){                                         /* add wid
 static int fold1(int c){ if(c>='A'&&c<='Z') return c+32; static const u16 F[][2]={{0xe1,'a'},{0xc1,'a'},{0xe4,'a'},{0xc4,'a'},{0xe0,'a'},{0xe2,'a'},{0xe9,'e'},{0xc9,'e'},{0xe8,'e'},{0xed,'i'},{0xcd,'i'},{0xf3,'o'},{0xd3,'o'},{0xf6,'o'},{0xd6,'o'},{0x151,'o'},{0x150,'o'},{0xfa,'u'},{0xda,'u'},{0xfc,'u'},{0xdc,'u'},{0x171,'u'},{0x170,'u'},{0xdf,'s'}}; if(c>127) for(unsigned i=0;i<sizeof F/4;i++) if(F[i][0]==c) return F[i][1]; return c; }
 static int has(const char *h,const char *n){ if(!n[0]) return 1; for(;*h;){ const char *a=h,*b=n; while(*b&&*a){ const char *a2=a,*b2=b; if(fold1(utf8(&a2))!=fold1(utf8(&b2))) break; a=a2; b=b2; } if(!*b) return 1; utf8(&h); } return 0; }
 static int cmpn(const char *a,const char *b){ while(*a&&*b){ int x=fold1(utf8(&a)),y=fold1(utf8(&b)); if(x!=y) return x-y; } return (*a!=0)-(*b!=0); }
-static int appmatch(int a,const char *q,int whole){ const char *n[6]={aname(a),dname(a),ANAME[a],tr(ANAME[a]),ALTN[a],tr(ALTN[a])}; for(int i=0;i<6;i++) if(n[i][0]&&(whole?!cmpn(n[i],q):has(n[i],q))) return 1; return 0; }
+static int appmatch(int a,const char *q,int whole){ if(a>=NAPP) return whole?!cmpn(aname(a),q):has(aname(a),q); const char *n[6]={aname(a),dname(a),ANAME[a],tr(ANAME[a]),ALTN[a],tr(ALTN[a])}; for(int i=0;i<6;i++) if(n[i][0]&&(whole?!cmpn(n[i],q):has(n[i],q))) return 1; return 0; }
 static void drawer(void){
   if(In.own==O_DRAWER&&dwT==0){ float d=In.y-In.sy,v=clampf(fab(d)/260,0,1); dw=v; if(In.rel){ if(v>.24f||fab(In.vy)>400){ dwT=1; qry[0]=0; dwS.y=dwS.v=0; if(d>0) focus(qry,38,1); } } } else ease(&dw,dwT,16);
   if(dw<=0){ if(!dwT) spPick=-1; return; } float a=ALPHA; float o=OY; ALPHA=a*clampf(dw*1.6f,0,1); OY=o+(1-dw)*90; rect(-2,-100,W+4,H+200,cBg); if(dwT&&fBuf!=qry&&!In.down&&0) focus(qry,38,1);
   float y=48; rrect(20,y,320,50,25,cCard); ring(45,y+23,7,2.6f,cSub); line(50,y+28.5f,54.5f,y+33,2.8f,cSub); if(qry[0]){ Clip c=clip(68,y,230,50); float e=utext(68,y+31,17,0,cFg,0,qry); if(fBuf==qry&&((now-fT0)/530)%2==0) rect(e+1,y+14,2,22,cAcc); unclip(c); cross(318,y+25,5,2.4f,cSub); if(tap(296,y,44,50)){ qry[0]=0; fCar=0; click(); } } else { tfit(68,y+31,17,0,spPick>=0?cAcc:cSub,0,230,spPick>=0?"Pick the app for the second half":"Find apps, notes, files"); if(fBuf==qry&&((now-fT0)/530)%2==0) rect(66,y+14,2,22,cAcc); } if(fBuf==qry) anim=1;
   if(tap(20,y,320,50)) focus(qry,38,1);
   static float ch=0; float top=110,bot=fmn(H-8,kbTop()); Clip c=clip(0,top,W,bot-top); if(ion&&In.down&&!In.own&&In.moved&&In.y-In.sy>30&&dwS.y<=0&&!qry[0]&&fab(In.y-In.sy)>fab(In.x-In.sx)){ dwT=0; blur(); In.own=O_CARD; } scroll(&dwS,0,top,W,bot-top,ch); float oy=OY; OY-=dwS.y; y=top+6;
-  int L[NAPP],n=0; for(int i=0;i<NAPPS;i++) if((qry[0]?hasapp(i):showapp(i))&&appmatch(i,qry,0)) L[n++]=i; for(int i=1;i<n;i++) for(int j=i;j>0&&cmpn(aname(L[j]),aname(L[j-1]))<0;j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; }
+  int L[NAPP+XN],n=0; for(int i=0;i<XB+XN;i++) if((i<NAPPS||i>=XB)&&(qry[0]?hasapp(i):showapp(i))&&appmatch(i,qry,0)) L[n++]=i; for(int i=1;i<n;i++) for(int j=i;j>0&&cmpn(aname(L[j]),aname(L[j-1]))<0;j--){ int t=L[j]; L[j]=L[j-1]; L[j-1]=t; }
   int first=-1; int C=cols(); float cwd=328.f/C;
-  for(int i=0;i<n;i++){ float x=16+(i%C+.5f)*cwd,yy=y+40+(i/C)*104; if(yy-OY+oy>-60+0){ } int h=held(x-cwd/2,yy-40,cwd,100); icon(L[i],x,yy,h?irad()*.92f:irad()); ufit(x,yy+48,lsz(),0,cFg,1,cwd-4,aname(L[i])); if(first<0) first=L[i]; if(hold(x-cwd/2,yy-40,cwd,100,430)){ int id=L[i]; blur(); dwT=0; dw=0; pickup(id); OY=o; ALPHA=a; unclip(c); return; } if(tap(x-cwd/2,yy-40,cwd,100)){ OY=o; ALPHA=a; unclip(c); blur(); open_app(L[i],(Box){x-29,yy-29-dwS.y,58,58}); return; } }
+  for(int i=0;i<n;i++){ float x=16+(i%C+.5f)*cwd,yy=y+40+(i/C)*104; if(yy-dwS.y>bot+60||yy-dwS.y<top-70){ if(first<0) first=L[i]; continue; } int h=held(x-cwd/2,yy-40,cwd,100); icon(L[i],x,yy,h?irad()*.92f:irad()); badge(L[i],x,yy,irad()); ufit(x,yy+48,lsz(),0,cFg,1,cwd-4,aname(L[i])); if(first<0) first=L[i]; if(hold(x-cwd/2,yy-40,cwd,100,430)){ int id=L[i]; blur(); dwT=0; dw=0; pickup(id); OY=o; ALPHA=a; unclip(c); return; } if(tap(x-cwd/2,yy-40,cwd,100)){ OY=o; ALPHA=a; unclip(c); blur(); open_app(L[i],(Box){x-29,yy-29-dwS.y,58,58}); return; } }
   y+=((n+C-1)/C)*104+(n?8:0);
   if(qry[0]){ int hits=0; char b[96];
     { cErr=0; cp_=qry; int op=0; for(const char *q=qry;*q;q++) op|=isop(*q); if(op){ double v=cexpr(); if(!cErr&&!*cp_){ fmtnum(b,v,1); rrect(20,y,320,60,22,cCard); icon(A_CALC,50,y+30,17); utext(78,y+37,20,1,cFg,0,"="); ufit(98,y+37,20,1,cFg,0,230,b); if(tap(20,y,320,60)){ cx[0]=0; int k=slen(qry); if(k<39) memcpy(cx,qry,k+1); cDone=0; OY=o; ALPHA=a; unclip(c); blur(); open_app(A_CALC,(Box){20,y-dwS.y,320,60}); return; } y+=68; hits++; } } }
@@ -234,6 +260,9 @@ static void drawer(void){
     if(hasapp(A_CONTACTS)) for(int i=0;i<sv.nct&&hits<14;i++) if(has(sv.ct[i].name,qry)||has(sv.ct[i].phone,qry)) HIT(A_CONTACTS,sv.ct[i].name,sv.ct[i].phone,ctOpen=i)
     if(hasapp(A_TODO)) for(int i=0;i<sv.ntd&&hits<14;i++) if(has(sv.td[i].t,qry)) HIT(A_TODO,sv.td[i].t,aname(A_TODO),0)
     if(hasapp(A_FILES)) for(int i=D_BIN+1;i<FN&&hits<14;i++) if(dk.nd[i].type&&dk.nd[i].name[0]!='.'&&!fs_under(i,D_BIN)&&has(dk.nd[i].name,qry)){ b[0]=0; fs_path(dk.nd[i].parent,b); HIT(A_FILES,fnm(i),b,(fDir=dk.nd[i].type==1?i:dk.nd[i].parent)) }
+#ifdef PHONEAPP
+    { rrect(20,y,320,60,22,held(20,y,320,60)?mix(cCard,cFg,.07f):cCard); if(xdef>=XB&&xhas(xdef)) icon(xdef,50,y+30,17); else { disc(50,y+30,17,0x0f9d94); sym(Y_GLOBE,50,y+30,.55f,0xffffff,0xffffff,0x0f9d94); } ufit(78,y+27,15.5f,1,cFg,0,246,qry); tfit(78,y+46,13,0,cSub,0,246,"Search the web"); if(tap(20,y,320,60)||(goKey&&!n&&!hits)){ goKey=0; h_java(215,0,0,qry); blur(); dwT=0; OY=o; ALPHA=a; unclip(c); return; } y+=68; hits++; }
+#endif
     if(!n&&!hits){ tfit(180,y+60,16,0,cSub,1,300,"Nothing found"); y+=90; } if(goKey&&first>=0){ goKey=0; OY=o; ALPHA=a; unclip(c); blur(); open_app(first,(Box){W/2-29,140,58,58}); return; } } goKey=0;
   ch=y-top+40; OY=oy; unclip(c); if(kbA>0||fBuf) keyboard(); if(kbA<.5f) if(!sv.x.nav) rrect(128,H-12,104,4.6f,2.3f,mix(cBg,cFg,.75f)); statusbar(cFg); OY=o; ALPHA=a;
 }
@@ -290,10 +319,20 @@ static void pin_draw(void){
 static void lock_now(void){ if(app>=0){ app_leave(); app=-1; apSt=0; } unlocked=0; lockA=0; qsT=0; qs=0; dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; hd.on=0; renA=-1; sheetT=0; sheet=0; blur(); dirty=1; }
 
 /* ---------- quick settings and the notification list ---------- */
+#ifdef PHONEAPP
+#include "phone1.c"
+#else
+#define XNN 0
+#define XNH 0
+#define XCLEAR
+#define XCARDS
+#define QSH 440
+#define QSX
+#endif
 static void qs_draw(void){
-  float ph=440,a=ALPHA; ALPHA=a*.55f*clampf(qs,0,1); rect(0,0,W,H,0); ALPHA=a; float o=OY; char b[64];
+  float ph=QSH,a=ALPHA; ALPHA=a*.55f*clampf(qs,0,1); rect(0,0,W,H,0); ALPHA=a; float o=OY; char b[64];
   /* notifications under the panel */
-  { static Scr ns; float y0=ph+8; ALPHA=a*smooth(qs*1.8f-.8f); Clip c=clip(0,y0,W,H-y0-6); if(nnt){ scroll(&ns,0,y0,W,H-y0,nnt*70+60); OY=o-ns.y; float y=y0+8; text(28,y+17,15,1,0xffffff,0,"Notifications"); if(button(238,y-4,98,32,"Clear",0)){ nnt=0; } y+=36; for(int i=0;i<nnt;i++){ int r=ntcard(i,16,y,328); if(r==1){ ALPHA=a; OY=o; unclip(c); ntopen(i); return; } if(r==2) break; y+=70; } } else if(H-y0>70) text(180,y0+40,15,0,0xffffff,1,"No notifications"); unclip(c); ALPHA=a; }
+  { static Scr ns; float y0=ph+8; ALPHA=a*smooth(qs*1.8f-.8f); Clip c=clip(0,y0,W,H-y0-6); if(nnt||XNN){ scroll(&ns,0,y0,W,H-y0,nnt*70+60+XNH); OY=o-ns.y; float y=y0+8; text(28,y+17,15,1,0xffffff,0,"Notifications"); if(button(238,y-4,98,32,"Clear",0)){ nnt=0; XCLEAR } y+=36; for(int i=0;i<nnt;i++){ int r=ntcard(i,16,y,328); if(r==1){ ALPHA=a; OY=o; unclip(c); ntopen(i); return; } if(r==2) break; y+=70; } XCARDS } else if(H-y0>70) text(180,y0+40,15,0,0xffffff,1,"No notifications"); unclip(c); ALPHA=a; }
   OY=o+(qs-1)*ph; rrect(0,-60,W,ph+60,36,cBg); clockstr(b,lt%86400); utext(28,82,44,1,cFg,0,b); Date d=civil(lt/86400); dstr(b,d,2); utext(30,108,15,0,cSub,0,b);
   if(batt>=0){ b[0]=0; cati(b,(int)(batt*100+.5f)); cat(b,"%"); utext(332,108,15,1,cSub,2,b); }
   static int torch;
@@ -302,6 +341,7 @@ static void qs_draw(void){
     if(tap(x-40,y-34,80,88)){ click(); if(t==0){ sv.mode=sv.dark?0:1; theme(); wallDirty=1; changed(); } else if(t==1){ sv.sound=!sv.sound; changed(); } else if(t==2){ sv.warm=!sv.warm; changed(); } else if(t==3){ sv.quiet=!sv.quiet; changed(); } else if(t==4){ torch=!torch; hal_torch(torch); } else if(t==8){ qsT=0; if(app>=0) close_app(); dwT=1; qry[0]=0; dwS.y=0; focus(qry,38,1); } else if(t==5){ qsT=0; go(P_MAIN); OY=o; open_app(A_SET,(Box){x-29,y-29,58,58}); return; } else if(t==6){ lock_now(); return; } else if(t==7){ qsT=0; pmT=1; } else if(t==9){ qsT=0; shot=1; }
       else if(t==10){ if(sv.nn<NOTES){ if(app==A_NOTES) kill_app(A_NOTES); for(int k=sv.nn;k>0;k--) memcpy(sv.note[k],sv.note[k-1],NLEN); sv.nn++; memset(sv.note[0],0,NLEN); nOpen=0; nE.y=0; changed(); } qsT=0; OY=o; open_app(A_NOTES,(Box){x-29,y-29,58,58}); return; } else { qsT=0; ckTab=2; OY=o; open_app(A_CLOCK,(Box){x-29,y-29,58,58}); return; } } }
   text(28,356,15,1,cFg,0,"Brightness"); float v=slider(368,(sv.bright-.25f)/.75f,0); if(v>=0){ sv.bright=.25f+.75f*v; changed(); }
+  QSX
   rrect(158,ph-14,44,5,2.5f,mix(cBg,cFg,.3f)); if(ion&&In.tap&&(In.sy<ph*qs?0:1)){ qsT=0; In.tap=0; dirty=1; }
   if(ion&&In.down&&!In.own&&In.moved&&fab(In.y-In.sy)>fab(In.x-In.sx)&&(In.sy<ph||In.y<In.sy)) In.own=O_QS;
   OY=o;
@@ -389,6 +429,9 @@ int os_frame(u32 ms,int local){
   if(scrOff){ if(ringOn||(In.down&&!(caps&CAP_LIGHT))){ scrOff=0; if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100)); } else { if(!dirty) return 0; dirty=0; target(&scr); OX=OY=0; ALPHA=1; rect(0,0,W,H,0); allDirty=1; nR=1; dR[0]=(IR){0,0,scr.w,scr.h}; In.press=In.tap=0; if(In.rel) In.down=In.rel=0; return 1; } }
   if(redraw_){ redraw_--; anim=1; }                       /* a page that closed on Back is drawn again without it */
   if(!dirty&&!anim) return 0;
+#ifdef PHONEAPP
+  natx=natp=nabuf=0;
+#endif
   dirty=anim=0; frames++; warmOn=warmNow(); target(&scr); OX=OY=0; ALPHA=1; ion=1; if(wallDirty) wallpaper_cache(); rec_begin(&scr,(u32)bright_()*8+(warmOn?1+sv.x.nlS%3:0));
   u32 bt=now-bt0; u32 bbg=0x0b5351;
   if(offSt){ ease(&offA,1,8); if(offA>=1){ if(offSt==2){ restart(); if(!hal_power(1)){ offSt=0; offA=0; bt0=now; nrun=0; memset(thApp,0,sizeof thApp); lock_now(); page=pageT=0; dirty=1; } } else if(offSt==1){ restart(); hal_power(0); offSt=3; } }
@@ -455,6 +498,6 @@ static void os_resize_(void){ if(scr.w) os_resize(scr.w,scr.h); }
 void os_init(int w,int h,u32 seed){
   caps=hal_caps(); NAPPS=APPCOUNT; lang_init(); defaults(); Save *t=(Save*)picb[0]; int n=hal_load(0,t,sizeof *t);
   if(n>64&&t->magic==MAGIC&&t->ver==2&&n<=(int)sizeof sv){ memcpy(&sv,t,n); if(n<=(int)__builtin_offsetof(Save,x)) sv.x.v=2; sv.size=sizeof sv; } else if(n>0&&migrate1((Save1*)t,n)) changed();
-  if(sv.bpm<60) sv.bpm=108; sv.bright=clampf(sv.bright,.25f,1); if(sv.lang<0||sv.lang>2) sv.lang=0; if(sv.clk<0||sv.clk>=NCLK) sv.clk=0; disk_load(); rs=seed|1; if(sv.seen<1&&sv.setup){ sv.seen=1; for(int a=18;a<23&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,2,0,0,0}; notify(A_HELP,tr("5 new apps"),tr("Converter, Habits, Tumble, Pairs and Help"),0); changed(); } int newer=sv.seen<2&&sv.setup; sv.seen=2; if(newer){ for(int a=23;a<NAPP&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,3,0,0,0}; notify(A_STORE,tr("New apps"),tr("Maps, Store and more are on your last page"),0); changed(); } if(sv.x.v<4){ sv.x.v=4; if(sv.setup) notify(A_SET,tr("DottiOS 0.4 preview is ready"),tr("Your notes and settings are still here"),0); changed(); } if(sv.x.nth<0||sv.x.nth>6) sv.x.nth=0; for(int i=0;i<MAXAPP;i++){ sv.x.nm[i][23]=0; sv.x.ipic[i][39]=0; } sv.x.lkmsg[43]=0; apps_init(); theme(); os_resize(w,h); if(!sv.setup) setup_start(); if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100));
+  if(sv.bpm<60) sv.bpm=108; sv.bright=clampf(sv.bright,.25f,1); if(sv.lang<0||sv.lang>2) sv.lang=0; if(sv.clk<0||sv.clk>=NCLK) sv.clk=0; disk_load(); rs=seed|1; if(sv.seen<1&&sv.setup){ sv.seen=1; for(int a=18;a<23&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,2,0,0,0}; notify(A_HELP,tr("5 new apps"),tr("Converter, Habits, Tumble, Pairs and Help"),0); changed(); } int newer=sv.seen<2&&sv.setup; sv.seen=2; if(newer){ for(int a=23;a<A_PHONE&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,3,0,0,0}; notify(A_STORE,tr("New apps"),tr("Maps, Store and more are on your last page"),0); changed(); } if(sv.x.v<5){ sv.x.v=5; if(sv.setup&&caps&CAP_PHONE) for(int a=A_PHONE;a<=A_CAM&&sv.nhome<72;a++) sv.home[sv.nhome++]=(HI){1,(u8)a,1,1,0,0,0,0}; if(sv.setup) notify(A_SET,tr("DottiOS 0.5 is ready"),tr("Your notes and settings are still here"),0); changed(); } if(sv.x.nth<0||sv.x.nth>6) sv.x.nth=0; for(int i=0;i<MAXAPP;i++){ sv.x.nm[i][23]=0; sv.x.ipic[i][39]=0; } sv.x.lkmsg[43]=0; apps_init(); theme(); os_resize(w,h); if(!sv.setup) setup_start(); if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100));
 }
 u32 *os_fb(void){ return scr.px; }
