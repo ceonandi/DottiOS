@@ -78,3 +78,4 @@ o=open('dotti/res.h','w')
 for f in ('default.css','quirks.css','internal.css','adblock.css','Messages'):
     b=open('res/'+f,'rb').read(); n='r_'+f.split('.')[0].lower(); o.write('static const unsigned char %s[]={%s};\n'%(n,','.join(map(str,b))))
 P
+find $D -name .gitignore -delete   # these would keep the generated files out of the repository
