@@ -86,7 +86,7 @@ static void take_snap(void){ snap.gen=++sgen; Surf *t=T; Clip c={CX0,CY0,CX1,CY1
 static void app_leave(void);
 static void split_end(void); static int splitok(int a); static int nextApp;
 #ifdef PHONEAPP
-static int authId=-1; static void xaopen(int id){ xr()->cnt[id-XB]+=xr()->cnt[id-XB]<60000; changed(); blur(); click(); h_java(212,id-XB,locked(id),""); }
+static int authId=-1; static void xaopen(int id){ dwT=0; dw=0; qry[0]=0; fo=-1; mn.on=0; rcT=0; xr()->cnt[id-XB]+=xr()->cnt[id-XB]<60000; changed(); blur(); click(); h_java(212,id-XB,locked(id),""); }
 #endif
 static void open_app(int id,Box from){ if(!hasapp(id)) return;
 #ifdef PHONEAPP
