@@ -14,7 +14,7 @@ A=$(stat -c %s DottiOS.apk); [ "$A" -gt 1000000 ]
 file base.img | grep -qE 'ext[234] filesystem'
 e2fsck -fy base.img || [ $? -le 2 ]
 truncate -s $(( $(stat -c %s base.img) + 400*1024*1024 )) base.img; resize2fs base.img; e2fsck -fy -E unshare_blocks base.img || [ $? -le 2 ]
-sudo mount -o loop,rw base.img m; R=m/system; [ -f $R/build.prop ]; grep -E 'ro.build.version.(release|security_patch)=|ro.system.build.fingerprint=' $R/build.prop | tee -a out/base.txt
+sudo mount -o loop,rw base.img m; R=m/system; sudo test -f $R/build.prop; sudo grep -E 'ro.build.version.(release|security_patch)=|ro.system.build.fingerprint=' $R/build.prop | tee -a out/base.txt
 put(){ # file, place, rights, a file next to it whose security label is right
   sudo install -D -o root -g root -m $3 $1 $R/$2; sudo setfattr -n security.selinux -v "$(sudo getfattr --only-values -n security.selinux $4 | tr -d '\0')" $R/$2; }
 L=$R/framework/framework-res.apk
@@ -27,7 +27,7 @@ python3 a13/boot.py bootanimation.zip; put bootanimation.zip media/bootanimation
 S=$(sudo find $R/bin $R/etc -name 'phh-on-boot.sh' | head -1); [ -n "$S" ]; X=$(sudo getfattr --only-values -n security.selinux $S | tr -d '\0'); sudo tail -c 400 $S
 sudo sh -c "sed -i '/^exit 0\$/d' $S; printf '\n# DottiOS\nsh /system/bin/dottios-home.sh &\n' >> $S"; sudo setfattr -n security.selinux -v "$X" $S; sudo sh -n $S
 sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added-$BITS.txt
-cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
+sudo cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
 sudo umount m; e2fsck -fy base.img || [ $? -le 1 ]; resize2fs -M base.img; e2fsck -fn base.img
 truncate -s %4096 base.img; mv base.img DottiOS-0.5-A13-system-${BITS}bit.img; ls -l DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/image.txt; sha256sum DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/sha256.txt
 xz -T0 -6 DottiOS-0.5-A13-system-${BITS}bit.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.5-A13-system-${BITS}bit.img.xz) -lt 2000000000 ]
