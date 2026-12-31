@@ -3,6 +3,9 @@ static void home_draw(void); static void lock_face(float a); static void setup_s
 static int wallDirty=1; static u32 frames; static int lowHome;
 
 static void field(float y,const char *ph,char *b,int cap){ rrect(20,y,320,52,18,cCard); Clip c=clip(30,y,300,52); if(b[0]||fBuf==b){ float w=utextw(16,0,b),sh=fmx(0,w-280); float e=utext(40-sh,y+32,16,0,cFg,0,b); if(fBuf==b){ anim=1; if(((now-fT0)/530)%2==0) rect(e+1,y+15,2,22,cAcc); } } else text(40,y+32,16,0,cSub,0,ph); unclip(c); if(tap(20,y,320,52)) focus(b,cap,1); }
+#ifdef PHONEAPP
+static void ns_about(int k);
+#endif
 static int small(float x,float y,int s,int on){ disc(x,y,held(x-22,y-22,44,44)?17:19,on?cAcc:cSoft); if(s<0){ ring(x-1.8f,y-1.8f,6.4f,2.6f,on?cOn:cFg); line(x+3.4f,y+3.4f,x+8,y+8,2.9f,on?cOn:cFg); } else sym(s,x,y,.62f,on?cOn:cFg,on?cOn:cFg,on?cAcc:cSoft); if(tap(x-23,y-23,46,46)){ click(); return 1; } return 0; }
 /* a one-line name dialog, a yes/no dialog and a list from the bottom, shared by several apps */
 static struct { int on; char t[40]; const char *ti; void (*cb)(const char*); } dlg;
@@ -303,6 +306,9 @@ static void app_set(void){
       tfit(24,y+10,13.5f,0,cSub,0,312,"The backup file is not encrypted. Your PIN stays as it is."); if(caps&(CAP_REAL|CAP_SD|CAP_PHONE)){ y+=20; tfit(24,y+10,13.5f,0,cSub,0,312,"Photos, music and other files you added are not in it."); } y+=24; }
     else { rrect(20,y,320,124,28,cCard); rrect(20,y,320,124,28,0x0b5351); disc(74,y+72,26,0xffffff); disc(74,y+72,10,0x0b5351); for(int i=0;i<3;i++) disc(93,y+48-i*15,6.5f,i==2?0xff6b4a:0xffffff); ufit(122,y+64,26,1,0xffffff,0,204,"DottiOS 0.4 preview"); text(122,y+90,14.5f,0,0xcfe5e2,0,"Drawn dot by dot"); y+=138;
       rrect(20,y,320,118,20,cCard); static const char *L[3]={"Kernel","Screen","Running for"}; for(int i=0;i<3;i++){ b[0]=0; if(i==0) cat(b,KNAME); if(i==1){ cati(b,(int)(W*S+.5f)); cat(b," × "); cati(b,(int)(H*S+.5f)); } if(i==2) mmss(b,now/1000); text(40,y+34+i*32,15,0,cSub,0,L[i]); utext(320,y+34+i*32,15,1,cFg,2,b); } y+=132;
+#ifdef PHONEAPP
+      if(row(&y,"NetSurf","The browser engine in DottiSearch",-2)) ns_about(0); if(row(&y,"NetSurf licence","GNU General Public License, version 2",-2)) ns_about(1); if(row(&y,"Source code","All of DottiOS and NetSurf on GitHub",-2)) ns_about(2); y+=8;
+#endif
       if(row(&y,"Run setup again","Your notes and files stay",-2)) setup_start();
       if(row(&y,"Reset looks",sAsk==3?"Tap again to reset":"Icons, colours, wallpapers, clock, sizes",-1)){ if(sAsk==3){ look_defaults(); relook(); sAsk=0; } else sAsk=3; }
       if(button(20,y+6,320,50,sAsk==4?"Tap again to erase everything":"Erase everything",sAsk==4)){ if(sAsk==4){ defaults(); disk_format(); dchanged(); theme(); wallDirty=1; changed(); layout_fix(); setup_start(); sPg=0; } sAsk=4; } y+=74; }

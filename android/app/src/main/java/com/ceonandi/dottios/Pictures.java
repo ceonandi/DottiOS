@@ -78,6 +78,26 @@ final class Pictures {
         return p;
     }
 
+    /** a picture on a web page: width, height, pixels with their see-through parts */
+    static int[] web(byte[] d) {
+        final BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeByteArray(d, 0, d.length, o);
+        if (o.outWidth <= 0) return null;
+        o.inSampleSize = 1;
+        while ((long) (o.outWidth / o.inSampleSize) * (o.outHeight / o.inSampleSize) > 6000000) o.inSampleSize *= 2;
+        o.inJustDecodeBounds = false;
+        o.inPreferredConfig = Bitmap.Config.ARGB_8888;
+        final Bitmap b = BitmapFactory.decodeByteArray(d, 0, d.length, o);
+        if (b == null) return null;
+        final int w = b.getWidth(), h = b.getHeight();
+        final int[] p = new int[w * h + 2];
+        p[0] = w; p[1] = h;
+        b.getPixels(p, 2, w, 0, 0, w, h);
+        b.recycle();
+        return p;
+    }
+
     /** old previews go when there are very many */
     static void tidy() {
         final File[] l = cache.listFiles();

@@ -41,6 +41,14 @@ final class Core {
     private static volatile int video;
 
     static void post(Runnable r) { todo.add(r); synchronized (bell) { bell.notify(); } }
+    static native void netGot(int id, int kind, byte[] data, int n);
+
+    /** NetSurf has something new to show. Called on NetSurf's thread */
+    static void ring() { synchronized (bell) { rung = true; bell.notify(); } }
+    private static boolean rung;
+    static void net(int id, byte[] url, byte[] body, byte[] type, byte[] headers) { if (url == null) Net.cancel(id); else Net.get(id, s(url), body, type == null ? null : s(type), headers == null ? "" : s(headers)); }
+    static int[] webPicture(byte[] d) { try { return Pictures.web(d); } catch (Throwable e) { return null; } }
+
     static byte[] b(String s) { return s.getBytes(StandardCharsets.UTF_8); }
     static String s(byte[] b) { return new String(b, StandardCharsets.UTF_8); }
 
@@ -71,7 +79,9 @@ final class Core {
                     if (!visible && wait < 400) wait = 400;
                 } else wait = 60000;
                 synchronized (bell) {
-                    if (todo.isEmpty() && wait > 0) try { bell.wait(wait); } catch (InterruptedException e) { return; }
+                    final boolean r2 = rung;
+                    rung = false;
+                    if (!r2 && todo.isEmpty() && wait > 0) try { bell.wait(wait); } catch (InterruptedException e) { return; }
                 }
             }
         }, "DottiOS");

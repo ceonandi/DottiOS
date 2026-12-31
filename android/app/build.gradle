@@ -15,6 +15,7 @@ android {
     // the same key for every build, from GitHub Secrets, so a new version installs over the old one
     if (key) signingConfigs { dotti { storeFile file(key); storeType 'PKCS12'; storePassword System.getenv('DOTTI_KEY_PASS'); keyAlias 'dottios'; keyPassword System.getenv('DOTTI_KEY_PASS') } }
     buildTypes { release { minifyEnabled false; if (key) signingConfig signingConfigs.dotti } }
+    sourceSets { main { assets.srcDirs = ['src/main/assets', '../../netsurf/assets'] } }
     externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { abortOnError false; checkReleaseBuilds false }

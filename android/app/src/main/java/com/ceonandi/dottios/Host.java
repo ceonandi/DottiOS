@@ -88,6 +88,7 @@ public final class Host extends Activity {
         Pictures.cache = new File(getCacheDir(), "small");
         Pictures.cache.mkdirs();
         work.execute(() -> { Pictures.tidy(); final File[] l = new File(cache()).listFiles(); if (l != null) for (File f : l) f.delete(); });
+        fonts();
         getWindow().setDecorFitsSystemWindows(false);
         getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         box = new FrameLayout(this);
@@ -136,6 +137,18 @@ public final class Host extends Activity {
         if (it == this) { Media.close(); it = null; }
         work.shutdown(); scan.shutdown(); pics.shutdown();
         super.onDestroy();
+    }
+
+    /** NetSurf reads its fonts and its licence from ordinary files */
+    private void fonts() {
+        final File d = new File(getFilesDir(), "ns"), mark = new File(d, "v" + BuildNumber.of(this));
+        if (mark.exists()) return;
+        d.mkdirs();
+        try {
+            for (String n : getAssets().list("ns")) try (InputStream i = getAssets().open("ns/" + n); FileOutputStream o = new FileOutputStream(new File(d, n))) { final byte[] b = new byte[65536]; int k; while ((k = i.read(b)) > 0) o.write(b, 0, k); }
+            final File[] old = d.listFiles((x, n) -> n.startsWith("v")); if (old != null) for (File f : old) f.delete();
+            mark.createNewFile();
+        } catch (java.io.IOException e) { Log.w("DottiOS", "fonts", e); }
     }
 
     private void size(int w, int h) { bw = Math.min(720, w) & ~1; bh = (int) ((long) h * bw / w) & ~1; if (bw * bh > 720 * 1700) { bh = 1700; bw = (int) ((long) w * bh / h) & ~1; if (bw * bh > 720 * 1700) bw = 720 * 1700 / bh & ~1; } }

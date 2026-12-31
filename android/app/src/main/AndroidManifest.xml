@@ -8,9 +8,10 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries><intent><action android:name="android.intent.action.VIEW" /></intent></queries>
-    <application android:label="DottiOS" android:icon="@mipmap/ic_launcher" android:theme="@style/Dotti" android:allowBackup="false" android:hasFragileUserData="true" android:largeHeap="true">
+    <application android:label="DottiOS" android:icon="@mipmap/ic_launcher" android:theme="@style/Dotti" android:allowBackup="false" android:hasFragileUserData="true" android:largeHeap="true" android:usesCleartextTraffic="true">
         <activity android:name=".Host" android:exported="true" android:launchMode="singleTask" android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode|locale|layoutDirection|fontScale|colorMode" android:windowSoftInputMode="stateAlwaysHidden|adjustNothing">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>

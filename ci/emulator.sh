@@ -37,6 +37,11 @@ home; open files; adb shell input keyevent 4; sleep 1; adb shell input keyevent 
 adb shell find $S/DCIM $S/Pictures -type f | sort | md5sum > /tmp/after.txt; adb shell find $S/DCIM $S/Pictures -name '*.jpg' | wc -l | tee -a $O/checks.txt
 home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
 open music; tap 180 200 4; shot music; home; open settings; shot settings; home
+# the real web, drawn by NetSurf
+open dottisearch; shot search-start; tap 120 63 1; adb shell input text "netsurf%sbrowser"; sleep 1; adb shell input keyevent 66; sleep 12; shot search-results; tap 100 330 8; shot search-opened; swipe 180 600 180 250; sleep 1; shot search-scrolled
+web(){ tap 120 63 1; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep ${3:-12}; shot "web-$2"; }
+web en.wikipedia.org/wiki/Frog wikipedia; web www.netsurf-browser.org netsurf; web lite.cnn.com cnn; web example.com example 6; web www.mojeek.com/search?q=budapest mojeek; web expired.badssl.com badcert 8; web www.youtube.com youtube
+adb logcat -d | grep -c 'Fatal signal' ; home
 # data has to survive an update
 open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
 adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update

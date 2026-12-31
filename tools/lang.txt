@@ -905,7 +905,7 @@ Phone storage|A telefon tárhelye|Telefonspeicher
 Your files and photos|Fájlok és fotók|Dateien und Fotos
 DottiFiles shows your folders and DottiPics shows your photos and videos. For that, Android has to let DottiOS see them.|A DottiFiles a mappáidat, a DottiPics a fotóidat és videóidat mutatja. Ehhez az Androidnak engedélyeznie kell.|DottiFiles zeigt deine Ordner, DottiPics deine Fotos und Videos. Dafür muss Android es DottiOS erlauben.
 Android now opens a settings page. Turn on access for DottiOS there, then come back.|Az Android most megnyit egy beállítást. Kapcsold be a DottiOS-nek, aztán gyere vissza.|Android öffnet jetzt eine Einstellung. Schalte den Zugriff für DottiOS ein und komm zurück.
-Nothing leaves this phone. Files are only changed when you do it, and deleting always asks first.|Semmi nem hagyja el a telefont. A fájlok csak akkor változnak, ha te módosítod, és törlés előtt mindig kérdez.|Nichts verlässt das Handy. Dateien ändern sich nur, wenn du es tust, und Löschen fragt immer nach.
+DottiOS never sends your files anywhere. They are only changed when you do it, and deleting always asks first.|A DottiOS sehová sem küldi a fájljaidat. Ezek csak akkor változnak, ha te módosítod, és törlés előtt mindig kérdez.|DottiOS verschickt deine Dateien nie. Sie ändern sich nur, wenn du es tust, und Löschen fragt immer nach.
 Allow access|Hozzáférés engedélyezése|Zugriff erlauben
 Allow|Engedélyezés|Erlauben
 Not now|Most nem|Jetzt nicht
@@ -935,3 +935,22 @@ Install one that can|Telepíts egy megfelelőt|Installiere eine passende
 Allow file access first|Előbb engedélyezd a fájlokat|Erlaube zuerst den Dateizugriff
 Saved to this phone|Mentve a telefonra|Auf dem Handy gespeichert
 The Android app shows the first 28000 files|Az app az első 28000 fájlt mutatja|Die App zeigt die ersten 28000 Dateien
+Open in another browser|Megnyitás más böngészőben|In anderem Browser öffnen
+Open in a new tab|Megnyitás új lapon|In neuem Tab öffnen
+Copy the link|Hivatkozás másolása|Link kopieren
+Link|Hivatkozás|Link
+Bigger|Nagyobb|Größer
+Smaller|Kisebb|Kleiner
+Download finished|Letöltés kész|Download fertig
+Download did not work|A letöltés nem sikerült|Download fehlgeschlagen
+That address does not work|Ez a cím nem működik|Diese Adresse funktioniert nicht
+The browser could not start|A böngésző nem indult el|Der Browser startet nicht
+Try again after a restart|Próbáld újraindítás után|Versuch es nach einem Neustart
+This page needs JavaScript|Ehhez JavaScript kell|Diese Seite braucht JavaScript
+Other browser|Más böngésző|Anderer Browser
+Nothing|Nincs|Nichts
+NetSurf shows the pages. It is quick and needs little memory, but it has no JavaScript, so some big sites only open in another browser.|Az oldalakat a NetSurf mutatja. Gyors és kevés memória kell neki, de nem futtat JavaScriptet, ezért néhány nagy oldal csak más böngészőben nyílik meg.|NetSurf zeigt die Seiten. Es ist schnell und sparsam, hat aber kein JavaScript. Manche großen Seiten öffnen nur in einem anderen Browser.
+The browser engine in DottiSearch|A DottiSearch böngészőmotorja|Die Browser-Engine in DottiSearch
+NetSurf licence|NetSurf-licenc|NetSurf-Lizenz
+Source code|Forráskód|Quellcode
+All of DottiOS and NetSurf on GitHub|A teljes DottiOS és NetSurf a GitHubon|DottiOS und NetSurf komplett auf GitHub

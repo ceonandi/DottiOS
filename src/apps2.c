@@ -362,12 +362,26 @@ static void app_notes2(void){
 #define NTAB 8
 static struct { char u[160],t[48]; int priv,node,on; } wt[NTAB]; static int wc,wPg; static char wa[160]; static Scr wS; static int wFind,wShown; static char wfq[24]; static char wans[9000]; static int wAst; static char wAu[160]; static u32 wAt0; static Scr wAS; static float wAh=600; static int wUsed;                /* wPg 0 page 1 tabs 2 bookmarks 3 history */
 #define NENG 5
+
+#ifdef PHONEAPP
+/* these work without JavaScript */
+static const char *ENN[NENG]={"DuckDuckGo","Mojeek","Bing","Startpage","Wikipedia"},*ENU[NENG]={"https://html.duckduckgo.com/html/?q=","https://www.mojeek.com/search?q=","https://www.bing.com/search?q=","https://www.startpage.com/sp/search?query=","https://en.wikipedia.org/w/index.php?search="};
+#else
 static const char *ENN[NENG]={"DuckDuckGo","Google","Ecosia","Bing","Startpage"},*ENU[NENG]={"https://duckduckgo.com/?q=","https://www.google.com/search?q=","https://www.ecosia.org/search?q=","https://www.bing.com/search?q=","https://www.startpage.com/sp/search?query="};
+#endif
+
 static void hostof(const char *u,char *o,int max){ const char *p=u; while(*p&&!(p[0]=='/'&&p[1]=='/')) p++; if(*p) p+=2; else p=u; if(p[0]=='w'&&p[1]=='w'&&p[2]=='w'&&p[3]=='.') p+=4; int n=0; while(*p&&*p!='/'&&*p!='?'&&n<max-1) o[n++]=*p++; o[n]=0; }
+#ifdef PHONEAPP
+#include "netui.c"
+#endif
 static void web_hide(void){ if(wShown){ wShown=0; hal_x(XHTMLBOX,0,0,0,0); } }
 static void hist_put(const char *t,const char *u){ if(wt[wc].priv) return; int n=sv.x.nhist<39?sv.x.nhist:39; memmove(sv.x.hist+1,sv.x.hist,n*sizeof(Bmk)); memset(sv.x.hist,0,sizeof(Bmk)); int k=slen(t); if(k>47)k=47; memcpy(sv.x.hist[0].t,t,k); k=slen(u); if(k>159)k=159; memcpy(sv.x.hist[0].u,u,k); sv.x.hist[0].at=lt; if(sv.x.nhist<40) sv.x.nhist++; changed(); }
 static void blink_(const Bmk *b,float y,int del,int hist);
-static void web_open(const char *u,const char *t,int node){ if(!wt[wc].on) memset(wt+wc,0,sizeof wt[0]); wt[wc].on=1; memset(wt[wc].u,0,160); memset(wt[wc].t,0,48); int k=slen(u); if(k>159)k=159; memcpy(wt[wc].u,u,k); k=slen(t); if(k>47)k=47; memcpy(wt[wc].t,t,k); wt[wc].node=node; wPg=0; wFind=0; hist_put(t,u); web_hide(); if(node>0) hal_x(XHTML,node,0,0,0); else if(caps&CAP_FRAME) hal_x(XHTML,0,0,wt[wc].u,slen(wt[wc].u)); }
+static void web_open(const char *u,const char *t,int node){ if(!wt[wc].on) memset(wt+wc,0,sizeof wt[0]); wt[wc].on=1; memset(wt[wc].u,0,160); memset(wt[wc].t,0,48); int k=slen(u); if(k>159)k=159; memcpy(wt[wc].u,u,k); k=slen(t); if(k>47)k=47; memcpy(wt[wc].t,t,k); wt[wc].node=node; wPg=0; wFind=0; 
+#ifdef PHONEAPP
+  if(node>0){ char p[760]={0},q[700]; q[0]=0; if(dk.nd[node].src>=2) fs_real(node,q,690); if(!q[0]) return; cat(p,"file://"); int n=slen(p); for(const u8 *z=(const u8*)q;*z&&n<750;z++) if(*z<=32||*z=='%'||*z=='#'||*z=='?'||*z>126){ p[n++]='%'; p[n++]="0123456789ABCDEF"[*z>>4]; p[n++]="0123456789ABCDEF"[*z&15]; } else p[n++]=*z; ns_go(p); } else ns_go(u); return;
+#endif
+  hist_put(t,u); web_hide(); if(node>0) hal_x(XHTML,node,0,0,0); else if(caps&CAP_FRAME) hal_x(XHTML,0,0,wt[wc].u,slen(wt[wc].u)); }
 static int web_file(int i){ if(!(caps&CAP_WEB)) return 0; char u[160]={0}; cat(u,"file:"); fs_path(i,u+5); web_open(u,fnm(i),i); return 1; }
 /* an address, or words to look up */
 static void web_go(const char *s){ while(*s==' ') s++; if(!s[0]) return; char u[160]={0},t[48]={0}; int dot=0,sp=0; for(const char *p=s;*p;p++){ dot|=*p=='.'&&p[1]&&p[1]!=' '; sp|=*p==' '; } if(dot&&!sp){ if(!(s[0]=='h'&&s[1]=='t'&&s[2]=='t'&&s[3]=='p')) cat(u,"https://"); int n=slen(u),k=slen(s); if(n+k>158) k=158-n; memcpy(u+n,s,k); hostof(u,t,48); } else { cat(u,ENU[sv.x.srch%NENG]); int n=slen(u); for(const u8 *p=(const u8*)s;*p&&n<150;p++){ if((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')) u[n++]=*p; else if(*p==' ') u[n++]='+'; else { u[n++]='%'; u[n++]="0123456789ABCDEF"[*p>>4]; u[n++]="0123456789ABCDEF"[*p&15]; } } int k=slen(s); if(k>47){ k=47; while(k&&((u8)s[k]&0xc0)==0x80) k--; } memcpy(t,s,k); web_open(u,t,0); if(caps&CAP_ASK&&!sv.x.noLoc){ wAst=1; wAt0=now; wAS.y=0; memcpy(wAu,wt[wc].u,160); hal_x(XASK,0,0,s,slen(s)); } return; } web_open(u,t,0); }
@@ -379,7 +393,7 @@ static void tab_new(int p){ for(int i=0;i<NTAB;i++) if(!wt[i].on){ wc=i; memset(
 static void eng_cb(int k){ sv.x.srch=k; changed(); } static void hist_clr(void){ memset(sv.x.hist,0,sizeof sv.x.hist); sv.x.nhist=0; changed(); }
 static void w_menu(int k){ if(k==0) tab_new(0); else if(k==1) tab_new(1); else if(k==2){ wPg=2; wS.y=0; } else if(k==3){ wPg=3; wS.y=0; } else if(k==4) menu("Search with",ENN,NENG,eng_cb); else if(k==5){ if(wt[wc].node>0){ wFind=1; wfq[0]=0; focus(wfq,23,1); } else if(caps&CAP_NET&&wt[wc].u[0]) hal_x(XADD,2,D_DOWN,wt[wc].u,slen(wt[wc].u)); } }
 static void blink_(const Bmk *b,float y,int del,int hist){ rrect(20,y,320,60,20,held(20,y,270,60)?mix(cCard,cFg,.07f):cCard); u32 h=shash(b->u); static const u32 P[6]={0xe5472d,0xff8a1f,0x2bb673,0x3a63f0,0x8a5bd6,0xdb2777}; disc(50,y+30,17,P[h%6]); char c[6]={0},ho[60]; hostof(b->u,ho,60); const char *q=ho[0]?ho:b->t; const char *z=q; utf8(&z); memcpy(c,q,z-q); cap1(c); utext(50,y+36,16,1,0xffffff,1,c); ufit(80,y+27,15.5f,1,cFg,0,200,b->t[0]?b->t:ho); ufit(80,y+46,13,0,cSub,0,200,ho); (void)hist; if(del){ disc(312,y+30,15,cSoft); cross(312,y+30,4.4f,2.4f,cFg); } }
-static void app_web(void){
+static void app_web_(void){
   DLG_IN; int over=dlg.on||ask.on||shm.on; if(!wt[wc].on){ wt[wc].on=1; } int priv=wt[wc].priv; u32 bar=priv?0x4b2a73:cCard,bfg=priv?0xffffff:cFg; if(priv) rect(0,0,W,96,mix(cBg,0x4b2a73,.35f));
   rrect(16,40,238,46,23,bar); int ed=fBuf==wa; { Clip c=clip(30,40,196,46); if(ed||wa[0]&&!wt[wc].u[0]){ float w=utextw(15,0,wa),e=utext(34-fmx(0,w-184),68,15,0,bfg,0,wa); if(ed){ anim=1; if(((now-fT0)/530)%2==0) rect(e+1,53,2,20,cAcc); } } else if(wt[wc].u[0]){ char ho[60]; hostof(wt[wc].u,ho,60); ufit(34,68,15,1,bfg,0,188,wt[wc].node>0||(wAst&&seq(wAu,wt[wc].u))?wt[wc].t:ho); } else tfit(34,68,15,0,mix(bfg,bar,.35f),0,188,priv?"Private: search or type an address":"Search or type an address"); unclip(c); } if(ed&&wa[0]){ cross(236,63,4.6f,2.2f,bfg); if(tap(220,40,34,46)){ wa[0]=0; fCar=0; } } if(tap(16,40,238,46)){ memset(wa,0,160); if(wt[wc].u[0]&&wt[wc].node<=0) memcpy(wa,wt[wc].u,158); focus(wa,158,1); selA=0; selB=slen(wa); wPg=0; click(); }
   static int was; if(was&&!ed&&fDoneKey){ if(wa[0]) web_go(wa); } was=fBuf==wa; fDoneKey=0;
@@ -397,6 +411,13 @@ static void app_web(void){
   DLG_OUT
 }
 
+static void app_web(void){
+#ifdef PHONEAPP
+  app_net();
+#else
+  app_web_();
+#endif
+}
 /* ================= clipboard history and the app-wide helpers ================= */
 static void clip_put(const char *t){ if(!t||!t[0]) return; char b[200]={0}; int n=slen(t); if(n>199){ n=199; while(n&&((u8)t[n]&0xc0)==0x80) n--; } memcpy(b,t,n); int k=0; for(;k<sv.x.nclip&&k<7;k++) if(seq(sv.x.clips[k],b)) break; if(k==sv.x.nclip&&sv.x.nclip<8) sv.x.nclip++; for(;k>0;k--) memcpy(sv.x.clips[k],sv.x.clips[k-1],200); memcpy(sv.x.clips[0],b,200); if(t!=clipb){ int m=slen(t); if(m>4095)m=4095; memcpy(clipb,t,m); clipb[m]=0; } changed(); }
 static void clip_cb(int k){ if(k<0||k>=sv.x.nclip){ sv.x.nclip=0; clipb[0]=0; memset(sv.x.clips,0,sizeof sv.x.clips); changed(); return; } const char *p=k==0&&clipb[0]?clipb:sv.x.clips[k]; if(!clipF) return; if(fBuf!=clipF){ int c=clipC; focus(clipF,clipN,clipLn); fCar=c; } while(*p) typecp(utf8(&p)); fT0=now; }
