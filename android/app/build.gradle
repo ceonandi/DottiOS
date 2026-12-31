@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def key = System.getenv('DOTTI_KEY_FILE')
+android {
+    namespace 'com.ceonandi.dottios'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.ceonandi.dottios'
+        minSdk 30
+        targetSdk 35
+        versionCode run
+        versionName "0.4.$run"
+        ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+    }
+    // the same key for every build, from GitHub Secrets, so a new version installs over the old one
+    if (key) signingConfigs { dotti { storeFile file(key); storeType 'PKCS12'; storePassword System.getenv('DOTTI_KEY_PASS'); keyAlias 'dottios'; keyPassword System.getenv('DOTTI_KEY_PASS') } }
+    buildTypes { release { minifyEnabled false; if (key) signingConfig signingConfigs.dotti } }
+    externalNativeBuild { cmake { path 'src/main/cpp/CMakeLists.txt' } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

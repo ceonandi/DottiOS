@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DottiOS</title>
+<meta name="claude:search" content="DottiOS 0.4 preview, a small touch operating system you can try in the browser without installing or flashing anything. It opens with a welcome screen in English, Hungarian or German, then a home screen with folders, widgets, recent apps, notifications, search, a PIN lock and 29 apps, with real files, photos, music, video, web search, weather and an offline world map. Icons, colours, wallpapers and clocks can all be changed. Bold flat circles on deep teal. A phone OS simulator, demo or emulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#062f2e;color:#fff;font:16px/1.5 Poppins,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{display:flex;align-items:center;justify-content:center;gap:64px}
+#phone{position:relative;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
+aside{display:none;max-width:300px}
+h1{font-size:44px;line-height:1.05;margin:0 0 20px;font-weight:700}
+p{margin:0 0 12px;color:#cfe5e2}
+b{color:#fff}
+#err{position:absolute;inset:0;display:none;padding:32px;background:#0b5351;align-content:center}
+@media (min-width:820px) and (min-height:560px){
+  aside{display:block}
+  #phone{border-radius:52px;overflow:hidden;box-shadow:0 0 0 10px #021918,0 30px 80px #0008}
+}
+</style>
+</head>
+<body>
+<div id="phone"><canvas id="c" tabindex="0" role="application" aria-label="DottiOS screen"></canvas><div id="err"></div></div>
+<aside>
+  <h1>DottiOS 0.4 preview</h1>
+  <p><b>Swipe up</b> on the lock screen to open it.</p>
+  <p><b>Swipe up from the bottom edge</b>, or click the bar there, to go home. Hold at the end for recent apps.</p>
+  <p><b>Swipe down from the top edge</b> for quick settings and notifications. Swipe down on the home screen to search.</p>
+  <p><b>Hold an icon</b> to move it, or an empty spot to add widgets. Your own keyboard works too.</p>
+</aside>
+<script>
+{
+const WASM = "@@WASM@@";
+const cv = document.getElementById('c'), box = document.getElementById('phone'), g = cv.getContext('2d', {alpha:false});
+let mem, os, W = 0, H = 0, ac, noise;
+
+/* ---- sound driver ---- */
+function wake(){ try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state !== 'running') ac.resume(); }catch(e){} }
+function env(v, len){ const a = ac.createGain(), t = ac.currentTime; a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.0001, t + len); a.connect(ac.destination); return a; }
+function osc(type, f, f2, v, len){ const o = ac.createOscillator(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if(f2) o.frequency.exponentialRampToValueAtTime(f2, t + len); o.connect(env(v, len)); o.start(); o.stop(t + len); }
+function hiss(freq, v, len){ if(!noise){ noise = ac.createBuffer(1, ac.sampleRate / 2, ac.sampleRate); const d = noise.getChannelData(0); for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = ac.createBufferSource(), q = ac.createBiquadFilter(); s.buffer = noise; q.type = 'highpass'; q.frequency.value = freq; s.connect(q); q.connect(env(v, len)); s.start(); s.stop(ac.currentTime + len); }
+function sound(kind, f, ms){ if(!ac || ac.state !== 'running') return;
+  if(kind === 0) osc('sine', 1500, 900, .05, .03);
+  else if(kind === 1) osc('triangle', f, 0, .28, ms / 1000 * 1.6);
+  else if(kind === 2) osc('sine', 150, 42, .7, .22);
+  else if(kind === 3){ hiss(1400, .28, .14); osc('triangle', 190, 120, .2, .09); }
+  else if(kind === 5) osc('sine', f, f * 1.9, ms > 100 ? .22 : .09, ms / 1000 * 1.3);
+  else if(kind === 6){ osc('triangle', f, f * .55, ms > 100 ? .3 : .13, ms / 1000 * 1.2); }
+  else if(kind === 7){ osc('sine', f, 0, ms > 100 ? .16 : .05, ms / 1000 * 2); osc('sine', f * 2.76, 0, ms > 100 ? .05 : .02, ms / 1000); }
+  else hiss(7000, .14, .05); }
+
+/* ---- storage driver: settings in localStorage, files in IndexedDB ---- */
+const OLD = 'dottios-save', KEY0 = 'dottios2-0', kept = [null, null]; let idb = null;
+const b64 = a => { let s = ''; for(let i = 0; i < a.length; i += 4096) s += String.fromCharCode.apply(null, a.subarray(i, i + 4096)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const openDb = () => new Promise(ok => { try{ const r = indexedDB.open('dottios', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); setTimeout(() => ok(null), 2500); }catch(e){ ok(null); } });
+const getDb = k => new Promise(ok => { if(!idb) return ok(null); try{ const r = idb.transaction('kv').objectStore('kv').get(k); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }catch(e){ ok(null); } });
+const putDb = (k, v) => { if(idb) try{ idb.transaction('kv', 'readwrite').objectStore('kv').put(v, k); }catch(e){} };
+async function loadAll(){
+  idb = await openDb(); let s = null; try{ s = localStorage.getItem(KEY0) || localStorage.getItem(OLD); }catch(e){}
+  try{ kept[0] = s ? unb64(s) : null; }catch(e){} if(!kept[0]) kept[0] = await getDb('s0'); kept[1] = await getDb('s1');
+}
+function save(slot, p, n){ const a = new Uint8Array(mem.buffer, p, n).slice(); putDb('s' + slot, a); if(slot === 0) try{ localStorage.setItem(KEY0, b64(a)); }catch(e){} }
+function load(slot, p, max){ const a = kept[slot]; if(!a || a.length > max) return 0; new Uint8Array(mem.buffer, p, a.length).set(a); return a.length; }
+
+/* ---- microphone, playback, files in and out ---- */
+const cstr = p => { const u = new Uint8Array(mem.buffer); let e = p; while(u[e]) e++; return new TextDecoder().decode(u.slice(p, e)); };
+const enc = x => { let s = x < 0 ? 0x80 : 0, v = Math.min(32635, Math.abs(x) * 32767 | 0) + 132, e = 7; for(let m = 0x4000; e > 0 && !(v & m); m >>= 1) e--; return ~(s | e << 4 | v >> e + 3 & 15) & 255; };
+const dec = u => { u = ~u & 255; const e = u >> 4 & 7, v = ((u & 15) << 3) + 132 << e; return ((u & 128 ? 132 - v : v - 132)) / 32768; };
+let mic = null, player = null, dl = null, caps = 0;
+async function rec(on){
+  if(!on){ if(mic){ mic.node.disconnect(); mic.src.disconnect(); for(const t of mic.stream.getTracks()) t.stop(); mic = null; } return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true}); wake(); const src = ac.createMediaStreamSource(stream), node = ac.createScriptProcessor(4096, 1, 1), k = ac.sampleRate / 16000; let at = 0;
+    node.onaudioprocess = e => { const d = e.inputBuffer.getChannelData(0), o = new Uint8Array(mem.buffer, os.os_buf(), 8192); let n = 0; while(at < d.length){ let a = 0, c = 0; for(let i = at | 0; i < Math.min(d.length, at + k); i++){ a += d[i]; c++; } o[n++] = enc(c ? a / c : 0); at += k; } at -= d.length; os.os_rec(n); };
+    src.connect(node); node.connect(ac.destination); mic = {stream, src, node};
+  }catch(e){ os.os_micfail(); }
+}
+function play(p, n){ if(player){ try{ player.stop(); }catch(e){} player = null; } if(!n || !ac) return; const b = ac.createBuffer(1, n, 16000), d = b.getChannelData(0), u = new Uint8Array(mem.buffer, p, n); for(let i = 0; i < n; i++) d[i] = dec(u[i]); player = ac.createBufferSource(); player.buffer = b; player.connect(ac.destination); player.start(); }
+function qoiPng(d){ const v = new DataView(d.buffer, d.byteOffset), w = v.getUint32(4), h = v.getUint32(8), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h), o = im.data, ix = new Uint8Array(256); let r = 0, g = 0, b = 0, p = 14, run = 0;
+  for(let i = 0; i < w * h; i++){ if(run) run--; else { const t = d[p++]; if(t === 254){ r = d[p++]; g = d[p++]; b = d[p++]; } else if(t === 255){ r = d[p++]; g = d[p++]; b = d[p++]; p++; } else if(t < 64){ r = ix[t * 4]; g = ix[t * 4 + 1]; b = ix[t * 4 + 2]; } else if(t < 128){ r = r + (t >> 4 & 3) - 2 & 255; g = g + (t >> 2 & 3) - 2 & 255; b = b + (t & 3) - 2 & 255; } else if(t < 192){ const q = d[p++], y = (t & 63) - 32; r = r + y - 8 + (q >> 4) & 255; g = g + y & 255; b = b + y - 8 + (q & 15) & 255; } else run = t & 63; const s = (r * 3 + g * 5 + b * 7 + 2805 & 63) * 4; ix[s] = r; ix[s + 1] = g; ix[s + 2] = b; } o[i * 4] = r; o[i * 4 + 1] = g; o[i * 4 + 2] = b; o[i * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0); return new Promise(k => c.toBlob(k, 'image/png')); }
+function wav(u){ const n = u.length, b = new DataView(new ArrayBuffer(44 + n * 2)), s = (p, t) => { for(let i = 0; i < 4; i++) b.setUint8(p + i, t.charCodeAt(i)); }; s(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); s(8, 'WAVE'); s(12, 'fmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 16000, true); b.setUint32(28, 32000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); s(36, 'data'); b.setUint32(40, n * 2, true); for(let i = 0; i < n; i++) b.setInt16(44 + i * 2, dec(u[i]) * 32767, true); return new Blob([b], {type:'audio/wav'}); }
+async function exportFile(np, p, n){ let name = cstr(np); const u = new Uint8Array(mem.buffer, p, n).slice(); if(!dl) return; let data = new Blob([u], {type:'text/plain'}); if(name.endsWith('.qoi')){ data = await qoiPng(u); name = name.slice(0, -4) + '.png'; } else if(name.endsWith('.rec')){ data = wav(u); name = name.slice(0, -4) + '.wav'; } else if(name.endsWith('.json')) data = new Blob([u], {type:'application/json'}); try{ await dl.save({filename:name, data}); }catch(e){} }
+const inp = document.createElement('input'); inp.type = 'file'; inp.style.display = 'none'; document.body.append(inp);
+let want = 0;
+function importFile(kind){ want = kind; inp.accept = ['image/*,text/*,.txt,.md,.json,.theme,application/json', 'image/*', '.json,application/json'][kind]; inp.value = ''; inp.click(); }
+inp.onchange = async () => { const f = inp.files[0]; if(!f) return; const nm = new TextEncoder().encode(f.name.replace(/\.[^.]*$/, '').slice(0, 24)), at = os.os_buf(), room = os.os_bufsize();
+  const put = (kind, w, h, bytes) => { new Uint8Array(mem.buffer, at, bytes.length).set(bytes); const q = new Uint8Array(mem.buffer, at + room - 64, 64); q.fill(0); q.set(nm.slice(0, 40)); os.os_import(kind, w, h, bytes.length); };
+  try{ if(want === 2){ const b = new Uint8Array(await f.arrayBuffer()); if(b.length > os.os_bigsize()){ os.os_import(4, 0, 0, 0); return; } new Uint8Array(mem.buffer, os.os_big(), b.length).set(b); os.os_import(3, 0, 0, b.length); return; }
+    if(f.type.startsWith('image/')){ const im = await createImageBitmap(f), k = Math.min(1, 540 / im.width, 1200 / im.height), w = Math.max(1, im.width * k | 0), h = Math.max(1, im.height * k | 0), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); const d = x.getImageData(0, 0, w, h).data, o = new Uint8Array(w * h * 3); for(let i = 0; i < w * h; i++){ o[i * 3] = d[i * 4]; o[i * 3 + 1] = d[i * 4 + 1]; o[i * 3 + 2] = d[i * 4 + 2]; } put(1, w, h, o); }
+    else { const t = new Uint8Array(await f.arrayBuffer()); put(0, 0, 0, t.slice(0, 60000)); } }catch(e){ os.os_import(2, 0, 0, 0); } };
+
+/* ---- real files: the list lives in DottiOS, the contents in this browser's own database ---- */
+const X = {ADD:1, DEL:2, COPY:3, PIC:4, TEXT:5, PUT:6, OPENM:7, PLAY:8, SEEK:9, CLOSEM:10, VOL:11, EXPORT:12, ZIP:13, UNZIP:14, HTML:15, HTMLBOX:16, TAB:17, GEO:18, WX:19, SHARE:20, SPEED:21, ASK:22};
+let bdb = null, sample = null; const fresh = new Map();
+const openB = () => new Promise(ok => { try{ const r = indexedDB.open('dottios-files', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); setTimeout(() => ok(null), 2500); }catch(e){ ok(null); } });
+const tx = m => bdb.transaction('f', m).objectStore('f');
+const putB = (i, b) => new Promise(ok => { fresh.set(i, b); if(!bdb) return ok(true); try{ const t = bdb.transaction('f', 'readwrite'); t.objectStore('f').put(b, i); t.oncomplete = () => { if(fresh.get(i) === b) fresh.delete(i); ok(true); }; t.onerror = t.onabort = () => { fresh.delete(i); ok(false); }; }catch(e){ fresh.delete(i); ok(false); } });
+const getB = i => new Promise(ok => { if(fresh.has(i)) return ok(fresh.get(i)); if(!bdb) return ok(null); try{ const r = tx('readonly').get(i); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }catch(e){ ok(null); } });
+const delB = i => { fresh.delete(i); if(bdb) try{ tx('readwrite').delete(i); }catch(e){} };
+const inside = i => new Uint8Array(mem.buffer, os.os_xptr(i), os.os_xlen(i)).slice();
+const nameOf = i => cstr(os.os_xname(i));
+const content = async i => os.os_xsrc(i) === 1 ? await getB(i) : os.os_xsrc(i) === 0 ? new Blob([inside(i)]) : null;
+const MIME = {jpg:'image/jpeg', jpeg:'image/jpeg', jfif:'image/jpeg', png:'image/png', gif:'image/gif', webp:'image/webp', bmp:'image/bmp', avif:'image/avif', svg:'image/svg+xml', mp4:'video/mp4', m4v:'video/mp4', mov:'video/quicktime', webm:'video/webm', mkv:'video/x-matroska', mp3:'audio/mpeg', m4a:'audio/mp4', aac:'audio/aac', ogg:'audio/ogg', oga:'audio/ogg', opus:'audio/ogg', wav:'audio/wav', flac:'audio/flac', pdf:'application/pdf', txt:'text/plain', md:'text/markdown', csv:'text/csv', json:'application/json', html:'text/html', htm:'text/html', zip:'application/zip'};
+const typed = (b, n) => { const e = (n.match(/\.([^.]+)$/) || [])[1]; return new Blob([b], {type: MIME[(e || '').toLowerCase()] || b.type || 'application/octet-stream'}); };
+const say = (k, n = 0) => os.os_xsay(k, n);
+const setBuf = u => { const a = new Uint8Array(mem.buffer, os.os_buf(), os.os_bufsize()), n = Math.min(u.length, a.length - 2); a.set(u.subarray(0, n)); a[n] = a[n + 1] = 0; return n; };
+const enc8 = s => new TextEncoder().encode(s);
+const size = n => n > 2e9 ? [Math.round(n / 1024), 1] : [n, 0];
+const localTime = ms => Math.floor(ms / 1000 - new Date(ms).getTimezoneOffset() * 60);
+function mk(dir, name, type, blob, ms){ setBuf(enc8(name)); const [l, b] = size(blob ? blob.size : 0); return os.os_xnew(dir, type, l, b, localTime(ms || Date.now())); }
+const mkPath = (dir, parts) => { for(const p of parts){ if(!p || p === '.' || p === '..') continue; const d = mk(dir, p, 1); if(d > 0) dir = d; } return dir; };
+let addDir = 4;
+const picker = document.createElement('input'), dirPicker = document.createElement('input'); for(const p of [picker, dirPicker]){ p.type = 'file'; p.multiple = true; p.style.display = 'none'; document.body.append(p); } dirPicker.webkitdirectory = true;
+async function addAll(list){ let n = 0, full = false; for(const f of list){ let dir = addDir; if(f.webkitRelativePath) dir = mkPath(addDir, f.webkitRelativePath.split('/').slice(0, -1)); const i = mk(dir, f.name, 2, f, f.lastModified); if(i <= 0){ full = true; break; } if(await putB(i, f)) n++; else { os.os_xmade(i, 0, 0, 0); full = true; break; } } if(n) say(0, n); if(full) say(3); space(); try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){} }
+picker.onchange = () => { addAll([...picker.files]); }; dirPicker.onchange = () => { if(!dirPicker.files.length){ say(5); return; } addAll([...dirPicker.files].filter(f => !/(^|\/)\./.test(f.webkitRelativePath)).slice(0, 3000)); };
+async function space(){ try{ const e = await navigator.storage.estimate(); os.os_space(0, e.quota / 1024, (e.quota - e.usage) / 1024); }catch(e){} }
+
+/* ---- pictures ---- */
+function pixels(c, slot, node){ const w = c.width, h = c.height, d = c.getContext('2d', {willReadFrequently:true}).getImageData(0, 0, w, h).data, o = new Uint8Array(mem.buffer, os.os_xbuf(slot), w * h * 4); for(let i = 0; i < d.length; i += 4){ o[i] = d[i + 2]; o[i + 1] = d[i + 1]; o[i + 2] = d[i]; o[i + 3] = 0; } if(node) os.os_xpic(node, slot, w, h); }
+async function frameOf(b){ const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; const u = URL.createObjectURL(b); try{ v.src = u; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; setTimeout(no, 9000); }); if(v.duration > 1){ await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 3000); v.currentTime = Math.min(1, v.duration / 4); }); } const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0); return c; } finally { URL.revokeObjectURL(u); v.removeAttribute('src'); v.load(); } }
+async function pic(node, slot){
+  const fail = () => os.os_xpic(node, slot, 0, 0);
+  try{ let b = await content(node); if(!b) return fail(); const n = nameOf(node); b = typed(b, n); const im = /^video/.test(b.type) ? await frameOf(b) : await createImageBitmap(b), c = document.createElement('canvas'), W0 = im.width, H0 = im.height;
+    if(slot === 4){ c.width = c.height = 144; const q = Math.min(W0, H0); const x = c.getContext('2d', {willReadFrequently:true}); x.fillStyle = '#fff'; x.fillRect(0, 0, 144, 144); x.imageSmoothingQuality = 'high'; x.drawImage(im, (W0 - q) / 2, (H0 - q) / 2, q, q, 0, 0, 144, 144); }
+    else { const k = Math.min(1, 1080 / W0, 1560 / H0, Math.sqrt(os.os_xmax() / (W0 * H0))); c.width = Math.max(1, W0 * k | 0); c.height = Math.max(1, H0 * k | 0); const x = c.getContext('2d', {willReadFrequently:true}); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); }
+    if(im.close) im.close(); pixels(c, slot, node); }catch(e){ fail(); } }
+
+/* ---- music and video: the browser's own decoder ---- */
+let me = null, meUrl = null, meVid = 0, meCan = null, meLast = -1;
+const tellM = st => { if(!me) return; const v = meVid && meCan ? [meCan.width, meCan.height] : [0, 0]; os.os_media(st, Math.round(me.currentTime * 1000), Math.round((isFinite(me.duration) ? me.duration : 0) * 1000), v[0], v[1]); };
+function closeM(){ if(me){ me.onerror = me.onplay = me.onpause = me.onended = null; me.pause(); me.removeAttribute('src'); me.load(); me = null; } if(meUrl) URL.revokeObjectURL(meUrl); meUrl = null; meCan = null; }
+const stM = () => !me ? 0 : me.error ? 5 : me.ended ? 4 : me.paused ? 3 : 2;
+async function tags(b){ try{ const h = new Uint8Array(await b.slice(0, 131072).arrayBuffer()); if(h[0] !== 73 || h[1] !== 68 || h[2] !== 51) return; const v = h[3], end = Math.min(h.length, 10 + (h[6] << 21 | h[7] << 14 | h[8] << 7 | h[9])); let p = 10, t = '', a = ''; while(p + 10 < end){ const id = String.fromCharCode(...h.slice(p, p + 4)), n = v > 3 ? h[p + 4] << 21 | h[p + 5] << 14 | h[p + 6] << 7 | h[p + 7] : h[p + 4] << 24 | h[p + 5] << 16 | h[p + 6] << 8 | h[p + 7]; if(!n || !/^[A-Z0-9]{4}$/.test(id)) break; if(id === 'TIT2' || id === 'TPE1'){ const d = h.slice(p + 11, p + 10 + n), s = new TextDecoder(['iso-8859-2', 'utf-16', 'utf-16be', 'utf-8'][h[p + 10]] || 'utf-8').decode(d).replace(/\0.*$/, '').trim(); if(id === 'TIT2') t = s; else a = s; } p += 10 + n; } if(t){ const T = enc8(t), A = enc8(a), u = new Uint8Array(T.length + A.length + 2); u.set(T); u.set(A, T.length + 1); setBuf(u); os.os_mtag(0, 0); } }catch(e){} }
+async function openM(node, vid){ closeM(); const b0 = await content(node); if(!b0){ os.os_media(5, 0, 0, 0, 0); return; } const b = typed(b0, nameOf(node)); meVid = vid; me = document.createElement(vid ? 'video' : 'audio'); me.playsInline = true; const m = me; meUrl = URL.createObjectURL(b); me.onerror = () => { if(me === m) os.os_media(5, 0, 0, 0, 0); }; me.onplay = me.onpause = me.onended = me.onloadedmetadata = me.onseeked = () => { if(me !== m) return; if(vid && m.videoWidth && !meCan){ const k = Math.min(1, 720 / m.videoWidth, 1280 / m.videoHeight); meCan = document.createElement('canvas'); meCan.width = m.videoWidth * k & ~1 || 2; meCan.height = m.videoHeight * k & ~1 || 2; } if(vid) drawV(); tellM(stM()); }; me.src = meUrl; if(!vid) tags(b); try{ await me.play(); }catch(e){ if(me === m && !m.error) tellM(3); } }
+function drawV(){ if(!me || !meVid || !meCan || me.readyState < 2) return; meCan.getContext('2d', {willReadFrequently:true}).drawImage(me, 0, 0, meCan.width, meCan.height); pixels(meCan, 2, 0); }
+function mediaTick(){ if(!me || me.paused) return; if(meVid){ if(me.currentTime !== meLast){ meLast = me.currentTime; drawV(); tellM(stM()); } } else if(Math.abs(me.currentTime - meLast) > .24){ meLast = me.currentTime; tellM(stM()); } }
+
+/* ---- zip files ---- */
+const crcT = (() => { const t = new Uint32Array(256); for(let i = 0; i < 256; i++){ let c = i; for(let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ c >>> 1 : c >>> 1; t[i] = c; } return t; })();
+const crc = u => { let c = ~0; for(let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
+const pipe = async (b, s) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+async function zip(z, text){ try{ const out = [], dir = []; let at = 0, count = 0; for(const l of text.split('\n')){ if(!l) continue; const p = l.split('|'), i = +p[0]; let name = p.slice(3).join('|'), b = await content(i); if(!b) continue; if(name.endsWith('.qoi')){ b = await qoiPng(new Uint8Array(await b.arrayBuffer())); name = name.slice(0, -4) + '.png'; } else if(name.endsWith('.rec')){ b = wav(new Uint8Array(await b.arrayBuffer())); name = name.slice(0, -4) + '.wav'; }
+      const u = new Uint8Array(await b.arrayBuffer()), c = crc(u); let d = u, m = 0; if(!/\.(jpe?g|png|webp|mp4|webm|mkv|mov|mp3|m4a|ogg|opus|zip|docx|xlsx|pptx)$/i.test(name) && u.length > 60 && window.CompressionStream){ const q = await pipe(u, new CompressionStream('deflate-raw')); if(q.length < u.length){ d = q; m = 8; } } const nb = enc8(name), hd = (sig, extra) => { const v = new DataView(new ArrayBuffer(sig === 0x04034b50 ? 30 : 46)); let o = 0; const s = x => { v.setUint16(o, x, true); o += 2; }, w = x => { v.setUint32(o, x, true); o += 4; }; w(sig); if(extra) s(20); s(20); s(0x800); s(m); s(0); s(0x5c21); w(c); w(d.length); w(u.length); s(nb.length); s(0); if(extra){ s(0); s(0); s(0); w(0); w(at); } return new Uint8Array(v.buffer); };
+      dir.push(hd(0x02014b50, true), nb); const h = hd(0x04034b50, false); out.push(h, nb, d); at += h.length + nb.length + d.length; count++; }
+    const dl_ = dir.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22)); e.setUint32(0, 0x06054b50, true); e.setUint16(8, count, true); e.setUint16(10, count, true); e.setUint32(12, dl_, true); e.setUint32(16, at, true); const b = new Blob([...out, ...dir, new Uint8Array(e.buffer)], {type:'application/zip'}); if(!count || !await putB(z, b)) throw 0; os.os_xmade(z, 1, ...size(b.size)); space(); }catch(e){ delB(z); os.os_xmade(z, 0, 0, 0); } }
+async function unzip(i, dir){ try{ const b = await content(i); if(!b || b.size > 1.5e9) throw 0; const tail = new Uint8Array(await b.slice(Math.max(0, b.size - 66000)).arrayBuffer()), tv = new DataView(tail.buffer); let e = tail.length - 22; while(e >= 0 && tv.getUint32(e, true) !== 0x06054b50) e--; if(e < 0) throw 0; const n = tv.getUint16(e + 10, true), len = tv.getUint32(e + 12, true), off = tv.getUint32(e + 16, true), cd = new Uint8Array(await b.slice(off, off + len).arrayBuffer()), v = new DataView(cd.buffer); let p = 0, made = 0, total = 0, bad = 0; const dirs = new Map();
+    for(let k = 0; k < Math.min(n, 3000); k++){ if(v.getUint32(p, true) !== 0x02014b50) break; const fl = v.getUint16(p + 8, true), m = v.getUint16(p + 10, true), cs = v.getUint32(p + 20, true), us = v.getUint32(p + 24, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true), name = new TextDecoder(fl & 0x800 ? 'utf-8' : 'iso-8859-2').decode(cd.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl; const parts = name.replace(/\\/g, '/').split('/').filter(q => q && q !== '.' && q !== '..'); if(!parts.length || parts[0] === '__MACOSX') continue; total += us; if(total > 1.5e9) break; const folder = name.endsWith('/'), key = parts.slice(0, folder ? undefined : -1).join('/'); if(!dirs.has(key)) dirs.set(key, key ? mkPath(dir, key.split('/')) : dir); if(folder) continue;
+      if(fl & 1 || m !== 0 && m !== 8){ bad++; continue; } const lh = new DataView(await b.slice(lo, lo + 30).arrayBuffer()), st = lo + 30 + lh.getUint16(26, true) + lh.getUint16(28, true), raw = b.slice(st, st + cs), data = m === 8 ? new Blob([await pipe(raw, new DecompressionStream('deflate-raw'))]) : raw; const f = mk(dirs.get(key), parts[parts.length - 1], 2, data); if(f <= 0 || !await putB(f, data)){ if(f > 0) os.os_xmade(f, 0, 0, 0); bad++; break; } made++; }
+    say(made ? 1 : 2); space(); }catch(e){ say(2); } }
+
+/* ---- web pages kept in Files, shown by the browser's own engine. Scripts in them never run ---- */
+const wf = document.createElement('iframe'); wf.setAttribute('sandbox', 'allow-same-origin'); wf.title = 'Saved web page'; wf.style.cssText = 'position:absolute;display:none;border:0;background:#fff;pointer-events:auto;touch-action:pan-x pan-y'; box.append(wf); let wfAt = 0;
+async function html(node, find, q){ const d = () => wf.contentDocument;
+  if(find){ const w = wf.contentWindow; if(!d()) return; const all = []; const it = d().createTreeWalker(d().body, NodeFilter.SHOW_TEXT); const ql = q.toLowerCase(); let t; while(t = it.nextNode()){ let k = -1; const s = t.data.toLowerCase(); while((k = s.indexOf(ql, k + 1)) >= 0) all.push([t, k]); } if(!all.length) return; const [n, k] = all[wfAt++ % all.length], r = d().createRange(); r.setStart(n, k); r.setEnd(n, k + q.length); const s = w.getSelection(); s.removeAllRanges(); s.addRange(r); (n.parentElement || d().body).scrollIntoView({block:'center'}); return; }
+  wfAt = 0; const b = await content(node); if(!b) return; let s = await b.text(); if(/\.svg$/i.test(nameOf(node))) s = '<body style="margin:0">' + s; wf.onload = () => { if(d()) d().addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if(!a) return; e.preventDefault(); const h = a.getAttribute('href'); if(h[0] === '#'){ const x = d().getElementById(h.slice(1)); if(x) x.scrollIntoView(); } else if(/^https?:/.test(a.href)) tab(a.href); }); }; wf.srcdoc = s; }
+function htmlBox(on, p){ if(!on){ wf.style.display = 'none'; return; } const f = new Float32Array(mem.buffer, p, 4), k = 100 / 360, H_ = H / (W / 360); wf.style.left = f[0] * k + '%'; wf.style.top = f[1] / H_ * 100 + '%'; wf.style.width = f[2] * k + '%'; wf.style.height = f[3] / H_ * 100 + '%'; wf.style.display = 'block'; }
+function tab(u){ if(!/^https?:\/\//i.test(u)) return; const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); }
+
+/* ---- Claude's web search, for DottiSearch and DottiWeather ---- */
+const LG = () => ['English', 'Hungarian', 'German'][os.os_lang()] || 'English';
+const plain = s => s.replace(/\*\*|__|^#+\s*/gm, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/^\s*[*-]\s+/gm, '– ');
+async function ask(q){ const put = (st, t, src) => { const s = enc8(plain(t)), l = enc8((src || []).filter(x => /^https?:\/\//.test(x.url)).slice(0, 8).map(x => (x.title || x.url).replace(/[\t\n]/g, ' ').slice(0, 60) + '\t' + x.url.slice(0, 159) + '\n').join('')), u = new Uint8Array(s.length + l.length + 1); u.set(s); u.set(l, s.length + 1); os.os_ans(st, setBuf(u)); };
+  try{ if(!sample) throw 0; const r = await sample('Answer this web search in ' + LG() + ' for a small phone screen: at most 120 words, plain text, no markdown, no tables, facts first. If the sources disagree, say so.\n\nSearch: ' + q, {webSearch:true, cache:true, onText: o => put(1, o.text)}); if(!r.text) throw 0; put(2, r.text, r.sources); }catch(e){ os.os_ans(3, 0); } }
+async function weather(q){ try{ if(!sample) throw 0; const w = await sample.json('Search the web for the current weather and the forecast in "' + q + '". Today is ' + new Date().toDateString() + '. Reply with JSON only: {"found":true|false,"place":"town name, max 24 letters","now":{"temp":C,"feels":C,"humidity":percent,"wind_kmh":number,"code":0-7,"is_day":true|false},"days":[up to 7, starting today: {"high":C,"low":C,"code":0-7,"rain_chance":percent}]}. Codes: 0 clear, 1 partly cloudy, 2 cloudy, 3 fog, 4 rain, 5 heavy rain, 6 snow, 7 storm. Celsius, whole numbers. Use null for anything the sources do not say. Never guess a number.', {webSearch:true, cache:true});
+    const num = (x, lo, hi) => typeof x === 'number' && isFinite(x) && x >= lo && x <= hi ? Math.round(x) : 999; if(!w || !w.found || !w.now || num(w.now.temp, -80, 60) === 999) throw 0; const v = new Int32Array(40).fill(999), d = Array.isArray(w.days) ? w.days.slice(0, 7) : [], cd = x => num(x, 0, 7) === 999 ? 2 : Math.round(x); v[0] = num(w.now.temp, -80, 60); v[1] = num(w.now.feels, -90, 70); v[2] = num(w.now.humidity, 0, 100); v[3] = num(w.now.wind_kmh, 0, 400); v[4] = cd(w.now.code); v[5] = w.now.is_day === false ? 0 : 1; d.forEach((x, i) => { v[6 + i] = num(x && x.high, -80, 60); v[13 + i] = num(x && x.low, -80, 60); v[20 + i] = cd(x && x.code); v[27 + i] = num(x && x.rain_chance, 0, 100); });
+    const u = new Uint8Array(600); u.set(new Uint8Array(v.buffer)); u.set(enc8(String(w.place || q).slice(0, 24)).slice(0, 60), 512); setBuf(u); os.os_wx(1); }catch(e){ os.os_wx(0); } }
+
+function hal_x(op, a, b, p, n){
+  const str = () => p ? new TextDecoder().decode(new Uint8Array(mem.buffer, p, n).slice()) : '';
+  switch(op){
+    case X.ADD: { addDir = b; const p = a === 1 ? dirPicker : picker; if(a !== 1) p.accept = ['', '', 'image/*,video/*', 'audio/*', 'video/*'][a] || ''; p.value = ''; p.click(); break; }
+    case X.DEL: delB(a); break;
+    case X.COPY: (async () => { const f = await content(a), ok = f && await putB(b, f); os.os_xdone(b, ok ? 1 : 0, ...size(f ? f.size : 0)); space(); })(); break;
+    case X.PIC: pic(a, b); break;
+    case X.TEXT: getB(a).then(async f => { if(!f) return os.os_xtext(a, -1); const u = new Uint8Array(await f.slice(0, b).arrayBuffer()); os.os_xtext(a, setBuf(u)); }); break;
+    case X.PUT: putB(a, new Blob([new Uint8Array(mem.buffer, p, n).slice()])); break;
+    case X.OPENM: wake(); openM(a, b); break;
+    case X.PLAY: if(me){ if(a) me.play().catch(() => {}); else me.pause(); } break;
+    case X.SEEK: if(me) try{ me.currentTime = a / 1000; }catch(e){} break;
+    case X.CLOSEM: closeM(); break;
+    case X.VOL: if(me) me.muted = !!a; break;
+    case X.SPEED: if(me) me.playbackRate = a / 100; break;
+    case X.EXPORT: (async () => { const f = await content(a); if(!f) return say(2); try{ if(dl){ await dl.save({filename: nameOf(a), data: typed(f, nameOf(a))}); say(4); } else say(5); }catch(e){} })(); break;
+    case X.ZIP: zip(a, str()); break;
+    case X.UNZIP: unzip(a, b); break;
+    case X.HTML: if(a > 0) html(a, b, str()); break;
+    case X.HTMLBOX: htmlBox(a, p); break;
+    case X.TAB: tab(str()); break;
+    case X.WX: weather(str()); break;
+    case X.ASK: ask(str()); break;
+    case X.SHARE: { const t = str(); (async () => { try{ if(a > 0){ let f = await content(a), nm = nameOf(a); if(nm.endsWith('.qoi')){ f = await qoiPng(new Uint8Array(await f.arrayBuffer())); nm = nm.slice(0, -4) + '.png'; } await navigator.share({files:[new File([f], nm, {type: typed(f, nm).type})]}); } else await navigator.share({text: t}); }catch(e){ if(e.name !== 'AbortError') say(5); } })(); break; }
+  }
+}
+
+/* ---- screen driver ---- */
+function measure(){
+  const wide = innerWidth >= 820 && innerHeight >= 560, vh = innerHeight - (wide ? 60 : 0), vw = innerWidth;
+  let w = vw, h = vh; if(wide || h / w < 1.7) w = Math.min(vw, h / (wide ? 2.05 : 1.7)); if(h / w > 2.3) h = w * 2.3;
+  box.style.width = w + 'px'; box.style.height = h + 'px';
+  const pw = Math.max(360, Math.min(720, Math.round(w * Math.min(devicePixelRatio || 1, 3)))) & ~1, ph = Math.round(pw * h / w) & ~1;
+  if(pw === W && ph === H) return false; W = cv.width = pw; H = cv.height = ph; return true;
+}
+
+/* ---- touch driver: one finger at a time, a second finger takes over (fast typing) ---- */
+let active = null, last = [0, 0];
+const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+cv.addEventListener('pointerdown', e => { e.preventDefault(); wake(); cv.focus({preventScroll:true}); if(active !== null) os.os_touch(2, last[0], last[1]); active = e.pointerId; try{ cv.setPointerCapture(e.pointerId); }catch(x){} last = pos(e); os.os_touch(0, last[0], last[1]); });
+cv.addEventListener('pointermove', e => { if(e.pointerId !== active) return; const l = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for(const q of l.length ? l : [e]){ last = pos(q); os.os_touch(1, last[0], last[1]); } });
+for(const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { wake(); if(e.pointerId !== active) return; active = null; if(n === 'pointerup') last = pos(e); os.os_touch(2, last[0], last[1]); });
+for(const n of ['touchstart', 'touchmove']) cv.addEventListener(n, e => e.preventDefault(), {passive:false});
+cv.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if(!os || e.ctrlKey || e.metaKey) return; const c = e.key === 'Backspace' ? 8 : e.key === 'Enter' ? 10 : [...e.key].length === 1 ? e.key.codePointAt(0) : 0; if(c){ os.os_key(c); e.preventDefault(); } });
+
+function fail(m){ const d = document.getElementById('err'); d.style.display = 'grid'; d.textContent = m; }
+
+(async () => {
+  try{
+    await loadAll(); bdb = await openB(); caps = 4 | 8 | 512 | 32768 | 131072 | ('webkitdirectory' in dirPicker ? 1024 : 0) | (navigator.share ? 2048 : 0) | (navigator.mediaDevices && navigator.mediaDevices.getUserMedia ? 1 : 0);
+    const bin = unb64(WASM);
+    const r = await WebAssembly.instantiate(bin, {env:{hal_sound:sound, hal_save:save, hal_load:load, hal_us:() => performance.now() * 1000 >>> 0, hal_power:() => 0, hal_vib:ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} }, hal_caps:() => caps, hal_rec:rec, hal_play:play, hal_export:exportFile, hal_import:importFile, hal_light:() => {}, hal_torch:() => {}, hal_log:() => {}, hal_x, hal_fs:() => 0}});
+    os = r.instance.exports; mem = os.memory;
+  }catch(e){ fail('DottiOS could not start in this browser. Try opening this page in Chrome. (' + e.message + ')'); return; }
+  measure(); os.os_init(W, H, (Date.now() ^ performance.now() * 1000) >>> 0);
+  if(window.claude && claude.use) claude.use('downloads').then(d => { if(d){ dl = d; caps |= 2; os.os_setcaps(caps); } }, () => {});
+  if(window.claude && claude.use) claude.use('sample').then(async s => { if(!s) return; try{ const l = await s.limits(); if(!l || !l.webSearch) return; }catch(e){ return; } sample = s; caps |= 65536; os.os_setcaps(caps); }, () => {});
+  space();
+  if(navigator.getBattery) navigator.getBattery().then(b => { const f = () => os.os_battery(b.level, b.charging ? 1 : 0); f(); b.onlevelchange = b.onchargingchange = f; }, () => {});
+  document.addEventListener('visibilitychange', () => { if(document.hidden) os.os_flush(); }); addEventListener('pagehide', () => os.os_flush());
+  const t0 = performance.now(); let was = 0;
+  addEventListener('resize', () => { if(measure()) os.os_resize(W, H); });
+  const loop = () => {
+    mediaTick(); let t = Math.floor(performance.now() - t0); if(t <= was) t = was + 1; was = t;
+    if(os.os_frame(t, Math.floor(Date.now() / 1000 - new Date().getTimezoneOffset() * 60)))
+{
+      const im = new ImageData(new Uint8ClampedArray(mem.buffer, os.os_rgba(), W * H * 4), W, H), n = os.os_nrect(), q = new Int32Array(mem.buffer, os.os_rects(), n * 4);
+      for(let i = 0; i < n * 4; i += 4) g.putImageData(im, 0, 0, q[i], q[i + 1], q[i + 2] - q[i], q[i + 3] - q[i + 1]);
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+})();
+}
+</script>
+</body>
+</html>

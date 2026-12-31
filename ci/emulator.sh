@@ -1,0 +1,42 @@
+#!/bin/sh
+# Drives the app in an emulator with taps, like a person, and keeps a screenshot of every step
+P=com.ceonandi.dottios; S=/sdcard; O=results; BAD=0; N=10; mkdir -p $O
+say(){ echo "$1" | tee -a $O/checks.txt; }
+ok(){ if [ "$1" = 0 ]; then say "ok    $2"; else say "FAIL  $2"; BAD=1; fi; }
+K=3; H=800
+tap(){ adb shell input tap $(($1*K)) $(($2*K)); sleep ${3:-1}; }
+swipe(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($3*K)) $(($4*K)) ${5:-200}; sleep 1.2; }
+shot(){ N=$((N+1)); adb exec-out screencap -p > $O/$N-$1.png; }
+home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
+open(){ swipe 180 300 180 520 180; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep 2; }
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell wm size; adb shell wm size 1080x2400
+for d in DCIM Download Pictures Documents Music; do adb push /tmp/ph/$d $S/ > /dev/null; done
+adb logcat -c
+adb install -r results/DottiOS.apk; ok $? "installs"
+adb shell am start -W -n $P/.Host; sleep 6; shot welcome
+tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-290)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; shot why
+tap 180 $((H-104)) 4; shot android-page
+adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee $O/top.txt; grep -qi settings $O/top.txt; ok $? "Allow access opens Android's settings page"
+adb shell input keyevent 4; sleep 3; shot media-question
+adb shell input keyevent 4; sleep 2; adb shell am start -n $P/.Host; sleep 2; open files; shot files-refused; home
+adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 9; swipe 180 600 180 250; shot home
+open pics; sleep 4; shot pics; tap 180 131 3; shot albums; tap 97 240 2; shot album; tap 72 190 3; shot photo; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; tap 72 131 2
+# a new photo has to show up by itself
+adb push /tmp/ph/Pictures/Instagram/insta.jpg $S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell touch $S/DCIM/Camera/20270101_090000.jpg; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell content call --method scan_file --uri content://media --arg /storage/emulated/0/DCIM/Camera/20270101_090000.jpg > /dev/null 2>&1; sleep 8; shot new-photo; home
+open files; shot files; home; open holiday; shot text; tap 34 62 1; tap 34 62 1; shot download
+# delete a file the way a person does: it must ask, and it must go to the bin
+adb shell ls $S/Download | tee $O/download-before.txt
+tap 318 235 1; shot selected; tap 318 $((H-60)) 1; shot asks; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "nothing is deleted before the yes"
+tap 270 $((H-70)) 2; shot deleted; adb shell ls $S/DottiOS/Trash/holiday.txt > /dev/null; ok $? "deleted file is in the bin"
+home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
+open music; tap 180 200 4; shot music; home; open settings; shot settings; home
+# data has to survive an update
+open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
+adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update
+adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
+adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
+adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
+! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
+adb shell pidof $P > /dev/null; ok $? "still running at the end"
+exit $BAD

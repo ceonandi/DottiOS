@@ -1,0 +1,5 @@
+import {boot} from './sim.mjs'; import assert from 'assert'; const td=new TextDecoder();
+const o=await boot({caps:15,wasm:'../build/w02.wasm'});o.skipsetup();const open=s=>{o.drag(180,300,180,520,130);o.run(700);o.type(s);o.run(200);o.key('\n');o.run(900)};
+open('Notes');o.tap(300,o.H-86);o.run(400);o.type('From the old backup');o.run(900);o.home();open('Paint');o.drag(60,200,300,420,200);o.tap(310,67);o.run(900);o.home();open('Storage');
+let ex=0;for(let y=300;y<o.H-60&&!ex;y+=20){o.exports.length=0;o.tap(100,y);o.run(60);if(o.exports.length)ex=y}const d=o.exports[0][2];
+const p=await boot({caps:15});p.skipsetup();new Uint8Array(p.mem.buffer,p.x.os_big(),d.length).set(d);p.x.os_import(3,0,0,d.length);p.run(2500);assert(td.decode(p.slots[0]).includes('From the old backup'));assert(td.decode(p.slots[1]).includes('Drawing.qoi')||p.slots[1].length>40000);p.drag(180,300,180,520,130);p.run(600);p.type('gallery');p.key('\n');p.run(900);p.shot('ob');console.log('0.2 backup restored',d.length,p.slots[1].length);

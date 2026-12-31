@@ -1,0 +1,12 @@
+import {boot} from './sim.mjs';
+const o=await boot(); o.skipsetup(); o.shot('h1');
+o.tap(...o.icon(0,1));o.run(900);o.home();o.tap(...o.icon(1,0));o.run(900);o.type('12*4\n');o.home();o.tap(...o.icon(3,0));o.run(900);o.shot('h2');
+o.drag(180,o.H-8,180,o.H-260,200,false);o.run(420);o.shot('h3');o.up(180,o.H-260);o.run(900);o.shot('h4');
+o.drag(180,400,180,150,100);o.run(900);o.shot('h5');o.tap(180,o.H-69);o.run(600);
+o.drag(180,300,180,520,130);o.run(700);o.shot('h6');o.type('no');o.run(400);o.shot('h7');o.drag(180,o.H-8,180,o.H-200,100);o.run(700);
+o.drag(180,8,180,330,130);o.run(700);o.shot('h8');o.tap(57+246,254);o.run(600);o.shot('h9');o.tap(180,60);o.run(500);
+o.down(...o.icon(2,0));o.run(600);o.shot('h10');o.up(...o.icon(2,0));o.run(300);o.shot('h11');o.tap(30,300);o.run(200);
+o.drag(300,200,60,200,130);o.run(700);o.shot('h12');
+o.down(...o.icon(2,0));o.run(600);for(let i=0;i<20;i++)o.move(262-6*i,o.H-219-10*i);o.run(200);o.shot('h13');o.move(...[262,o.H-190]);o.move(...o.icon(3,0));o.run(200);o.up(...o.icon(3,0));o.run(400);o.shot('h14');o.tap(...o.icon(3,0));o.run(500);o.shot('h15');o.tap(20,60);o.run(300);
+o.drag(60,200,300,200,130);o.run(700);o.down(180,380);o.run(700);o.shot('h16');o.up(180,380);o.run(500);o.shot('h17');o.tap(89+150,o.H-352+120);o.run(500);o.shot('h18');
+console.log('max',o.max.toFixed(1));

@@ -1,0 +1,13 @@
+{
+  "name": "Samsung Galaxy A13 (SM-A135F)",
+  "must_contain": "A135F",
+  "partition": "recovery",
+  "partition_size": 55574528,
+  "pagesize": 2048,
+  "kernel_addr": 268468224,
+  "ramdisk_addr": 285212672,
+  "tags_addr": 268435712,
+  "dtb_addr": 268435456,
+  "cmdline": "androidboot.hardware=exynos850 androidboot.selinux=enforce loop.max_part=7",
+  "tail": "SEANDROIDENFORCE"
+}

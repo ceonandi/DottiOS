@@ -1,0 +1,14 @@
+import {boot} from './sim.mjs';
+const o=await boot(); o.skipsetup();
+o.down(...o.icon(2,0));o.run(600);for(let i=0;i<20;i++)o.move(222-2*i,o.H-219-12*i);o.run(200);o.shot('h1');for(let i=0;i<12;i++)o.move(200+8*i,o.H-440+18*i);o.move(...o.icon(3,0));o.run(200);o.shot('h2');o.up(...o.icon(3,0));o.run(400);o.shot('h3');o.tap(...o.icon(3,0));o.run(500);o.shot('h4');o.tap(20,60);o.run(300);
+o.drag(300,200,60,200,130);o.run(700);o.down(180,200);o.run(600);o.up(180,200);o.run(300);o.shot('h5');o.tap(30,470);o.run(300);
+o.drag(300,200,60,200,130);o.run(500);o.drag(60,200,300,200,130);o.run(700);o.down(180,400);o.run(700);o.shot('h6');o.up(180,400);o.run(500);o.tap(89+150,o.H-352+120);o.run(700);o.shot('h7');
+const P=[];const setp=async(row,n,scrolls=[])=>{o.tap(...o.icon(3,1));o.run(900);};
+o.tap(...o.icon(3,1));o.run(900);o.shot('s1');
+const rowy=i=>210+i*70+31; const openrow=(i)=>{const y=rowy(i);if(y>o.H-40){o.drag(180,600,180,250,300);o.run(1500);} };
+o.tap(180,rowy(0));o.run(300);o.shot('s2');o.drag(180,650,180,150,300);o.run(1500);o.shot('s3');o.tap(34,o.H-1e3);o.drag(180,200,180,700,200);o.run(1500);o.tap(110,300);o.run(300);o.shot('s4');o.tap(34,62);o.run(200);o.tap(34,62);o.run(200);
+o.tap(180,rowy(1));o.run(300);o.shot('s5');o.tap(24+106+50,412);o.run(200);o.shot('s6');o.tap(24+50,412+92);o.run(200);o.shot('s7');o.drag(180,650,180,250,300);o.run(1500);o.shot('s8');o.tap(180,500);o.run(300);o.shot('s9');o.tap(34,62);o.run(200);o.tap(34,62);o.run(200);
+o.tap(180,rowy(2));o.run(300);o.shot('s10');o.tap(290,166+0.42*o.H+20+26);o.run(300);o.shot('s11');o.tap(34,62);o.run(200);
+o.tap(180,rowy(3));o.run(300);o.shot('s12');o.tap(20+65*4+30,166+0.42*o.H+46);o.run(300);o.shot('s13');o.tap(34,62);o.run(200);o.tap(180,rowy(4));o.run(300);o.shot('s14');
+o.home();o.shot('s15');
+console.log('max',o.max.toFixed(1));

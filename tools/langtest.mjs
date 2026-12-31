@@ -1,0 +1,6 @@
+// Walks the system in Hungarian and German and lists any text without a translation.
+import {boot} from './sim.mjs';
+for(const [L,n] of [[1,'hu'],[2,'de']]){ const o=await boot(); o.run(3200);o.tap(180,o.H-128);o.run(900);o.tap(180,206+94*L);o.run(300);o.shot(n+1);for(let i=0;i<4;i++){o.next();o.shot(n+(2+i))}o.type('Nandi');o.run(300);o.tap(180,o.H-290);o.run(900);o.shot(n+6);o.tap(180,o.H-44);o.run(900);o.shot(n+7);o.tap(180,o.H-33);o.run(900);o.shot(n+8);o.tap(180,o.H-74);o.run(900);o.shot(n+9);
+ for(let r=0;r<2;r++)for(let c=0;c<4;c++){o.tap(...o.icon(c,r));o.run(800);if(r&&c==0)o.shot(n+10);if(!r&&c==0){for(const x of [63,141,219,297]){o.tap(x,o.H-73);o.run(100)}o.shot(n+11)}if(r&&c==3){o.shot(n+12);for(let k=0;k<9;k++){const y=210+k*70+31;if(y>o.H-40){o.drag(180,600,180,200,300);o.run(1200);const yy=y-(980-o.H+0)*1;o.tap(180,yy>120?yy:y-300)}else o.tap(180,y);o.run(250);o.drag(180,600,180,150,200);o.run(1200);o.drag(180,200,180,760,150);o.run(900);if(k==3)o.shot(n+13);if(k==4)o.shot(n+14);o.tap(34,62);o.run(200);o.drag(180,200,180,760,150);o.run(900)}}o.home()}
+ o.drag(180,8,180,330,130);o.run(700);o.shot(n+15);o.tap(303,254);o.run(500);o.tap(20,60);o.run(500);
+ console.log(n,[...o.log].join('\n   ')); }

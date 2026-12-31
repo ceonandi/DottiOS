@@ -1,0 +1,334 @@
+package com.ceonandi.dottios;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.role.RoleManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.database.ContentObserver;
+import android.graphics.Bitmap;
+import android.graphics.ImageDecoder;
+import android.graphics.Matrix;
+import android.graphics.SurfaceTexture;
+import android.hardware.camera2.CameraCharacteristics;
+import android.hardware.camera2.CameraManager;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
+import android.media.MediaScannerConnection;
+import android.net.Uri;
+import android.os.BatteryManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.storage.StorageManager;
+import android.os.storage.StorageVolume;
+import android.provider.MediaStore;
+import android.provider.OpenableColumns;
+import android.provider.Settings;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.Surface;
+import android.view.TextureView;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.view.WindowManager;
+import android.webkit.WebView;
+import android.widget.FrameLayout;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.nio.channels.FileChannel;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingDeque;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+
+/** The one screen of the app: a surface that DottiOS draws on, with a video layer below it. */
+public final class Host extends Activity {
+    static Host it;
+    private static final int MIC = 1, EXPORT = 2, IMPORT = 4, VIB = 8, TORCH = 256, SHARE = 2048, WEB = 32768, MEDIA = 131072, PHONE = 262144, LOCKED = 524288, PART = 1048576;
+    private static final int ASK_MEDIA = 1, ASK_MIC = 2, PICK = 3, HOME = 4;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    final ExecutorService work = Executors.newSingleThreadExecutor(), scan = Executors.newSingleThreadExecutor();
+    /** the newest request first, because that is what is on the screen now */
+    private final ThreadPoolExecutor pics = new ThreadPoolExecutor(3, 3, 5, TimeUnit.SECONDS, new LinkedBlockingDeque<Runnable>() { @Override public boolean offer(Runnable r) { return offerFirst(r); } });
+    private TextureView view, movie;
+    private FrameLayout box;
+    private WebView page;
+    private int bw, bh, finger = -1, pickKind;
+    private boolean askMedia, seen4;
+    private String torch;
+
+    String files() { return getFilesDir().getPath(); }
+    String cache() { final File f = new File(getCacheDir(), "out"); f.mkdirs(); return f.getPath(); }
+    AudioManager audio() { return (AudioManager) getSystemService(AUDIO_SERVICE); }
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        it = this;
+        Pictures.cache = new File(getCacheDir(), "small");
+        Pictures.cache.mkdirs();
+        work.execute(() -> { Pictures.tidy(); final File[] l = new File(cache()).listFiles(); if (l != null) for (File f : l) f.delete(); });
+        getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        box = new FrameLayout(this);
+        box.setBackgroundColor(0xff000000);
+        movie = new TextureView(this);
+        movie.setVisibility(View.INVISIBLE);
+        movie.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            Surface s;
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture t, int w, int h) { s = new Surface(t); Media.surface(s); fit(); }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture t, int w, int h) { fit(); }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { Media.surface(null); s.release(); return true; }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture t) { }
+        });
+        Media.sized = this::fit;
+        view = new TextureView(this);
+        view.setOpaque(false);
+        view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
+            Surface s;
+            @Override public void onSurfaceTextureAvailable(SurfaceTexture t, int w, int h) {
+                size(w, h);
+                t.setDefaultBufferSize(bw, bh);
+                final Surface n = s = new Surface(t);
+                Core.begin(Host.this, bw, bh, caps());
+                final int x = bw, y = bh;
+                Core.post(() -> { Core.resize(x, y); Core.surface(n); });
+            }
+            @Override public void onSurfaceTextureSizeChanged(SurfaceTexture t, int w, int h) { size(w, h); t.setDefaultBufferSize(bw, bh); final int x = bw, y = bh; Core.post(() -> { Core.resize(x, y); Core.touch(2, 0, 0); }); }
+            @Override public boolean onSurfaceTextureDestroyed(SurfaceTexture t) { final Surface o = s; Core.post(() -> { Core.surface(null); o.release(); t.release(); }); return false; }
+            @Override public void onSurfaceTextureUpdated(SurfaceTexture t) { }
+        });
+        final FrameLayout.LayoutParams all = new FrameLayout.LayoutParams(-1, -1);
+        box.addView(movie, new FrameLayout.LayoutParams(-1, -1));
+        box.addView(view, all);
+        setContentView(box);
+        try { final CameraManager c = (CameraManager) getSystemService(CAMERA_SERVICE); for (String id : c.getCameraIdList()) if (Boolean.TRUE.equals(c.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) { torch = id; break; } } catch (Exception ignored) { }
+        registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        getContentResolver().registerContentObserver(MediaStore.Files.getContentUri("external"), true, watch);
+        try { ((StorageManager) getSystemService(STORAGE_SERVICE)).registerStorageVolumeCallback(getMainExecutor(), disks); } catch (Exception ignored) { }
+    }
+
+    @Override protected void onDestroy() {
+        unregisterReceiver(power);
+        getContentResolver().unregisterContentObserver(watch);
+        try { ((StorageManager) getSystemService(STORAGE_SERVICE)).unregisterStorageVolumeCallback(disks); } catch (Exception ignored) { }
+        if (it == this) { Media.close(); it = null; }
+        work.shutdown(); scan.shutdown(); pics.shutdown();
+        super.onDestroy();
+    }
+
+    private void size(int w, int h) { bw = Math.min(720, w) & ~1; bh = (int) ((long) h * bw / w) & ~1; if (bw * bh > 720 * 1700) { bh = 1700; bw = (int) ((long) w * bh / h) & ~1; if (bw * bh > 720 * 1700) bw = 720 * 1700 / bh & ~1; } }
+
+    @Override protected void onStart() { super.onStart(); Core.visible = true; Core.post(() -> { }); }
+    @Override protected void onStop() { Core.visible = false; Media.hidden(this); mic(false); Core.post(() -> { }); super.onStop(); }
+    @Override protected void onResume() {
+        super.onResume();
+        bars();
+        if (askMedia) { askMedia = false; if (!allFiles()) requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, Manifest.permission.READ_MEDIA_AUDIO} : new String[]{Manifest.permission.READ_EXTERNAL_STORAGE}, ASK_MEDIA); }
+        access();
+    }
+    @Override public void onWindowFocusChanged(boolean on) { super.onWindowFocusChanged(on); if (on) bars(); }
+    private void bars() { final WindowInsetsController c = getWindow().getInsetsController(); if (c != null) { c.hide(WindowInsets.Type.systemBars()); c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE); } }
+
+    /* ---------- access to files ---------- */
+    private boolean allFiles() { return Environment.isExternalStorageManager(); }
+    private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+    private boolean someFiles() { return Build.VERSION.SDK_INT >= 33 ? has(Manifest.permission.READ_MEDIA_IMAGES) || has(Manifest.permission.READ_MEDIA_VIDEO) : has(Manifest.permission.READ_EXTERNAL_STORAGE); }
+    private int caps() { return MIC | EXPORT | IMPORT | VIB | SHARE | WEB | MEDIA | PHONE | (torch != null ? TORCH : 0) | (allFiles() ? 0 : someFiles() ? PART : LOCKED); }
+    private void access() { final int c = caps(); Core.post(() -> Core.caps(c)); volumes(); }
+
+    private void volumes() {
+        final boolean any = allFiles() || someFiles();
+        final String[] now = new String[5];
+        if (any) for (StorageVolume v : ((StorageManager) getSystemService(STORAGE_SERVICE)).getStorageVolumes()) {
+            final File d = v.getDirectory();
+            if (d == null || !(Environment.MEDIA_MOUNTED.equals(v.getState()) || Environment.MEDIA_MOUNTED_READ_ONLY.equals(v.getState()))) continue;
+            if (!v.isPrimary() && !allFiles()) continue;
+            now[v.isPrimary() ? 4 : v.getDescription(this).toLowerCase(Locale.ROOT).contains("usb") ? 3 : 2] = d.getPath();
+        }
+        for (int v = 2; v < 5; v++) { final int k = v; final String p = now[v]; Core.post(() -> { if (p == null) { if (roots[k] != null) { roots[k] = null; Core.gone(k); } } else if (!p.equals(roots[k])) { if (roots[k] != null) Core.gone(k); roots[k] = p; Core.root(k, Core.b(p)); } }); if (p != null) look(v, p); }
+    }
+    /** only used on the DottiOS thread */
+    private static final String[] roots = new String[5];
+    private final boolean[] waiting = new boolean[5];
+
+    /** looks through one place in the background and hands the result to DottiOS */
+    private void look(int v, String p) {
+        synchronized (waiting) { if (waiting[v]) return; waiting[v] = true; }
+        final boolean first = v == 4 && !seen4;
+        if (v == 4) seen4 = true;
+        scan.execute(() -> {
+            if (first) { Core.post(() -> Core.scanning(1)); final int g = Core.gen(); final long f = Core.look(Core.b(p), 1); Core.post(() -> Core.merge(v, f, g, 0)); }
+            synchronized (waiting) { waiting[v] = false; }
+            final int g = Core.gen();
+            final long f = Core.look(Core.b(p), 0);
+            Core.post(() -> { final boolean ok = p.equals(roots[v]) && Core.merge(v, f, g, 1) != 0; if (first) Core.scanning(0); if (!ok && p.equals(roots[v])) main.postDelayed(again, 1500); });
+        });
+    }
+    private final Runnable again = () -> { if (!isDestroyed() && (allFiles() || someFiles())) volumes(); };
+    private final ContentObserver watch = new ContentObserver(main) { @Override public void onChange(boolean self) { main.removeCallbacks(again); main.postDelayed(again, 1200); } };
+    private final StorageManager.StorageVolumeCallback disks = new StorageManager.StorageVolumeCallback() { @Override public void onStateChanged(StorageVolume v) { main.removeCallbacks(again); main.postDelayed(again, 700); } };
+
+    /* ---------- what DottiOS asks for ---------- */
+    void op(int op, int a, int b, String s) {
+        switch (op) {
+            case 3: work.execute(() -> copy(b, s)); break;
+            case 4: pics.execute(() -> { int[] p = null; try { p = Pictures.decode(s, b, 720 * 1700); } catch (Throwable e) { Log.i("DottiOS", "no picture from a file: " + e.getClass().getSimpleName()); } final int[] q = p; Core.post(() -> Core.pic(a, b, q)); }); break;
+            case 7: main.post(() -> Media.open(this, s, b != 0)); break;
+            case 8: main.post(() -> Media.play(this, a != 0)); break;
+            case 9: main.post(() -> Media.seek(a)); break;
+            case 10: main.post(Media::close); break;
+            case 11: main.post(() -> Media.mute(a != 0)); break;
+            case 21: main.post(() -> Media.speed(a / 100f)); break;
+            case 15: main.post(() -> html(a, b, s)); break;
+            case 16: main.post(() -> htmlBox(a, s)); break;
+            case 17: if (s.startsWith("https://") || s.startsWith("http://")) main.post(() -> go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true)); break;
+            case 20: main.post(() -> share(a, s)); break;
+            case 23: main.post(() -> permission(a)); break;
+            case 24: main.post(() -> { final File f = new File(s); go(new Intent(Intent.ACTION_VIEW).setDataAndType(Shared.give(f), Shared.type(f.getName())).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), true); }); break;
+            case 100: { final Vibrator v = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (v != null) v.vibrate(VibrationEffect.createOneShot(Math.max(1, a), VibrationEffect.DEFAULT_AMPLITUDE)); break; }
+            case 101: MediaScannerConnection.scanFile(this, new String[]{s}, null, null); break;
+            case 102: main.post(() -> pick(a)); break;
+            case 103: main.post(() -> { if (a != 0 && !has(Manifest.permission.RECORD_AUDIO)) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, ASK_MIC); else mic(a != 0); }); break;
+            case 104: try { if (torch != null) ((CameraManager) getSystemService(CAMERA_SERVICE)).setTorchMode(torch, a != 0); } catch (Exception ignored) { } break;
+            default: Log.w("DottiOS", "unknown request " + op);
+        }
+    }
+
+    private void go(Intent i, boolean tell) { try { startActivity(i); } catch (Exception e) { if (tell) Core.post(() -> Core.say(6, 0)); } }
+
+    private void share(int node, String s) {
+        final Intent i = new Intent(Intent.ACTION_SEND);
+        if (node > 0) { final File f = new File(s); i.setType(Shared.type(f.getName())); final Uri u = Shared.give(f); i.putExtra(Intent.EXTRA_STREAM, u); i.setClipData(android.content.ClipData.newRawUri("", u)); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION); }
+        else i.setType("text/plain").putExtra(Intent.EXTRA_TEXT, s);
+        go(Intent.createChooser(i, null).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), true);
+    }
+
+    private void permission(int k) {
+        final Uri me = Uri.parse("package:" + getPackageName());
+        if (k == 2) {
+            final RoleManager r = (RoleManager) getSystemService(ROLE_SERVICE);
+            if (r != null && r.isRoleAvailable(RoleManager.ROLE_HOME) && !r.isRoleHeld(RoleManager.ROLE_HOME)) try { startActivityForResult(r.createRequestRoleIntent(RoleManager.ROLE_HOME), HOME); return; } catch (Exception ignored) { }
+            go(new Intent(Settings.ACTION_HOME_SETTINGS), true);
+            return;
+        }
+        if (allFiles()) { go(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, me), true); return; }
+        askMedia = !someFiles();
+        try { startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, me)); } catch (Exception e) { go(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), true); }
+    }
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) { if (code == ASK_MEDIA) access(); if (code == ASK_MIC) { if (has(Manifest.permission.RECORD_AUDIO)) mic(true); else Core.post(() -> Core.mic(null, 0)); } }
+
+    /** copies one real file. The new file appears under its name only when it is complete, and nothing is ever replaced */
+    private void copy(int node, String s) {
+        final int k = s.indexOf('\n');
+        final File from = new File(s.substring(0, k)), to = new File(s.substring(k + 1)), part = new File(to.getPath() + ".part");
+        boolean ok = false;
+        if (!to.exists()) try {
+            try (FileChannel i = new FileInputStream(from).getChannel(); FileOutputStream fo = new FileOutputStream(part); FileChannel o = fo.getChannel()) { final long n = i.size(); long at = 0; while (at < n) { final long q = i.transferTo(at, Math.min(n - at, 8 << 20), o); if (q <= 0) break; at += q; } fo.getFD().sync(); ok = at == n; }
+            part.setLastModified(from.lastModified()); ok = ok && !to.exists() && part.renameTo(to);
+        } catch (Exception e) { ok = false; }
+        if (!ok) part.delete(); else MediaScannerConnection.scanFile(this, new String[]{to.getPath()}, null, null);
+        final boolean r = ok; final long n = to.length();
+        Core.post(() -> Core.done(node, r ? 1 : 0, n));
+    }
+
+    /* ---------- video layer, saved web pages ---------- */
+    void video(boolean on) { main.post(() -> movie.setVisibility(on ? View.VISIBLE : View.INVISIBLE)); }
+    private void fit() { if (Media.vw <= 0 || movie.getWidth() == 0) return; final float w = movie.getWidth(), h = movie.getHeight(), k = Math.min(w / Media.vw, h / Media.vh); final Matrix m = new Matrix(); m.setScale(Media.vw * k / w, Media.vh * k / h, w / 2, h / 2); movie.setTransform(m); }
+    private void html(int node, int find, String s) {
+        if (find != 0) { if (page != null) page.findAllAsync(s); return; }
+        if (page == null) { page = new WebView(this); page.getSettings().setJavaScriptEnabled(false); page.getSettings().setBlockNetworkLoads(true); page.getSettings().setAllowFileAccess(true); page.setVisibility(View.GONE); box.addView(page, new FrameLayout.LayoutParams(1, 1)); }
+        page.loadUrl(Uri.fromFile(new File(s)).toString());
+    }
+    private void htmlBox(int on, String s) {
+        if (page == null) return;
+        if (on == 0) { page.setVisibility(View.GONE); return; }
+        final String[] q = s.trim().split(" ");
+        final float k = view.getWidth() / (float) bw;
+        final FrameLayout.LayoutParams l = new FrameLayout.LayoutParams((int) (Integer.parseInt(q[2]) * k), (int) (Integer.parseInt(q[3]) * k));
+        l.leftMargin = (int) (Integer.parseInt(q[0]) * k); l.topMargin = (int) (Integer.parseInt(q[1]) * k);
+        page.setLayoutParams(l); page.setVisibility(View.VISIBLE);
+    }
+
+    /* ---------- the microphone ---------- */
+    private volatile Thread ear;
+    private void mic(boolean on) {
+        if (!on) { ear = null; return; }
+        if (ear != null) return;
+        final Thread t = new Thread(() -> {
+            AudioRecord r = null;
+            try {
+                final int n = Math.max(4096, AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT));
+                r = new AudioRecord(MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, n * 2);
+                r.startRecording();
+                if (r.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) throw new IllegalStateException();
+                while (ear == Thread.currentThread()) { final short[] a = new short[2048]; final int k = r.read(a, 0, a.length); if (k <= 0) break; Core.post(() -> Core.mic(a, k)); }
+            } catch (SecurityException | IllegalStateException | IllegalArgumentException e) { Core.post(() -> Core.mic(null, 0)); }
+            finally { if (r != null) r.release(); }
+        }, "mic");
+        ear = t; t.start();
+    }
+
+    /* ---------- Android's own file picker, for icons, themes and backups ---------- */
+    private void pick(int kind) {
+        pickKind = kind;
+        try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType(kind == 1 ? "image/*" : "*/*").addCategory(Intent.CATEGORY_OPENABLE), PICK); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); }
+    }
+    @Override protected void onActivityResult(int req, int res, Intent d) {
+        if (req != PICK || res != RESULT_OK || d == null || d.getData() == null) return;
+        final Uri u = d.getData(); final int kind = pickKind;
+        work.execute(() -> {
+            String name = "Import";
+            try (android.database.Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) name = c.getString(0).replaceAll("\\.[^.]*$", ""); } catch (Exception ignored) { }
+            final byte[] nm = Core.b(name.length() > 20 ? name.substring(0, 20) : name);
+            try {
+                final String t = getContentResolver().getType(u);
+                if (kind != 2 && t != null && t.startsWith("image/")) {
+                    final Bitmap m = ImageDecoder.decodeBitmap(ImageDecoder.createSource(getContentResolver(), u), (q, i, s) -> { final double k = Math.min(1, Math.min(540.0 / i.getSize().getWidth(), 1200.0 / i.getSize().getHeight())); q.setTargetSize(Math.max(1, (int) (i.getSize().getWidth() * k)), Math.max(1, (int) (i.getSize().getHeight() * k))); q.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE); });
+                    final int w = m.getWidth(), h = m.getHeight(); final int[] px = new int[w * h]; m.getPixels(px, 0, w, 0, 0, w, h);
+                    final byte[] o = new byte[w * h * 3]; for (int i = 0; i < px.length; i++) { o[i * 3] = (byte) (px[i] >> 16); o[i * 3 + 1] = (byte) (px[i] >> 8); o[i * 3 + 2] = (byte) px[i]; }
+                    Core.post(() -> Core.picked(1, w, h, o, nm)); return;
+                }
+                final byte[] all; try (InputStream i = getContentResolver().openInputStream(u)) { all = i.readNBytes(kind == 2 ? 24 << 20 : 60000); }
+                Core.post(() -> Core.picked(kind == 2 ? 3 : 0, 0, 0, all, nm));
+            } catch (Throwable e) { Core.post(() -> Core.picked(2, 0, 0, null, nm)); }
+        });
+    }
+
+    /* ---------- touch, keys, battery ---------- */
+    @Override public boolean onTouchEvent(MotionEvent e) {
+        if (view.getWidth() == 0) return true;
+        final float k = bw / (float) view.getWidth(); final int i = e.getActionIndex();
+        switch (e.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN: case MotionEvent.ACTION_POINTER_DOWN: if (finger >= 0) { final int o = e.findPointerIndex(finger); if (o >= 0) send(2, e.getX(o) * k, e.getY(o) * k); } finger = e.getPointerId(i); send(0, e.getX(i) * k, e.getY(i) * k); break;
+            case MotionEvent.ACTION_MOVE: { final int o = e.findPointerIndex(finger); if (o >= 0) send(1, e.getX(o) * k, e.getY(o) * k); break; }
+            case MotionEvent.ACTION_UP: case MotionEvent.ACTION_POINTER_UP: case MotionEvent.ACTION_CANCEL: if (e.getActionMasked() == MotionEvent.ACTION_CANCEL || e.getPointerId(i) == finger) { final int o = Math.max(0, e.findPointerIndex(finger)); if (finger >= 0) send(2, e.getX(o) * k, e.getY(o) * k); finger = -1; } break;
+            default:
+        }
+        return true;
+    }
+    private static void send(int t, float x, float y) { Core.post(() -> Core.touch(t, x, y)); }
+    @Override public void onBackPressed() { Core.post(() -> Core.button(5)); }
+    @Override public boolean onKeyDown(int code, KeyEvent e) {
+        final int c = code == KeyEvent.KEYCODE_DEL ? 8 : code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER ? '\n' : code == KeyEvent.KEYCODE_BACK ? 0 : e.getUnicodeChar();
+        if (c == 8 || c == '\n' || c >= 32) { Core.post(() -> Core.key(c)); return true; }
+        return super.onKeyDown(code, e);
+    }
+    private final BroadcastReceiver power = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { final float l = i.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) / (float) Math.max(1, i.getIntExtra(BatteryManager.EXTRA_SCALE, 100)); final int on = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0 ? 1 : 0; Core.post(() -> Core.battery(l, on)); } };
+}
