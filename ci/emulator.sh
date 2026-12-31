@@ -22,15 +22,18 @@ tap 180 $((H-104)) 4; shot android-page
 adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee $O/top.txt; grep -qi settings $O/top.txt; ok $? "Allow access opens Android's settings page"
 adb shell input keyevent 4; sleep 3; shot media-question
 adb shell input keyevent 4; sleep 2; adb shell am start -n $P/.Host; sleep 2; open files; shot files-refused; home
+adb shell pm grant $P android.permission.READ_MEDIA_IMAGES; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; sleep 1; adb shell am start -W -n $P/.Host; sleep 6; swipe 180 600 180 250; open files; shot photos-only; home; open pics; sleep 2; shot photos-only-pics; home
 adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 9; swipe 180 600 180 250; shot home
 open pics; sleep 4; shot pics; tap 180 131 3; shot albums; tap 97 240 2; shot album; tap 72 190 3; shot photo; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; tap 72 131 2
 # a new photo has to show up by itself
 adb push /tmp/ph/Pictures/Instagram/insta.jpg $S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell touch $S/DCIM/Camera/20270101_090000.jpg; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell content call --method scan_file --uri content://media --arg /storage/emulated/0/DCIM/Camera/20270101_090000.jpg > /dev/null 2>&1; sleep 8; shot new-photo; home
-open files; shot files; home; open holiday; shot text; tap 34 62 1; tap 34 62 1; shot download
+open files; shot files; home; open holiday; shot download
 # delete a file the way a person does: it must ask, and it must go to the bin
 adb shell ls $S/Download | tee $O/download-before.txt
 tap 318 235 1; shot selected; tap 318 $((H-60)) 1; shot asks; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "nothing is deleted before the yes"
 tap 270 $((H-70)) 2; shot deleted; adb shell ls $S/DottiOS/Trash/holiday.txt > /dev/null; ok $? "deleted file is in the bin"
+home; open files; adb shell input keyevent 4; sleep 1; shot files-home; tap 300 548 2; shot bin; tap 150 169 1; tap 95 $((H-54)) 2; shot restored; adb shell ls $S/Download/holiday.txt > /dev/null; ok $? "and can be put back"
+adb shell find $S/DCIM $S/Pictures -type f | sort | md5sum > /tmp/after.txt; adb shell find $S/DCIM $S/Pictures -name '*.jpg' | wc -l | tee -a $O/checks.txt
 home; open video; sleep 2; shot videos; tap 180 160 6; shot video-playing; tap 180 300 1; shot video-controls; adb shell input keyevent 4; sleep 1; home
 open music; tap 180 200 4; shot music; home; open settings; shot settings; home
 # data has to survive an update
@@ -38,6 +41,8 @@ open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home;
 adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
+adb shell cmd role add-role-holder android.app.role.HOME $P; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
+adb shell cmd role add-role-holder android.app.role.HOME com.google.android.apps.nexuslauncher; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 2
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
 ! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
 adb shell pidof $P > /dev/null; ok $? "still running at the end"
