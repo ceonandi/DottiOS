@@ -199,7 +199,7 @@ static void pg_glass(float *yy){ float y=*yy; static const char *M[3]={"Off","Ma
     if(q) h_glretry();
 #endif
     relook(); } y+=62;
-  if(!glassCan()) { tfit(38,y+4,13.5f,0,cSub,0,304,"The graphics chip cannot draw glass here, so panels stay solid."); y+=26; }
+  if(!glassCan()) { tfit(38,y+4,13.5f,0,cSub,0,304,"Too slow for glass here, so panels are solid"); y+=26; }
   if(row(&y,"Reduce transparency","Solid panels everywhere",sv.x.y.grm)){ sv.x.y.grm=!sv.x.y.grm; relook(); }
   static const char *N[6]={"Transparency","Refraction","Blur","Tint","Glint","Motion"}; static const float D[6]={.62f,.62f,.16f,.30f,.62f,.6f}; for(int i=0;i<6;i++){ if(sv.x.y.gl==1&&(i==1||i==4)) continue; int v0=sv.x.y.gset[i]; head(&y,N[i]); float v=slider(y,v0?(v0-1)/100.f:D[i],80+i); if(v>=0){ sv.x.y.gset[i]=1+(int)(v*100); changed(); } y+=60; }
 #ifdef PHONEAPP

@@ -1105,7 +1105,7 @@ static const char *const LS[NLANG][3]={
 {"Glint","Csillogás","Glanz"},
 {"Motion","Mozgás","Bewegung"},
 {"Drag me","Húzz arrébb","Zieh mich"},
-{"The graphics chip cannot draw glass here, so panels stay solid.","A grafikus chip itt nem tud üveget rajzolni, ezért a felületek tömörek.","Der Grafikchip kann hier kein Glas zeichnen, die Flächen bleiben fest."},
+{"Too slow for glass here, so panels are solid","Az üveg itt túl lassú, ezért tömör a felület","Glas ist hier zu langsam, daher feste Flächen"},
 {"One frame takes","Egy kép kirajzolása","Ein Bild braucht"},
 {"simplest","legegyszerűbb","am einfachsten"},
 {"simple","egyszerű","einfach"},
