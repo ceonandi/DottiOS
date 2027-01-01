@@ -1,0 +1,68 @@
+19:17:11 welcome
+19:17:27 why
+19:17:31 android-page
+19:17:35 media-question
+19:17:46 files-refused
+19:18:09 photos-only
+19:18:20 photos-only-pics
+19:18:37 home
+19:18:48 pics
+19:18:52 albums
+19:18:54 album
+19:18:57 photo
+19:19:11 new-photo
+19:19:20 files
+19:19:30 download
+19:19:31 selected
+19:19:32 asks
+19:19:35 deleted
+19:19:46 files-home
+19:19:48 bin
+19:19:52 restored
+19:20:03 videos
+19:20:09 video-playing
+19:20:11 video-controls
+19:20:26 music
+19:20:36 settings
+19:22:11 home-edit
+19:22:13 home-edited
+19:22:51 pin-removed
+19:23:31 backup
+19:24:45 backup-restored
+19:25:32 backup-broken
+19:25:51 woken
+19:26:06 call-incoming
+19:26:15 call-active
+  mCallAudioManager:
+    CallAudioModeStateMachine:
+      Looper (CallAudioModeStateMachine, tid 198) {9907ed9}
+    CallAudioRouteStateMachine:
+      Current state: ActiveSpeakerRoute
+        Looper (com.android.server.telecom.CallAudioRouteStateMachine, tid 197) {e02509e}
+      [ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS} supportsExternal? false supportsSelfMg?false]
+      [[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: ***]
+      19:26:01.934 - AUDIO_ROUTE (Leaving state QuiescentSpeakerRoute):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->CAMSM.pM_2002->CARSM.pM_SWITCH_FOCUS(cap/cast)@E-E-AWQ
+      19:26:01.934 - AUDIO_ROUTE (Entering state ActiveSpeakerRoute):(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->CAMSM.pM_2002->CARSM.pM_SWITCH_FOCUS(cap/cast)@E-E-AWQ
+      19:26:01.934 - AUDIO_ROUTE_SPEAKER:(...->CS.crCo->H.CS.crCo->H.CS.crCo.pICR)->CSW.hCCC->ICFG.sF->ICFG.sF->ICFG.sF->CILH.sL->CILH.oQC->BCF.gBS->BCF.gBS->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->ICFG.sF->CAMSM.pM_2002->CARSM.pM_SWITCH_FOCUS(cap/cast)@E-E-AWQ
+19:26:21 call-ear
+19:26:25 call-keys
+19:26:32 call-pill
+19:26:45 call-ended
+19:27:12 call-held
+19:28:16 call-hu
+19:28:51 alarm-hu
+19:29:58 call-de
+19:30:35 alarm-de
+19:32:05 page-wallpaper-and-colours
+19:32:34 page-icons
+19:33:03 page-liquid-glass
+19:33:31 page-display
+19:34:05 page-notifications
+19:34:34 page-control-centre
+19:35:28 old-start
+19:35:34 old-notes
+19:35:39 old-note
+19:35:44 old-0.6
+19:36:14 new-0.7
+19:36:20 new-0.7-notes
+19:36:38 new-0.7-navigation

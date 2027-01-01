@@ -1,0 +1,48 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{4e2b59b u0 com.ceonandi.dottios/.Ring}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    baseDir=/data/app/~~_Z12gmrFxTM4s7e83bUH3Q==/com.ceonandi.dottios-eOquiABh0Gu9QY3pL1bbGg==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{58f44f0 9480:com.ceonandi.dottios/u0a192}
+    mAllowWhileInUsePermissionInFgsReason=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10192
+    allowStartForeground=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.ceonandi.dottios; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.ceonandi.dottios/.Ring (has extras) }; code:ALARM_MANAGER_ALARM_CLOCK; tempAllowListReason:<b1b907f ring/u0,reasonCode:ALARM_MANAGER_ALARM_CLOCK,duration:10000,callingUid:10192>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7 types=00000002 foregroundNoti=Notification(channel=alarm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0xe2 color=0x00000000 category=alarm actions=2 vis=PUBLIC)
+    createTime=-9s835ms startingBgTimeout=--
+    lastActivity=-9s834ms restartTime=-9s834ms createdFromFg=false
+    startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+ startCommandResult=3
+    Delivered Starts:
+    #0 id=1 dur=-9s833ms dxc=1
+      intent=Intent { cmp=com.ceonandi.dottios/.Ring (has extras) }
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{55dc4a7 u0 com.ceonandi.dottios/.Ring}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    baseDir=/data/app/~~_Z12gmrFxTM4s7e83bUH3Q==/com.ceonandi.dottios-eOquiABh0Gu9QY3pL1bbGg==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{87506b6 10042:com.ceonandi.dottios/u0a192}
+    mAllowWhileInUsePermissionInFgsReason=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10192
+    allowStartForeground=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.ceonandi.dottios; callingUid: 10192; uidState: RCVR; uidBFSL: n/a; intent: Intent { cmp=com.ceonandi.dottios/.Ring (has extras) }; code:ALARM_MANAGER_ALARM_CLOCK; tempAllowListReason:<25f86cb ring/u0,reasonCode:ALARM_MANAGER_ALARM_CLOCK,duration:10000,callingUid:10192>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7 types=00000002 foregroundNoti=Notification(channel=alarm shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0xe2 color=0x00000000 category=alarm actions=2 vis=PUBLIC)
+    createTime=-10s394ms startingBgTimeout=--
+    lastActivity=-10s393ms restartTime=-10s393ms createdFromFg=false
+    startRequested=true delayedStop=false stopIfKilled=true callStart=true lastStartId=1
+ startCommandResult=3
+    Delivered Starts:
+    #0 id=1 dur=-10s393ms dxc=1
+      intent=Intent { cmp=com.ceonandi.dottios/.Ring (has extras) }
