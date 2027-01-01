@@ -3,10 +3,10 @@
 # as part of the system and as the home screen. Nothing else in the image is changed. It only makes a file: it never touches a phone.
 set -euxo pipefail
 # The A13 is sold with 32-bit Android on a 64-bit kernel, some builds may differ, so both kinds are made. DottiOS tells which one a phone needs.
-BITS=$1; case $BITS in 32) KIND=arm32_binder64-ab-vanilla;; 64) KIND=arm64-ab-vanilla;; esac
-TAG=${TAG:-ci-20250415}; REPO=TrebleDroid/treble_experimentations; mkdir -p out m
+BITS=$1; case $BITS in 32) KIND=arm32_binder64;; 64) KIND=arm64;; esac
+TAG=${TAG:-ci-20250617}; REPO=TrebleDroid/treble_experimentations; mkdir -p out m
 gh api repos/$REPO/releases/tags/$TAG --jq '.assets[]|.name+" "+(.size|tostring)' | tee out/base-files.txt
-N=$(gh api repos/$REPO/releases/tags/$TAG --jq '.assets[].name' | grep -E -- "td-$KIND\.img\.xz$" | head -1); [ -n "$N" ]
+N=$(gh api repos/$REPO/releases/tags/$TAG --jq '.assets[].name' | grep -E -- "td-$KIND(-ab)?-vanilla\.img\.xz$" | head -1); [ -n "$N" ]
 gh release download $TAG -R $REPO -p "$N" -O base.img.xz --clobber; sha256sum base.img.xz | tee -a out/base-sha256.txt; echo "$REPO $TAG $N" | tee -a out/base.txt
 xz -dT0 base.img.xz; file base.img | tee -a out/base.txt
 if file base.img | grep -qi sparse; then simg2img base.img raw.img; mv raw.img base.img; fi
@@ -29,5 +29,5 @@ sudo sh -c "sed -i '/^exit 0\$/d' $S; printf '\n# DottiOS\nsh /system/bin/dottio
 sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added-$BITS.txt
 sudo cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
 sudo umount m; e2fsck -fy base.img || [ $? -le 1 ]; resize2fs -M base.img; e2fsck -fn base.img
-truncate -s %4096 base.img; mv base.img DottiOS-0.5-A13-system-${BITS}bit.img; ls -l DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/image.txt; sha256sum DottiOS-0.5-A13-system-${BITS}bit.img | tee -a out/sha256.txt
-xz -T0 -6 DottiOS-0.5-A13-system-${BITS}bit.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.5-A13-system-${BITS}bit.img.xz) -lt 2000000000 ]
+truncate -s %4096 base.img; mv base.img DottiOS-0.6-A13-system-${BITS}bit.img; ls -l DottiOS-0.6-A13-system-${BITS}bit.img | tee -a out/image.txt; sha256sum DottiOS-0.6-A13-system-${BITS}bit.img | tee -a out/sha256.txt
+xz -T0 -6 DottiOS-0.6-A13-system-${BITS}bit.img; ls -l *.xz | tee -a out/image.txt; [ $(stat -c %s DottiOS-0.6-A13-system-${BITS}bit.img.xz) -lt 2000000000 ]

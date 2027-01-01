@@ -45,4 +45,4 @@ jobs:
           echo "Run ${{ github.run_number }}, result so far: ${{ job.status }}" > README.md; git add -A; git commit -qm "A13 run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" a13-results
       - name: Publish as a test version
-        run: gh release create "a13-0.5.${{ github.run_number }}" DottiOS-0.5-A13-system-32bit.img.xz DottiOS-0.5-A13-system-64bit.img.xz out/sha256.txt out/base.txt --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --latest=false --title "DottiOS 0.5 for Galaxy A13 SM-A135F (test ${{ github.run_number }})" --notes-file a13/notes.md
+        run: gh release create "a13-0.6.${{ github.run_number }}" DottiOS-0.6-A13-system-32bit.img.xz DottiOS-0.6-A13-system-64bit.img.xz out/sha256.txt out/base.txt --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --latest=false --title "DottiOS 0.5 for Galaxy A13 SM-A135F (test ${{ github.run_number }})" --notes-file a13/notes.md

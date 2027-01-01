@@ -6,7 +6,7 @@ Magyarul, EFS-mentéssel: [UTMUTATO-HU.md](UTMUTATO-HU.md)
 
 ## What it is
 
-Open-source Android 15 (AOSP, built by [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations)) with DottiOS inside it: as a system app, as the home screen, and with its own start animation. The apps, notifications, alarms and settings are the same as in the Android app. Samsung's own part of the phone, with the drivers, stays where it is.
+Open-source Android 16 (AOSP, built by [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations)) with DottiOS inside it: as a system app, as the home screen, and with its own start animation. The apps, notifications, alarms and settings are the same as in the Android app. Samsung's own part of the phone, with the drivers, stays where it is.
 
 It has no Google Play. Banking apps and Google Wallet usually refuse to work on an unlocked phone.
 
@@ -20,7 +20,7 @@ It has no Google Play. Banking apps and Google Wallet usually refuse to work on 
 
 ## 32-bit or 64-bit
 
-There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F, so if DottiOS says 64-bit, first make sure that the same line also says SM-A135F. The Android version on the phone must not be newer than 15.
+There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F, so if DottiOS says 64-bit, first make sure that the same line also says SM-A135F. The Android version on the phone must not be newer than 16.
 
 ## Before you start
 
@@ -43,7 +43,7 @@ There are two files. In DottiOS on your phone, open Settings, This phone, Update
 2. In Odin, flash the recovery (and the matching vbmeta) in the AP field, with Auto Reboot off. Then go straight into recovery: Volume up and Power, cable plugged in.
 3. In TWRP: **Backup**, and copy the backup to an SD card or PC.
 4. Wipe, Format Data, type yes. Reboot to recovery.
-5. Unpack the right `DottiOS-0.5-A13-system-…bit.img.xz` on the PC (7-Zip) and copy the `.img` to the SD card. Check its SHA-256 against `sha256.txt`.
+5. Unpack the right `DottiOS-0.6-A13-system-…bit.img.xz` on the PC (7-Zip) and copy the `.img` to the SD card. Check its SHA-256 against `sha256.txt`.
 6. Install, Install Image, pick the file, choose **System Image**, swipe.
 7. Many guides for this phone also flash Samsung's "multidisabler" so that the phone does not put its own software back.
 8. Wipe Dalvik and Cache, then Reboot, System. The first start can take 10 minutes.
