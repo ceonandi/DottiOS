@@ -1,0 +1,77 @@
+19:17:42 welcome
+19:17:59 why
+19:18:04 android-page
+19:18:08 media-question
+19:18:19 files-refused
+19:18:43 photos-only
+19:18:54 photos-only-pics
+19:19:11 home
+19:19:22 pics
+19:19:26 albums
+19:19:28 album
+19:19:31 photo
+19:19:45 new-photo
+19:19:54 files
+19:20:04 download
+19:20:05 selected
+19:20:06 asks
+19:20:08 deleted
+19:20:20 files-home
+19:20:22 bin
+19:20:26 restored
+19:20:37 videos
+19:20:43 video-playing
+19:20:45 video-controls
+19:21:01 music
+19:21:10 settings
+19:22:46 home-edit
+19:22:48 home-edited
+19:23:21 pin-removed
+19:24:01 backup
+19:25:15 backup-restored
+19:26:03 backup-broken
+19:26:22 woken
+19:26:37 call-incoming
+19:26:46 call-active
+  mCallAudioManager:
+    CallAudioModeStateMachine:
+      Looper (CallAudioModeStateMachine, tid 228) {cd2a4db}
+    mCallAudioRouteAdapter:
+      [ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS} supportsExternal? false supportsSelfMg?false]
+    CallAudioWatchdog:
+      Audio sessions Sessions:
+      [[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: *** SC Restrictions: [ ]]
+    	[✅]: availableRoutesNeverUpdatedAfterSetSystemAudioState available_routes_never_updated_after_set_system_audio_state
+    	[✅]: cacheCallAudioCallbacks                             cache_call_audio_callbacks
+    	[✅]: callAudioCommunicationDeviceRefactor                call_audio_communication_device_refactor
+    	[❌]: callAudioRoutingPerformanceImprovemenent            call_audio_routing_performance_improvemenent
+    	[❌]: checkDeviceTypeOnRouteChange                        check_device_type_on_route_change
+    	[✅]: clearCommunicationDeviceAfterAudioOpsComplete       clear_communication_device_after_audio_ops_complete
+    	[✅]: earlyUpdateInternalCallAudioState                   early_update_internal_call_audio_state
+    	[✅]: enableCallAudioWatchdog                             enable_call_audio_watchdog
+    	[✅]: ensureAudioModeUpdatesOnForegroundCallChange        ensure_audio_mode_updates_on_foreground_call_change
+    	[✅]: fixAudioFlickerForOutgoingCalls                     fix_audio_flicker_for_outgoing_calls
+    	[✅]: fixUserRequestBaselineRouteVideoCall                fix_user_request_baseline_route_video_call
+    	[✅]: ignoreAutoRouteToWatchDevice                        ignore_auto_route_to_watch_device
+19:26:52 call-ear
+19:26:57 call-keys
+19:27:04 call-pill
+19:27:17 call-ended
+19:27:48 call-held
+19:28:52 call-hu
+19:29:28 alarm-hu
+19:30:35 call-de
+19:31:12 alarm-de
+19:32:41 page-wallpaper-and-colours
+19:33:11 page-icons
+19:33:40 page-liquid-glass
+19:34:09 page-display
+19:34:43 page-notifications
+19:35:11 page-control-centre
+19:36:06 old-start
+19:36:13 old-notes
+19:36:17 old-note
+19:36:22 old-0.6
+19:36:51 new-0.7
+19:36:59 new-0.7-notes
+19:37:16 new-0.7-navigation

@@ -1,0 +1,49 @@
+ok    sample files copied
+ok    installs
+ok    Allow access opens Android's settings page
+ok    nothing is deleted before the yes
+ok    deleted file is in the bin
+ok    and can be put back
+21
+ok    the home screen can be edited and left again
+ok    a backup is a whole file with the phone's choices in it
+ok    notes from the backup are back
+ok    and what was written later is gone
+ok    a broken backup changes nothing
+ok    after the screen was off there is one lock screen
+ok    and one swipe opens it
+ok    an incoming call can be declined
+ok    and answered
+01-01 19:26:31.684  7115  7115 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 19:26:40.943  7115  7115 I DottiOS : call: state 4
+      this emulator only has a speaker for calls, so the proximity sensor cannot be tried here
+ok    the green pill in DottiOS leads back to the call
+ok    and it can be ended
+01-01 19:26:31.605  7115  7115 I DottiOS : call: added, state 2, can hold false
+01-01 19:26:31.684  7115  7115 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 19:26:40.943  7115  7115 I DottiOS : call: state 4
+01-01 19:27:12.168  7115  7115 I DottiOS : call: state 10
+01-01 19:27:12.177  7115  7115 I DottiOS : call: state 7
+01-01 19:27:12.177  7115  7115 I DottiOS : call: removed, cause 2
+01-01 19:27:12.505  7115  7115 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 19:27:14.257  7115  7115 I DottiOS : call: service gone, calls 0
+ok    then the call page is gone
+01-01 19:27:12.177  7115  7115 I DottiOS : call: state 7
+01-01 19:27:12.177  7115  7115 I DottiOS : call: removed, cause 2
+01-01 19:27:12.505  7115  7115 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 19:27:14.257  7115  7115 I DottiOS : call: service gone, calls 0
+01-01 19:27:22.020  7115  7115 I DottiOS : call: added, state 2, can hold false
+01-01 19:27:22.038  7115  7115 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 19:27:29.119  7115  7115 I DottiOS : call: state 4
+01-01 19:27:43.462  7115  7115 I DottiOS : call: state 3
+ok    a call can be held
+ok    and taken up again
+ok    the call screen speaks hu
+ok    the alarm speaks hu
+ok    the call screen speaks de
+ok    the alarm speaks de
+ok    0.6 installed again
+ok    0.7 installs over 0.6
+ok    a note from 0.6 is still there
+ok    no crash in the whole run
+ok    still running at the end

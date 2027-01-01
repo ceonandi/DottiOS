@@ -1,0 +1,1 @@
+    topResumedActivity=ActivityRecord{223606590 u0 com.android.settings/.spa.SpaActivity t8}
