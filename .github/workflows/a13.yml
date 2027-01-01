@@ -32,10 +32,12 @@ jobs:
         run: bash a13/build.sh 32 2>&1 | tee build.log
         shell: bash -eo pipefail {0}
       - name: Emulator
+        if: ${{ !contains(github.event.head_commit.message, '[tested]') }}      # only when the same files have just passed
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - name: Start an emulator with the same files
+        if: ${{ !contains(github.event.head_commit.message, '[tested]') }}      # only when the same files have just passed
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -46,7 +48,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -writable-system
           script: sh a13/test.sh
       - name: Keep the results
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[tested]') }}
         run: |
           mkdir -p out; cp build.log app-version.txt out/ 2>/dev/null || true; cd out; git init -q -b a13-results; git config user.name "DottiOS build"; git config user.email "actions@users.noreply.github.com"
           echo "Run ${{ github.run_number }}, result so far: ${{ job.status }}" > README.md; git add -A; git commit -qm "A13 run ${{ github.run_number }}"
@@ -55,4 +57,8 @@ jobs:
         run: |
           R=$(cut -d' ' -f1 app-run.txt); for i in $(seq 1 150); do S=$(gh run view $R -R ${{ github.repository }} --json status,conclusion -q '.status+" "+.conclusion'); echo "$S"; case "$S" in completed*) break;; esac; sleep 30; done; [ "$S" = "completed success" ]
       - name: Publish as a test version
-        run: V=$(sed 's/^v//; s/\.[0-9]*$//' app-version.txt); gh release create "a13-$V.${{ github.run_number }}" DottiOS-$V-A13-system-32bit.img.xz out/sha256.txt out/base.txt --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --latest=false --title "DottiOS $V for Galaxy A13 SM-A135F (test ${{ github.run_number }})" --notes-file a13/notes.md
+        # the tag goes on main: on an older commit GitHub refuses it when a workflow has changed since
+        run: |
+          gh release download "$(cat app-version.txt)" -R ${{ github.repository }} -p DottiOS.apk -O released.apk --clobber; cmp released.apk DottiOS.apk      # the image holds exactly the app that was released
+          V=$(sed 's/^v//; s/\.[0-9]*$//' app-version.txt); { cat a13/notes.md; printf '\nSHA-256 of the unpacked .img file:\n\n```\n'; cat out/sha256.txt; printf '```\n'; } > notes.txt
+          gh release create "a13-$V.${{ github.run_number }}" DottiOS-$V-A13-system-32bit.img.xz out/sha256.txt out/base.txt --repo ${{ github.repository }} --target main --prerelease --latest=false --title "DottiOS $V for Galaxy A13 SM-A135F (test ${{ github.run_number }})" --notes-file notes.txt
