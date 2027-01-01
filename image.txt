@@ -1,0 +1,2 @@
+-rw-r--r-- 1 runner runner 1413095424 Jan  1 19:46 DottiOS-0.7-A13-system-32bit.img
+-rw-r--r-- 1 runner runner 554813820 Jan  1 19:46 DottiOS-0.7-A13-system-32bit.img.xz

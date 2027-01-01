@@ -1,0 +1,17 @@
+ok    system can be written in the emulator
+ok    Android starts with the older DottiOS inside
+      versionName=0.6.24
+ok    a note is written in the older, built-in DottiOS
+ok    the new APK installs over the built-in one
+      versionName=0.7.40
+ok    and it is still part of the system
+ok    the note is still there after the APK
+ok    Android starts with the new DottiOS inside
+      versionName=0.7.40
+ok    DottiOS is a system app
+ok    its system permission is accepted
+ok    DottiOS is the home screen by itself
+ok    Android's own phone app is still there and is the phone app
+ok    the phone starts in DottiOS
+ok    the note is still there after a new image
+ok    no crash

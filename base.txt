@@ -1,0 +1,13 @@
+TrebleDroid/treble_experimentations ci-20250415 system-td-arm32_binder64-ab-vanilla.img.xz
+base.img: Linux rev 1.0 ext2 filesystem data, UUID=d5e357bb-d879-5b70-b4f2-c66a78efade3 (extents) (large files) (huge files)
+ro.system.build.fingerprint=google/treble_a64_bvS/tdgsi_a64_ab:15/BP1A.250405.007/250414:userdebug/test-keys
+ro.build.version.release=15
+ro.build.version.security_patch=2025-03-05
+ro.build.version.release=15
+ro.build.version.security_patch=2025-03-05
+m/system/product/priv-app/Dialer/Dialer.apk
+skipping map %s which requires kernel version 0x%x >= 0x%x
+Android T requires kernel 4.9.
+Android V requires kernel 4.19.
+Android U requires kernel 4.14.
+skipping map %s which requires kernel version 0x%x < 0x%x

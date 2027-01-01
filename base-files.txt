@@ -1,0 +1,4 @@
+manifest.xml 227786
+patches-for-developers.zip 573695
+system-td-arm32_binder64-ab-vanilla.img.xz 564018796
+system-td-arm64-ab-vanilla.img.xz 753229200

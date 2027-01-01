@@ -1,0 +1,24 @@
+# file: m/system/priv-app/DottiOS
+security.selinux="u:object_r:system_file:s0"
+
+# file: m/system/priv-app/DottiOS/DottiOS.apk
+security.selinux="u:object_r:system_file:s0"
+
+# file: m/system/bin/dottios-home.sh
+security.selinux="u:object_r:system_file:s0"
+
+# file: m/system/etc/permissions/privapp-permissions-dottios.xml
+security.selinux="u:object_r:system_file:s0"
+
+# file: m/system/media/bootanimation.zip
+security.selinux="u:object_r:system_file:s0"
+
+# file: m/system/bin/phh-on-boot.sh
+security.selinux="u:object_r:phhsu_exec:s0"
+
+-rwxr-xr-x+ 1 0 0         648 Jan  1 19:46 m/system/bin/dottios-home.sh
+-rwxr-xr-x+ 1 0 2000     2010 Jan  1 19:46 m/system/bin/phh-on-boot.sh
+-rw-r--r--+ 1 0 0         200 Jan  1 19:46 m/system/etc/permissions/privapp-permissions-dottios.xml
+-rw-r--r--+ 1 0 0     2418613 Jan  1 19:46 m/system/media/bootanimation.zip
+drwxr-xr-x+ 2 0 0        4096 Jan  1 19:46 m/system/priv-app/DottiOS
+-rw-r--r--+ 1 0 0    10201322 Jan  1 19:46 m/system/priv-app/DottiOS/DottiOS.apk
