@@ -14,7 +14,12 @@ State: **E** tested in an Android emulator, **D** tested with the desktop test, 
 | Motion: springs that can be caught halfway, reduced motion | D |
 | Emoji: 1,906, search in three languages, categories, recents, favourites | E, D |
 | Version written in one place | E |
-| Calls: proximity sensor, Hold only when the network allows it, three languages, buttons in the notification | E with an emulated call; real calls ? |
+| Calls: Hold only when the network allows it, three languages, buttons in the notification, a green pill at the top that leads back to the call | E with an emulated call; real calls ? |
+| Proximity sensor during calls | ? The emulator only has a speaker for calls, so it never came into play |
+| Brightness: DottiOS alone, or the whole phone once Android's permission is given | E |
+| Screenshots as full-size pictures in the phone's Screenshots folder | E, D |
+| Split screen and recent apps | D, with real touches |
+| Large and huge letters, in three languages | D |
 | Alarms: closed app, screen off, battery saver, after a restart, three languages | E |
 | Backups: no PIN, checked before restoring, old data comes back when something fails, "This phone" choices included | E, D |
 | One lock screen after the screen was off | E |
@@ -24,4 +29,4 @@ State: **E** tested in an Android emulator, **D** tested with the desktop test, 
 | Receiving SMS as the default app | – on purpose: the phone's own app stays in charge |
 | Anything on a real A13 | ? |
 
-Repairs besides these: a file name could be read after it was overwritten (`fs_uniqn`); the alarm receiver could be called by other apps; music went on aloud when headphones were pulled out and did not resume after a call; the lists of notifications and shared files grew without end; a cancelled widget left a number behind; "Done" at the top of the screen was taken for a swipe.
+Repairs besides these: a file name could be read after it was overwritten (`fs_uniqn`); the alarm receiver could be called by other apps; music went on aloud when headphones were pulled out and did not resume after a call; the lists of notifications and shared files grew without end; a cancelled widget left a number behind; "Done" at the top of the screen was taken for a swipe; a shared text or a dialled number opened DottiOS past its PIN; a tap at the very bottom closed the app; "back" in split screen closed both halves; the brightness slider only darkened the picture; screenshots stayed inside DottiOS at half size. A random test with memory checkers pressed about 18,000 times; it found one number overflow, which is fixed.

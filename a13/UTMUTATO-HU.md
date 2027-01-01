@@ -99,6 +99,13 @@ A telefon ettől engedi elindulni a nem Samsung által aláírt rendszert. Csak 
 
 Mást ne flashelj. A bootloaderhez, a modemhez és az EFS-hez ez az útmutató sehol nem nyúl, az EFS-t csak olvassa.
 
+### Ha már fent van egy régebbi DottiOS
+
+- **Elég az APK:** a telefonon töltsd le a legújabb `DottiOS.apk`-t, és telepítsd a meglévőre. A jegyzetek és a beállítások megmaradnak.
+- **Új image** csak akkor kell, ha maga az Android-rész is változott: TWRP > Reboot > Fastboot, majd a 6. rész 4. lépése, **Format Data nélkül**.
+
+Mindkettőt emulátorban próbáltuk ki, valódi A13-on nem.
+
 ## 7. Ha nem indul el
 
 Ebben a sorrendben:
