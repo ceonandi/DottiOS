@@ -14,7 +14,7 @@ final class Reader extends View.AccessibilityDelegate {
     Reader(View v) {
         this.v = v; v.setAccessibilityDelegate(this); v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         final AccessibilityManager m = v.getContext().getSystemService(AccessibilityManager.class);
-        m.addTouchExplorationStateChangeListener(this::set); set(m.isTouchExplorationEnabled());
+        m.addTouchExplorationStateChangeListener(this::set); set(m.isTouchExplorationEnabled() || android.provider.Settings.Global.getInt(v.getContext().getContentResolver(), "dottios_reader", 0) == 1);      // the setting is for the emulator test
         v.setOnHoverListener((x, e) -> { if (!on) return false; final int i = at(e.getX(), e.getY()); if (i >= 0 && i != focus) say(i, AccessibilityEvent.TYPE_VIEW_HOVER_ENTER); return true; });
     }
     private void set(boolean b) { on = b; Core.tell(15, "2\t" + (b ? 1 : 0)); App.main.removeCallbacks(look); if (b) App.main.post(look); }

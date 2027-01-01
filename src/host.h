@@ -16,3 +16,4 @@ int a_frame(unsigned ms,int local); int a_idle(int used); int a_nrect(int **r); 
 void a_root(int v,const char *path); void a_gone(int v); int a_gen(void); int a_merge(int v,Scan *s,int gen,int last); void a_media(int st,int pos,int dur); void a_scanning(int on);
 #include "gl.h"
 void a_gl(int on); void a_glms(float ms,int q); void a_gframe(GFrame *f);
+void h_glretry(void);

@@ -37,11 +37,12 @@ static GLuint prg(const char *f){ GLuint a=shd(GL_VERTEX_SHADER,VS),b=shd(GL_FRA
 static void texs(GLuint *t,int w,int h,int lin){ glGenTextures(1,t); glBindTexture(GL_TEXTURE_2D,*t); glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA8,w,h); int f=lin?GL_LINEAR:GL_NEAREST; glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,f); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,f); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_MIRRORED_REPEAT); glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_T,GL_MIRRORED_REPEAT); }
 static void fbo(GLuint *f,GLuint t){ glGenFramebuffers(1,f); glBindFramebuffer(GL_FRAMEBUFFER,*f); glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,t,0); }
 static void gl_size(int w,int h){ if(tw_==w&&th_==h) return; if(tw_){ glDeleteTextures(GLAY,tLay); glDeleteTextures(2,tA); glDeleteTextures(5,tB); glDeleteFramebuffers(2,fA); glDeleteFramebuffers(5,fB); } tw_=w; th_=h; for(int i=0;i<GLAY;i++) texs(tLay+i,w,h,0); for(int i=0;i<2;i++){ texs(tA+i,w,h,1); fbo(fA+i,tA[i]); } for(int i=0;i<5;i++){ texs(tB+i,w>>i,h>>i,1); fbo(fB+i,tB[i]); } glFresh=1; }
-static char glMark[440]; static int glOkFr;
+static char glMark[440],glSl[440]; static int glOkFr;
 static void gl_close(void){ if(eD){ eglMakeCurrent(eD,0,0,0); if(eS) eglDestroySurface(eD,eS); if(eC) eglDestroyContext(eD,eC); } eS=0; eC=0; glUp=0; tw_=0; }
 /* returns 1 when the chip draws. Any trouble: DottiOS goes on without it, as before */
 static int gl_open(ANativeWindow *w){
-  if(glUp) return 1; if(glBad||!w) return 0; if(!glMark[0]) snprintf(glMark,sizeof glMark,"%s/gl.try",h_cache()); if(access(glMark,0)==0){ unlink(glMark); glBad=1; LOG("glass: the last start did not finish, drawing without it"); return 0; } int mf=open(glMark,O_CREAT|O_WRONLY,0600); if(mf>=0) close(mf); glOkFr=0;
+  if(glUp) return 1; if(glBad||!w) return 0; if(!glMark[0]) snprintf(glMark,sizeof glMark,"%s/gl.try",h_cache()); if(!glSl[0]) snprintf(glSl,sizeof glSl,"%s/gl.slow",h_cache()); { char b[40]={0}; int f=open(glSl,O_RDONLY); if(f>=0){ int n=(int)read(f,b,39); close(f); if(n>0&&!strcmp(b,__DATE__ __TIME__)){ glBad=1; return 0; } } }      /* this version was too slow here before */
+  if(access(glMark,0)==0){ unlink(glMark); glBad=1; LOG("glass: the last start did not finish, drawing without it"); return 0; } int mf=open(glMark,O_CREAT|O_WRONLY,0600); if(mf>=0) close(mf); glOkFr=0;
   const EGLint ca[]={EGL_RENDERABLE_TYPE,0x40,EGL_SURFACE_TYPE,GSURF,EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE},cx[]={0x3098,3,EGL_NONE}; EGLint n=0;
   if(!eD){ eD=GDISPLAY; if(!eD||!eglInitialize(eD,0,0)||!eglChooseConfig(eD,ca,&eF,1,&n)||n<1) goto bad; }
   eC=eglCreateContext(eD,eF,0,cx); if(!eC) goto bad; eS=GSURFACE(w); if(!eS||!eglMakeCurrent(eD,eS,eS,eC)) goto bad;
@@ -77,6 +78,8 @@ static int gl_draw(const GFrame *f,int video,int again){
   static const float one[3]={1,1,1},WG[3][2]={{225/256.f,165/256.f},{238/256.f,205/256.f},{205/256.f,115/256.f}}; float mul[3]={f->bright,f->bright,f->bright}; if(f->warm){ mul[1]*=WG[(f->warm-1)%3][0]; mul[2]*=WG[(f->warm-1)%3][1]; }
   int fm=video?video+1:1; if(f->n<2) copy(tLay[0],0,w,h,fm,1,mul);
   else { int s=0; copy(tLay[0],fA[0],w,h,0,1,one); for(int k=1;k<f->n;k++){ copy(tA[s],fA[!s],w,h,0,0,one); lenses(f,k,s); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); copy(tLay[k],fA[!s],w,h,0,2,one); glDisable(GL_BLEND); s=!s; } copy(tA[s],0,w,h,fm,0,mul); }
-  if(probe||(f->n>1&&glSm<4&&!again)){ if(!probe) glFinish(); glFinish(); glMs=(float)(msnow()-t0); if(f->n>1){ static float av; av=glSm?av*.7f+glMs*.3f:glMs; glSm++; if(glSm>=3&&av>GLIM*9){ glSlow=1; LOG("glass: %.0f ms a frame, too slow here",av); } if(glSm>=5&&av>GLIM&&glQ>0){ glQ--; glSm=0; LOG("glass: %.1f ms a frame, quality %d",av,glQ); } } }
+  if(probe||(f->n>1&&glSm<4&&!again)){ if(!probe) glFinish(); glFinish(); glMs=(float)(msnow()-t0); if(f->n>1){ static float av; av=glSm?av*.7f+glMs*.3f:glMs; glSm++; if(glSm>=3&&av>GLIM*9){ glSlow=1; int f=open(glSl,O_CREAT|O_TRUNC|O_WRONLY,0600); if(f>=0){ if(write(f,__DATE__ __TIME__,strlen(__DATE__ __TIME__))<0) { } close(f); } LOG("glass: %.0f ms a frame, too slow here",av); } if(glSm>=5&&av>GLIM&&glQ>0){ glQ--; glSm=0; LOG("glass: %.1f ms a frame, quality %d",av,glQ); } } }
   int ok=GSWAP; if(ok&&++glOkFr==3) unlink(glMark); return ok;
 }
+/* somebody chose glass again in Settings: give the chip another chance */
+void h_glretry(void){ if(glBad){ unlink(glSl); glBad=glSlow=0; glSm=0; glQ=3; } }

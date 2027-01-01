@@ -185,10 +185,17 @@ static void pg_ipic(float *yy){
 }
 
 /* ---------- lock screen parts ---------- */
+#ifdef PHONEAPP
+void h_glretry(void);
+#endif
 static void pg_glass(float *yy){ float y=*yy; static const char *M[3]={"Off","Matt glass","Liquid Glass"}; static float sx=180,sy=0;
   /* the live preview: straight lines, so the bending can be seen */
   { Clip c=clip(20,y,320,190); rrect(20,y,320,190,28,mix(cCard,cFg,.04f)); static const u32 K[5]={0xff6b4a,0xffd23f,0x2bb673,0x3a63f0,0xd13b66}; for(int i=0;i<13;i++) rect(28+i*25,y,8,190,K[i%5]); for(int i=0;i<4;i++) rect(20,y+22+i*46,320,4,cFg); float gy=y+95+sy; pane_x(sx-105,gy-42,210,84,38,cFg,cCard); text(sx,gy-4,19,1,cFg,1,"Liquid Glass"); tfit(sx,gy+18,13.5f,0,cFg,1,170,"Drag me"); unclip(c); static float x0,y0; if(press(sx-105,gy-42,210,84)){ In.own=O_PAINT+90; x0=sx; y0=sy; } if(ion&&In.own==O_PAINT+90){ sx=clampf(x0+In.x-In.sx,100,260); sy=clampf(y0+In.y-In.sy,-60,60); anim=1; } y+=204; }
-  int q=seg(y,3,M,2-sv.x.y.gl); if(q>=0){ sv.x.y.gl=2-q; relook(); } y+=62;
+  int q=seg(y,3,M,2-sv.x.y.gl); if(q>=0){ sv.x.y.gl=2-q;
+#ifdef PHONEAPP
+    if(q) h_glretry();
+#endif
+    relook(); } y+=62;
   if(!glassCan()) { tfit(24,y+4,13.5f,0,cSub,0,312,"The graphics chip cannot draw glass here, so panels stay solid."); y+=26; }
   if(row(&y,"Reduce transparency","Solid panels everywhere",sv.x.y.grm)){ sv.x.y.grm=!sv.x.y.grm; relook(); }
   static const char *N[6]={"Transparency","Refraction","Blur","Tint","Glint","Motion"}; static const float D[6]={.62f,.62f,.16f,.30f,.62f,.6f}; for(int i=0;i<6;i++){ if(sv.x.y.gl==1&&(i==1||i==4)) continue; int v0=sv.x.y.gset[i]; head(&y,N[i]); float v=slider(y,v0?(v0-1)/100.f:D[i],80+i); if(v>=0){ sv.x.y.gset[i]=1+(int)(v*100); changed(); } y+=60; }

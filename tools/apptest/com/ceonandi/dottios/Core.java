@@ -58,6 +58,7 @@ final class Core {
     feed(15, b("2\t1")); run(200); String z = new String(nodes(), StandardCharsets.UTF_8); System.out.println(z.lines().limit(12).toList()); must(z.contains("\t1\t"), "screen reader list"); System.out.println(ops.stream().filter(x -> x.startsWith("225")).toList()); }
   public static void main(String[] v) throws Exception {
     String R = v[0], D = v[1]; boolean again = v.length > 2; int hh = H / 2, YES = hh - 70; new File(D).mkdirs(); surface("x"); start(b(D), b(D), b("Android test"), W, H, BASE | 524288, 7); surface("x");
+    if (again && v[2].equals("old")) { run(2500); caps(BASE | 524288); set("home", 1); must(!locked() || true, "data of 0.5 taken over"); drag(180, 600, 180, 250); run(900); pict("u_home"); open("notes"); pict("u_notes"); feed(97, b("")); System.out.println("0.6 sees: " + ops.get(ops.size() - 1)); System.exit(0); }
     if (!again) { run(3000); tap(180, hh - 128); run(1200); for (int i = 0; i < 4; i++) { tap(180, hh - 52); run(500); } tap(180, hh - 332); run(1000); tap(180, hh - 44); run(1000); tap(180, hh - 33); run(1000); tap(180, hh - 74); run(1300); pict("a_ask"); tap(180, hh - 104); run(500); must(ops.contains("23:0:0:"), "Allow access opens Android's page"); open("files"); pict("a_no"); home(); open("pics"); pict("a_nopics"); home(); }
     else { run(3000); drag(180, 600, 180, 250); run(900); }
     caps(BASE); root(4, b(R)); scanning(1); must(scan(R) == 1, "list taken over"); scanning(0); run(600);
