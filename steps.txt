@@ -1,0 +1,78 @@
+19:49:05 welcome
+19:49:23 why
+19:49:28 android-page
+19:49:31 media-question
+19:49:43 files-refused
+19:50:07 photos-only
+19:50:18 photos-only-pics
+19:50:35 home
+19:50:46 pics
+19:50:49 albums
+19:50:52 album
+19:50:55 photo
+19:51:08 new-photo
+19:51:18 files
+19:51:27 download
+19:51:29 selected
+19:51:30 asks
+19:51:32 deleted
+19:51:44 files-home
+19:51:46 bin
+19:51:49 restored
+19:52:00 videos
+19:52:07 video-playing
+19:52:09 video-controls
+19:52:24 music
+19:52:34 settings
+19:52:43 control-centre-volume
+19:52:46 control-centre-brightness
+  * Task{10eb749 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Task{1818e84 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+      topResumedActivity=ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+      * TaskFragment{59aaa6c mode=multi-window organizerUid=10180 organizerProc=com.google.android.apps.nexuslauncher}
+  * Task{da37164 #2 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+    * Task{e331b01 #4 type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+    * Task{235663d #3 type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+  ResumedActivity: ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+      * Task{10eb749 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * Task{1818e84 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+01-01 19:54:00.081  4919  4919 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.$r8$lambda$RvvSLXiEQaHFqTVuAHhQ_ke6Rzk(BatterySaverGoogleScreen.kt:0)
+01-01 19:54:00.081  4919  4919 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen$$ExternalSyntheticLambda0.invoke(R8$$SyntheticClass:0)
+01-01 19:54:00.081  4919  4919 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.getPreferenceHierarchy(BatterySaverGoogleScreen.kt:13)
+01-01 19:54:00.083  4919  4919 I BatterySaverModeDataStore: Flipendo aggressive=false, enabled=false
+01-01 19:54:00.124  4919  4919 E TransactionExecutor: tId:-1860616216     LaunchActivityItem{activityToken=android.os.BinderProxy@7b5cdb,intent=Intent { act=android.settings.BATTERY_SAVER_SETTINGS xflg=0x4 cmp=com.android.settings/.Settings
+01-01 19:54:00.124  4919  4919 E TransactionExecutor: tId:-1860616216     Target activity: com.android.settings.Settings$BatterySaverSettingsActivity
+01-01 19:54:00.132  4919  4919 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.settings/com.android.settings.Settings$BatterySaverSettingsActivity}: java.lang.SecurityException: Failed to fin
+01-01 19:54:00.132  4919  4919 E AndroidRuntime: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverModeDataStore.onFirstObserverAdded(BatterySaverModeDataStore.kt:72)
+01-01 19:54:00.144   655  2196 W ActivityTaskManager:   Force finishing activity com.android.settings/.Settings$BatterySaverSettingsActivity
+01-01 19:54:00.146   655  2196 W ActivityTaskManager:   Force finishing activity com.ceonandi.dottios/.Host
+01-01 19:54:00.333   655   677 V WindowManager: Sent Transition (#29) createdAt=01-01 19:53:59.958 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10216 displayId=0 isRunning=true base
+01-01 19:54:00.658   655   680 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{45593845 u0 com.android.settings/.Settings$BatterySaverSettingsActivity t-1 f}}
+  * Task{10eb749 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Task{1818e84 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+      topResumedActivity=ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+      * TaskFragment{59aaa6c mode=multi-window organizerUid=10180 organizerProc=com.google.android.apps.nexuslauncher}
+  * Task{da37164 #2 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+    * Task{e331b01 #4 type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+    * Task{235663d #3 type=undefined U=0 rootTaskId=2 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+  ResumedActivity: ActivityRecord{130813079 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t6}
+      * Task{10eb749 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * Task{1818e84 #6 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+01-01 19:54:13.911  6512  6512 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen$$ExternalSyntheticLambda0.invoke(R8$$SyntheticClass:0)
+01-01 19:54:13.911  6512  6512 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.getPreferenceHierarchy(BatterySaverGoogleScreen.kt:13)
+01-01 19:54:13.912  6512  6512 I BatterySaverModeDataStore: Flipendo aggressive=false, enabled=false
+01-01 19:54:13.956  6512  6512 E TransactionExecutor: tId:-650648597     LaunchActivityItem{activityToken=android.os.BinderProxy@e176cbe,intent=Intent { act=android.settings.BATTERY_SAVER_SETTINGS xflg=0x4 cmp=com.android.settings/.Settings
+01-01 19:54:13.956  6512  6512 E TransactionExecutor: tId:-650648597     Target activity: com.android.settings.Settings$BatterySaverSettingsActivity
+01-01 19:54:13.957  6512  6512 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.settings/com.android.settings.Settings$BatterySaverSettingsActivity}: java.lang.SecurityException: Failed to fin
+01-01 19:54:13.957  6512  6512 E AndroidRuntime: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverModeDataStore.onFirstObserverAdded(BatterySaverModeDataStore.kt:72)
+01-01 19:54:13.959   655  1053 W ActivityTaskManager:   Force finishing activity com.android.settings/.Settings$BatterySaverSettingsActivity
+01-01 19:54:13.962   655  1053 W ActivityTaskManager:   Force finishing activity com.ceonandi.dottios/.Host
+01-01 19:54:13.963  1019  1082 V WindowManagerShell: Transition requested (#32): android.os.BinderProxy@8e8b51a TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10216 displayId=0 isRunning=true ba
+01-01 19:54:14.033   655   677 V WindowManager: Sent Transition (#32) createdAt=01-01 19:54:13.959 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=12 effectiveUid=10216 displayId=0 isRunning=true bas
+01-01 19:54:14.462   655   680 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{18875165 u0 com.android.settings/.Settings$BatterySaverSettingsActivity t-1 f}}
+19:54:36 screenshot-made
+Screenshot_20270101_195430_DottiOS.png

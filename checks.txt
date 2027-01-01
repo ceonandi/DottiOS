@@ -1,0 +1,19 @@
+ok    sample files copied
+ok    installs
+ok    Allow access opens Android's settings page
+ok    nothing is deleted before the yes
+ok    deleted file is in the bin
+ok    and can be put back
+21
+      volume: streamVolume:5 -> streamVolume:13
+ok    the volume slider changes the phone's volume
+ok    without a permission the brightness slider works in DottiOS
+ok    and Android's page for the permission opens
+      brightness: 200 -> 6
+ok    with the permission it sets the phone's brightness
+ok    No disturbance turns Android's own on
+ok    and off again
+      the battery saver tile asks for Android's page, but that page itself crashes in this emulator (a part of Google's is missing)
+ok    a screenshot is a real picture on the phone
+ok    no crash in the whole run
+ok    still running at the end
