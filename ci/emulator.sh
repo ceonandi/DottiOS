@@ -9,7 +9,7 @@ tap(){ adb shell input tap $(($1*K)) $(($2*K)); sleep ${3:-1}; }
 swipe(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($3*K)) $(($4*K)) ${5:-200}; sleep 1.2; }
 shot(){ N=$((N+1)); echo "$(date +%T) $1" >> $O/steps.txt; adb exec-out screencap -p > $O/$N-$1.png; }
 home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
-open(){ swipe 180 300 180 520 180; adb shell input text "$1"; sleep 1; adb shell input keyevent 66; sleep 2; }
+open(){ swipe 180 300 180 520 180; sleep 1; adb shell input text "$1"; sleep 1.5; adb shell input keyevent 66; sleep 2.5; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
 adb shell settings put global hide_error_dialogs 1
@@ -24,7 +24,7 @@ PY
 }
 press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
 see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
-fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 5; unl; sleep 1; }
+fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 10; unl; sleep 1; }      # the emulator draws glass very slowly until DottiOS turns it off by itself
 unl(){ if [ -n "$(where "Swipe up to open")" ]; then swipe 180 600 180 250; fi; }
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
@@ -118,7 +118,7 @@ fresh; open settings; press "Lock screen" 2; press "PIN" 2; shot pin-new
 pin(){ for d in "$@"; do case $d in 1) tap 92 $PY .4;; 2) tap 180 $PY .4;; 3) tap 268 $PY .4;; 4) tap 92 $((PY+78)) .4;; esac; done; sleep 1.5; }
 PY=$(( (H-530)/2+44+58+34+38 )); pin 1 2 3 4; pin 1 2 3 4; shot pin-set; home; shot pin-home
 finger(){ "$ADB" emu finger touch $1 < /dev/null > /dev/null 2>&1; sleep .6; "$ADB" emu finger remove $1 < /dev/null > /dev/null 2>&1; sleep 1.5; }
-lockit(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep ${1:-6}; }           # it always starts locked
+lockit(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep ${1:-10}; }           # it always starts locked
 unpin(){ lockit; swipe 180 700 180 200; pin 1 2 3 4; sleep 1; }
 opened(){ see "DottiNotes" "$1"; } ; shut(){ [ -z "$(where "DottiNotes")" ]; ok $? "$1"; }
 lockit; shot locked; shut "starts locked"; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; shot pin-asked; pin 4 3 2 1; shut "a wrong PIN does not open"; pin 1 2 3 4; shot pin-opened; opened "the PIN opens"
