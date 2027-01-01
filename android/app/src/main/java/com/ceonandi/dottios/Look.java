@@ -27,6 +27,7 @@ final class Look {
         a.setShowWhenLocked(true); a.setTurnScreenOn(true);
         a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         a.getWindow().setDecorFitsSystemWindows(false);
+        final android.view.WindowManager.LayoutParams q = a.getWindow().getAttributes(); q.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES; a.getWindow().setAttributes(q);      // no black strip beside the camera hole
         final FrameLayout f = new FrameLayout(a);
         f.addView(new Waves(a), new FrameLayout.LayoutParams(-1, -1));
         final LinearLayout l = new LinearLayout(a);

@@ -385,6 +385,8 @@ static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const ch
 void h_java(int op,int a,int b,const char *s); static int LANG;
 #endif
 static void soft_edge(float k){ float a=ALPHA,x=CX0/S-OX,y=CY0/S-OY,w=(CX1-CX0)/S; for(int i=0;i<12;i++){ float q=1-i/12.f; ALPHA=a*k*q*q*(3-2*q); rect(x,y+i*1.5f,w,1.5f,edgeF.bg); } ALPHA=a; }
+/* a whole paragraph, or an open note, for the screen reader */
+static void a_para(float x,float y,float w,float h,const char *s){ int n=0; while(s[n]&&n<600) n++; while(n&&s[n]&&((u8)s[n]&0xc0)==0x80) n--; if(!n||natx>=400||nabuf+n+1>=(int)sizeof abuf) return; float X=(x+OX)*S,Y=(y+OY)*S,X2=X+w*S,Y2=fmn(Y+h*S,CY1); Y=fmx(Y,CY0); if(X2<=CX0||X>=CX1||Y2-Y<6) return; atx[natx].x=X; atx[natx].y=Y+(aPane?aPaneY:0); atx[natx].w=X2-X; atx[natx].h=Y2-Y; atx[natx++].s=(short)nabuf; for(int i=0;i<n;i++) abuf[nabuf++]=(u8)s[i]<32?' ':s[i]; abuf[nabuf++]=0; }
 /* a button that is only a sign gets a name for the screen reader. Called before its tap() */
 static void a_label(float x,float y,float w,float h,const char *name){ if(a11y&&(RECORD&&T==recT||aPane)&&ALPHA>.5f) a_word(x+w*.3f,y+h*.6f,w*.4f,h*.2f,tr(name)); }
 static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){

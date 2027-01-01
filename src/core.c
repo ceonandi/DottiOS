@@ -289,6 +289,7 @@ static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl
     else { if(cp>32) gchar(x+px,y+py+ll*.74f,zz,f,c,cp); px+=a; }
     p=nx;
   }
+  if(a11y&&(RECORD&&T==recT||aPane)&&ALPHA>.5f) a_para(x,y,w,py+ll,s);
   return py+ll;
 }
 

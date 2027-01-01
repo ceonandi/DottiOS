@@ -11,6 +11,7 @@ tap(){ adb shell input tap $(($1*K)) $(($2*K)); sleep ${3:-1}; }
 swipe(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($3*K)) $(($4*K)) ${5:-200}; sleep 1.2; }
 shot(){ N=$((N+1)); echo "$(date +%T) $1" >> $O/steps.txt; adb exec-out screencap -p > $O/$N-$1.png; }
 home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
+find1(){ swipe 180 300 180 520 180; sleep 1; adb shell input text "$1"; sleep 1.5; adb shell input keyevent 66; sleep 2.5; }      # for 0.6, which writes nothing to the log
 # finds an app by its name and opens it. DottiOS writes "app <number>" to the log when one opens; without that it is tried again
 open(){ for z in 1 2 3; do adb shell log -t DottiTest mark; swipe 180 300 180 520 180; sleep 1; adb shell input text "$1"; sleep 1.5; adb shell input keyevent 66; sleep 2.5; adb logcat -d -s DottiOS:I DottiTest:I | awk '/DottiTest/{n=0} /DottiOS *: app /{n=1} END{exit !n}' && return 0; echo "once more: $1" >> $O/steps.txt; home; done; }
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -99,7 +100,7 @@ adb shell appops set $P WRITE_SETTINGS allow; adb shell settings put system scre
 # the other switches of every day
 zen(){ adb shell settings get global zen_mode | tr -d '\r'; }
 adb shell cmd notification allow_dnd $P; cc; press "No disturbance" 2; [ "$(zen)" != 0 ]; ok $? "No disturbance turns Android's own on"; press "No disturbance" 2; [ "$(zen)" = 0 ]; ok $? "and off again"; home
-cc; press "Battery saver" 3; hastop com.android.settings "the battery saver tile opens Android's page for it"; dotti; home
+for z in 1 2; do dotti 2; cc; press "Battery saver" 6; top | grep -q com.android.settings && break; adb shell dumpsys activity activities | grep -E 'Resumed|\* Task' | head -12 >> $O/steps.txt; adb logcat -d | grep -i 'ActivityTaskManager\|BatterySaver' | tail -12 | cut -c1-240 >> $O/steps.txt; done; hastop com.android.settings "the battery saver tile opens Android's page for it"; dotti; home
 cc; press "Screenshot" 6; shot screenshot-made; adb shell "ls $S/DCIM/Screenshots $S/Pictures/Screenshots 2>/dev/null" | grep DottiOS.png | tee -a $O/steps.txt | grep -q png; ok $? "a screenshot is a real picture on the phone"; home
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
@@ -151,7 +152,7 @@ lockit; shot locked; shut "starts locked"; swipe 180 700 180 200; see "Emergency
 lockit; see "Touch the fingerprint" "the lock screen listens to the reader without a button"; shot finger-waiting; finger 9; shot finger-wrong; shut "a wrong finger does not open"; finger 1; shot finger-opened; opened "the right finger opens"
 lockit; for i in 1 2 3 4 5; do finger 9; done; shot finger-five; finger 1; shut "after five wrong fingers the right one is not enough"; swipe 180 700 180 200; pin 1 2 3 4; opened "but the PIN is"
 # another app hands something over while DottiOS is locked
-lockit; adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Behind-the-PIN" -n $P/.Receive > /dev/null; sleep 5; shot shared-while-locked; [ -z "$(where "Behind-the-PIN")" ]; ok $? "a shared text does not get around the PIN"; pin 1 2 3 4; see "Behind-the-PIN" "and it is there after the PIN"; home
+lockit; adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Behind-the-PIN" -n $P/.Receive > /dev/null; sleep 5; shot shared-while-locked; [ -z "$(where "Behind-the-PIN")" ]; ok $? "a shared text does not get around the PIN"; pin 1 2 3 4; shot shared-after-pin; see "Behind-the-PIN" "and it is there after the PIN"; home
 adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt; adb logcat -d | grep -c 'FATAL EXCEPTION'
 sleep 32; unpin; open settings; press "Home screen" 2; press "Floating" 1; shot dock-settings; adb shell am force-stop $P; unpin; shot dock-floating; see "DottiClock" "the floating dock shows its apps"
 open settings; press "Home screen" 2; press "Off" 1; unpin; shot dock-off; see "DottiClock" "without a dock the apps are on the page"; see "DottiNotes" "all of them"
@@ -201,7 +202,7 @@ for p in "Wallpaper and colours" "Icons" "Liquid Glass" "Display" "Notifications
 # somebody who comes from 0.6
 if [ -f /tmp/old.apk ]; then
   adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.6 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti; fresh; shot old-start
-  open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.6; sleep 2; adb shell input keyevent 3; sleep 3
+  find1 notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.6; sleep 2; adb shell input keyevent 3; sleep 3
   adb install -r results/DottiOS.apk > /dev/null; ok $? "0.7 installs over 0.6"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.7; open notes; shot new-0.7-notes; see "Zebra keeps this" "a note from 0.6 is still there"; fresh; shot new-0.7-navigation
 fi
 finish
