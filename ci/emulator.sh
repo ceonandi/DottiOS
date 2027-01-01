@@ -25,7 +25,7 @@ PY
 press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
 see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
 fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 10; unl; sleep 1; }      # the emulator draws glass very slowly until DottiOS turns it off by itself
-unl(){ if [ -n "$(where "Swipe up to open")" ]; then swipe 180 600 180 250; fi; }
+unl(){ for w in "Swipe up to open" "Húzd fel" "hochwischen"; do if [ -n "$(where "$w")" ]; then swipe 180 600 180 250; break; fi; done; }
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
 for i in 1 2 3; do F=0; for d in DCIM Download Pictures Documents Music; do adb push /tmp/ph/$d $S/ > /dev/null || F=1; done; [ $F = 0 ] && break; sleep 10; done; ok $F "sample files copied"
@@ -58,7 +58,7 @@ dotti(){ adb shell am start -n $P/.Host > /dev/null; sleep ${1:-3}; }
 F=/data/user_de/0/$P/shared_prefs/alarms.xml
 ring(){ # seconds from now, what
   adb shell am force-stop com.android.chrome; NOW=$(adb shell date +%s | tr -d '\r'); T=$(( (NOW+$1)*1000 ))
-  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"list\">Z&#9;0&#9;$T&#9;0&#9;$2&#10;</string></map>\n" > /tmp/alarms.xml
+  printf "<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map><string name=\"list\">Z&#9;0&#9;$T&#9;0&#9;$2&#10;</string><int name=\"lang\" value=\"${LG:-0}\" /></map>\n" > /tmp/alarms.xml
   adb shell am kill $P; adb shell "kill -9 \$(pidof $P)" 2>/dev/null; sleep 1; adb push /tmp/alarms.xml $F > /dev/null; adb shell "chown \$(stat -c %u:%g /data/user_de/0/$P) $F; chmod 660 $F; restorecon $F"
   adb shell "am broadcast -a plan -n '$P/.Ring\$Wake'" >> $O/alarm-list.txt; sleep 2; adb shell "kill -9 \$(pidof $P)" 2>/dev/null; adb shell dumpsys alarm | grep -A3 "$P" | head -8 >> $O/alarm-list.txt; }
 rang(){ adb shell dumpsys activity services $P | grep -q 'ServiceRecord.*Ring'; ok $? "$1"; }
@@ -154,11 +154,11 @@ adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 3; sh
 OLD=$(adb shell cmd role get-role-holders android.app.role.DIALER | tr -d '\r'); adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $P 0; sleep 2
 "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-incoming; see "Decline" "an incoming call can be declined"; press "Answer" 4; shot call-active; adb shell dumpsys telecom | grep -q ACTIVE; ok $? "and answered"
 ear(){ adb shell dumpsys power | grep 'DottiOS:ear' | tee -a $O/steps.txt | grep -q PROXIMITY; }
-adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 3; shot call-ear; adb logcat -d | grep "call: state" | tail -6 | tee -a $O/checks.txt; if adb logcat -d | grep -q "sensor false"; then say "      this emulator has no proximity sensor Android can use"; else ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 3; ear; [ $? != 0 ]; ok $? "but not with the speaker on"; fi
+adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 3; shot call-ear; adb logcat -d | grep "call: state" | tail -6 | tee -a $O/checks.txt; if adb logcat -d | grep -q "route 8 of 8\|sensor false"; then say "      this emulator only has a speaker for calls, so the proximity sensor cannot be tried here"; else ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 3; ear; [ $? != 0 ]; ok $? "but not with the speaker on"; fi
 press "Keypad" 1; shot call-keys; press "Keypad" 1; if [ -n "$(where Hold)" ]; then press "Hold" 3; shot call-held; see "Go on" "a call can be held"; press "Go on" 2; else say "      this network cannot hold calls, so there is no Hold button"; fi
 press "End call" 4; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
 # the same in Hungarian and German, and the alarm
-for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do sett; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
+for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do sett; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; LG=$([ $C = hu ] && echo 1 || echo 2); ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; see "$([ $C = hu ] && echo Szundi || echo schlummern)" "the alarm speaks $C"; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
 sett; press "Sprache" 2; press "English" 2; home
 [ -n "$OLD" ] && adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $OLD 0
 # the look: light, dark and frosted glass

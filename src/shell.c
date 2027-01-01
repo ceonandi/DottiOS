@@ -40,8 +40,8 @@ static float pinA; static int pinSt,pinBad,pinN; static char pinB[8],pinN1[8]; s
 static int setupOn; static void setup_draw(void); static int stp0(void);
 
 /* ---------- notifications ---------- */
-typedef struct { int app,arg,t; char a[40],b[80]; float dx; int gone; } Nt; static Nt nts[14]; static int nnt; static u32 bannerT; static float ban;
-static void notify(int ap,const char *a,const char *b,int arg){ if(ap>=0&&ap<32&&sv.x.noNt[ap>>3]>>(ap&7)&1) return; for(int i=13;i>0;i--) nts[i]=nts[i-1]; memset(&nts[0],0,sizeof(Nt)); nts[0].app=ap; nts[0].arg=arg; nts[0].t=lt; int n=slen(a); if(n>39)n=39; memcpy(nts[0].a,a,n); n=slen(b); if(n>79)n=79; memcpy(nts[0].b,b,n); if(nnt<14) nnt++; if(!quietNow()){ bannerT=now|1; chime(); hal_vib(30); } dirty=1; }
+typedef struct { int app,arg,t; char a[96],b[80]; float dx; int gone; } Nt; static Nt nts[14]; static int nnt; static u32 bannerT; static float ban;
+static void notify(int ap,const char *a,const char *b,int arg){ if(ap>=0&&ap<32&&sv.x.noNt[ap>>3]>>(ap&7)&1) return; for(int i=13;i>0;i--) nts[i]=nts[i-1]; memset(&nts[0],0,sizeof(Nt)); nts[0].app=ap; nts[0].arg=arg; nts[0].t=lt; int n=slen(a); if(n>95){ n=95; while(n>0&&((u8)a[n]&0xc0)==0x80) n--; } memcpy(nts[0].a,a,n); n=slen(b); if(n>79)n=79; memcpy(nts[0].b,b,n); if(nnt<14) nnt++; if(!quietNow()){ bannerT=now|1; chime(); hal_vib(30); } dirty=1; }
 static void ntdel(int i){ for(;i<nnt-1;i++) nts[i]=nts[i+1]; nnt--; dirty=1; }
 static void ago(char *b,int t){ int d=(lt-t)/60; b[0]=0; if(d<1) cat(b,tr("now")); else if(d<60){ cati(b,d); cat(b," "); cat(b,tr("min")); } else { cati(b,d/60); cat(b," "); cat(b,tr("h")); } }
 static void open_app(int id,Box from); static Box icon_box(int id);

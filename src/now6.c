@@ -1,5 +1,5 @@
 /* What is going on right now, on the lock screen (music, timer, stopwatch), and the edge panel with the apps used most. Part of shell.c. */
-static int nowk(void){ return md.node&&!md.vid&&md.st>=2&&md.st<4?1:tmRun?2:swRun?3:0; } static float nowh(void){ return nowk()?58:0; }
+static int nowk(void){ return md.node&&!md.vid&&md.st>=2&&md.st<4?1:tmRun?2:swRun?3:0; } static float nowh(void){ return nowk()?68:0; }
 /* returns 1 when it was tapped */
 static int nowbar(void){ int k=nowk(); if(!k) return 0; float x=56,y=H-166,w=248,h=48; char b[40]={0}; panel(x,y,w,h,24,cCard); int id=k==1?A_MUSIC:A_CLOCK; icon(id,x+26,y+24,16);
   if(k==1){ ufit(x+52,y+22,14,1,cFg,0,150,md.ti[0]?md.ti:dk.nd[md.node].name); tfit(x+52,y+38,12,0,cSub,0,150,md.st==2?"Playing":"Paused"); float cx=x+w-30,cy=y+24; if(md.st==2){ rrect(cx-6,cy-8,4.4f,16,1.6f,cFg); rrect(cx+1.6f,cy-8,4.4f,16,1.6f,cFg); } else { float p[6]={cx-5,cy-8,cx-5,cy+8,cx+8,cy}; poly(p,3,cFg); } if(tap(x+w-58,y,58,h)){ md_tog(); click(); return 0; } }
