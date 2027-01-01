@@ -1,0 +1,6 @@
+    topResumedActivity=ActivityRecord{b5c31f9 u0 com.android.settings/.spa.SpaActivity t8}
+    topResumedActivity=ActivityRecord{df434b1 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t11}
+    topResumedActivity=ActivityRecord{f24a040 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}
+    topResumedActivity=ActivityRecord{44cfcfd u0 com.ceonandi.dottios/.AlarmScreen t13}
+    topResumedActivity=ActivityRecord{802d1fc u0 com.android.settings/.spa.SpaActivity t12}
+    topResumedActivity=ActivityRecord{ede5bad u0 com.android.settings/.Settings$BatterySaverSettingsActivity t13}

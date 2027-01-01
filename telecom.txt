@@ -1,0 +1,11 @@
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****11, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****11, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    CallAudioModeStateMachine:
+      Looper (CallAudioModeStateMachine, tid 193) {490ab3f}
+    CallAudioRouteStateMachine:
+      Current state: ActiveSpeakerRoute
+        Looper (com.android.server.telecom.CallAudioRouteStateMachine, tid 192) {7804c0c}
+      Call Focus History:
+    Call TC@1: {
+      19:30:44.402 - AUDIO_ROUTE (Leaving state QuiescentSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(ccd)@AMM
+      19:30:44.408 - AUDIO_ROUTE (Entering state ActiveSpeakerRoute):TSI.pC->CM.fOCP->CM.sOCPA->CM.dSMCP->CM.dSPA->CM.pASP->CAMSM.pM_2001->CARSM.pM_SWITCH_FOCUS(ccd)@AMM
