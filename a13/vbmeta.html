@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="hu"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>vbmeta.tar készítő az A13-hoz</title>
+<style>body{font:18px/1.5 system-ui;max-width:620px;margin:40px auto;padding:0 20px}input,button{font:inherit;padding:10px 0}pre{background:#8882;padding:14px;border-radius:12px;white-space:pre-wrap}.bad{color:#c62828;font-weight:600}.ok{color:#2e7d32;font-weight:600}</style>
+<h1>vbmeta.tar készítő</h1>
+<p>Válaszd ki a saját gyári szoftvered <b>AP_A135F….tar.md5</b> fájlját. Minden ezen a gépen történik, semmi nem megy fel az internetre, és a kiválasztott fájl nem változik.</p>
+<input type="file" id="f"><pre id="o">Várok a fájlra.</pre><p id="d"></p>
+<script>
+/* Finds vbmeta.img(.lz4) in Samsung's AP file, unpacks it, sets the last byte of the AVB flags (offset 123) to 3 = no verification, and packs it as vbmeta.tar for Odin. */
+const say=(t,c)=>{const e=document.getElementById('o');e.textContent=t;e.className=c||''};
+function unlz4(b){const v=new DataView(b.buffer,b.byteOffset,b.length);if(v.getUint32(0,true)!==0x184D2204)throw Error('nem LZ4-fájl');const g=b[4];let p=6;if(g&8)p+=8;if(g&1)p+=4;p++;const o=[];
+ for(;;){let n=v.getUint32(p,true);p+=4;if(!n)break;const raw=n>>>31;n&=0x7fffffff;const e=p+n;if(raw){while(p<e)o.push(b[p++])}else while(p<e){const t=b[p++];let l=t>>4;if(l==15){let x;do{x=b[p++];l+=x}while(x==255)}while(l--)o.push(b[p++]);if(p>=e)break;const f=b[p]|b[p+1]<<8;p+=2;if(!f||f>o.length)throw Error('sérült LZ4');let m=t&15;if(m==15){let x;do{x=b[p++];m+=x}while(x==255)}m+=4;while(m--)o.push(o[o.length-f])}if(g&16)p+=4;if(o.length>16<<20)throw Error('túl nagy')}
+ return Uint8Array.from(o)}
+function tar(name,d){const h=new Uint8Array(512),w=(s,a)=>{for(let i=0;i<s.length;i++)h[a+i]=s.charCodeAt(i)},oct=(n,l)=>n.toString(8).padStart(l,'0')+'\0';w(name,0);w(oct(0o644,7),100);w(oct(0,7),108);w(oct(0,7),116);w(oct(d.length,11),124);w(oct(Math.floor(Date.now()/1000),11),136);w('        ',148);w('0',156);w('ustar\0'+'00',257);let s=0;h.forEach(x=>s+=x);w(s.toString(8).padStart(6,'0')+'\0 ',148);
+ const o=new Uint8Array(512+Math.ceil(d.length/512)*512+1024);o.set(h);o.set(d,512);return o}
+async function make(f){let p=0;for(;;){if(p+512>f.size)throw Error('Ebben a fájlban nincs vbmeta.img. Az AP kezdetű fájlt válaszd.');const h=new Uint8Array(await f.slice(p,p+512).arrayBuffer());const s=(a,n)=>{let r='';for(let i=a;i<a+n&&h[i];i++)r+=String.fromCharCode(h[i]);return r};if(!h[0])throw Error('Ebben a fájlban nincs vbmeta.img. Az AP kezdetű fájlt válaszd.');if(s(257,5)!='ustar')throw Error('Ez nem a Samsung AP fájlja.');
+  const z=(h[124]&128)?h.slice(128,136).reduce((a,x)=>a*256+x,0):parseInt(s(124,12).trim(),8),n=s(0,100);
+  if(n=='vbmeta.img'||n=='vbmeta.img.lz4'){let d=new Uint8Array(await f.slice(p+512,p+512+z).arrayBuffer());if(n.endsWith('.lz4'))d=unlz4(d);if(String.fromCharCode(...d.slice(0,4))!='AVB0')throw Error('A vbmeta nem a várt formátumú.');const was=d[123];if(d[120]||d[121]||d[122]||was>3)throw Error('A vbmeta 120–123. bájtja nem a várt érték.');d[123]=3;return{out:tar('vbmeta.img',d),was,len:d.length}}
+  p+=512+Math.ceil(z/512)*512}}
+document.getElementById('f').onchange=async e=>{const f=e.target.files[0];if(!f)return;const D=document.getElementById('d');D.textContent='';if(!/^AP_A135F/i.test(f.name)){say('Ennek a fájlnak a neve nem AP_A135F-fel kezdődik. Más telefon vagy más rész fájlját ne használd.','bad');return}say('Keresem…');try{const r=await make(f);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([r.out]));a.download='vbmeta.tar';a.textContent='vbmeta.tar mentése';D.append(a);say('Kész. A 123. bájt '+r.was+' volt, most 3. Méret: '+r.len+' bájt.\nAz Odinban a USERDATA mezőbe való.','ok')}catch(x){say(x.message,'bad')}};
+window.__make=make;
+</script></html>
