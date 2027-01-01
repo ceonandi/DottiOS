@@ -31,8 +31,8 @@ public final class Receive extends Activity {
             final File d = new File(Environment.getExternalStorageDirectory(), "Download/DottiOS"); d.mkdirs();
             for (Uri u : all) try {
                 if (!"content".equals(u.getScheme())) continue;                              // never a path another app made up
-                String n = "Shared file"; try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) n = c.getString(0); } catch (Exception ignored) { }
-                n = n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "-"); while (n.startsWith(".")) n = n.substring(1); if (n.isEmpty()) n = "Shared file"; if (n.length() > 100) n = n.substring(n.length() - 100);
+                String n = T.t("Shared file"); try (Cursor c = getContentResolver().query(u, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) { if (c != null && c.moveToFirst() && c.getString(0) != null) n = c.getString(0); } catch (Exception ignored) { }
+                n = n.replaceAll("[\\\\/:*?\"<>|\\x00-\\x1f]", "-"); while (n.startsWith(".")) n = n.substring(1); if (n.isEmpty()) n = T.t("Shared file"); if (n.length() > 100) n = n.substring(n.length() - 100);
                 final int p = n.lastIndexOf('.'); final String a = p > 0 ? n.substring(0, p) : n, x = p > 0 ? n.substring(p) : "";
                 File to = new File(d, n); for (int k = 2; to.exists(); k++) to = new File(d, a + " " + k + x);
                 final File part = new File(to.getPath() + ".part");

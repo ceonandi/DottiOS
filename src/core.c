@@ -192,6 +192,7 @@ static void chime(void){ if(!sv.sound) return; int s=sv.x.snd; if(s==1) hal_soun
 typedef struct { float y,v; } Scr; static Scr *scOwn;
 static void scroll(Scr *s,float x,float y,float w,float h,float content){
   float mx=fmx(0,content-h);
+  if(ion&&In.press&&!In.own&&fab(s->v)>200&&inside(In.sx,In.sy,x,y,w,h)){ s->v=0; In.press=0; In.own=O_SCROLL; scOwn=s; In.py=In.y; }      /* a finger stops a list that is still running, and that touch presses nothing */
   if(ion&&In.down&&!In.own&&In.moved&&fab(In.y-In.sy)>fab(In.x-In.sx)&&inside(In.sx,In.sy,x,y,w,h)){ In.own=O_SCROLL; scOwn=s; In.py=In.y; }
   if(In.own==O_SCROLL&&scOwn==s&&ion){
     float d=In.py-In.y; if(s->y<0||s->y>mx) d*=.4f; s->y+=d; s->v=0; if(In.rel) s->v=-In.vy;
@@ -199,6 +200,7 @@ static void scroll(Scr *s,float x,float y,float w,float h,float content){
     if(fab(s->v)>4){ s->y+=s->v*fdt; s->v*=fexp_neg(3.5f*fdt); anim=1; } else s->v=0;
     float t=clampf(s->y,0,mx); if(t!=s->y){ s->v*=.7f; s->y+=(t-s->y)*(1-fexp_neg(14*fdt)); if(fab(t-s->y)<.3f) s->y=t; anim=1; }
   }
+  if(edgeOn){ edgeF.a=CX0; edgeF.b=CY0; edgeF.c=CX1; edgeF.d=CY1; edgeF.k=clampf(s->y/14,0,1); edgeF.bg=cBg; }
 }
 /* move *v towards t smoothly; returns 1 while moving */
 static int ease(float *v,float t,float k){ if(*v==t) return 0; k*=AK; *v+=(t-*v)*(1-fexp_neg(k*fdt)); if(fab(t-*v)<.002f) *v=t; anim=1; return 1; }
@@ -227,8 +229,11 @@ static int segs(float y,int n,const char **l,int v){ return seg(y,n,l,v<n?v:0); 
 /* list rows that follow each other share one card. A row does not know what comes after it, so the last frame tells: nx[k] is set when row k had a follower */
 static u8 rjN[96]; static int rjK; static float rjE=-1e9f; static float rjO;
 static void rowcard(float *y,float h,int on){ int join=fab(*y-rjE)<.6f&&rjO==OX&&rjK>0; if(join) *y-=8; int k=rjK; if(k<95) rjK++; if(join&&k>0&&!rjN[k-1]){ rjN[k-1]=1; dirty=1; } static u8 seen[96]; (void)seen; int nx=rjN[k]; float yy=*y; u32 c=on?mix(cCard,cFg,.07f):cCard; rrect(20,yy,320,h,26,c); if(join) rect(20,yy-.3f,320,26.3f,c); if(nx) rect(20,yy+h-26,320,26.3f,c); if(join){ float a=ALPHA; ALPHA=a*.5f; rect(40,yy-.3f,300,.6f,mix(cCard,cSub,.45f)); ALPHA=a; } rjE=yy+h+8; rjO=OX; if(k>0&&!join&&rjN[k-1]){ rjN[k-1]=0; dirty=1; } }
-static void rows_begin(void){ if(rjK>0&&rjK<96&&rjN[rjK-1]){ rjN[rjK-1]=0; dirty=1; } rjK=0; rjE=-1e9f; }
-static float slider(float y,float v,int id){ static int own; { int lv=ion&&In.own==O_SLIDER&&own==id; float kx=42+276*v; rrect(24,y+19,312,8,4,cSoft); rrect(24,y+19,fmx(8,kx-24),8,4,cAcc); if(!lv||!glass(kx-25,y+6,50,34,17,0,0xffffff)){ if(!lv) shadow(kx-18,y+11,36,24,12,7,.20f); rrect(kx-18,y+11,36,24,12,0xffffff); } } if(press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-42)/276,0,1); return -1; }
+/* the last row of a frame has nobody after it. If the frame before said otherwise, one more frame makes its corners round */
+static void rows_end(void){ if(rjK>0&&rjK<96&&rjN[rjK-1]){ rjN[rjK-1]=0; dirty=1; } } static void rows_begin(void){ rjK=0; rjE=-1e9f; }
+static float slider(float y,float v,int id){ static int own; { int lv=ion&&In.own==O_SLIDER&&own==id; float kx=42+276*v; rrect(24,y+19,312,8,4,cSoft); rrect(24,y+19,fmx(8,kx-24),8,4,cAcc); if(!lv||!glass(kx-25,y+6,50,34,17,0,0xffffff)){ if(!lv) shadow(kx-18,y+11,36,24,12,7,.20f); rrect(kx-18,y+11,36,24,12,0xffffff); } } /* the knob is taken at once; anywhere else on the line a sideways move or a tap counts, so that a page can still be scrolled from here */
+  if(fab(In.sx-OX-42-276*v)<30&&press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } else if(ion&&In.down&&!In.own&&In.moved&&inside(In.sx,In.sy,24,y-6,312,58)&&fab(In.x-In.sx)>=fab(In.y-In.sy)){ In.own=O_SLIDER; own=id; }
+  if(tap(24,y-6,312,58)){ click(); return clampf((In.x-OX-42)/276,0,1); } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-42)/276,0,1); return -1; }
 static void check(float x,float y,float r,u32 c){ line(x-r*.5f,y,x-r*.12f,y+r*.38f,r*.26f,c); line(x-r*.12f,y+r*.38f,x+r*.52f,y-r*.38f,r*.26f,c); }
 static void cross(float x,float y,float r,float th,u32 c){ line(x-r,y-r,x+r,y+r,th,c); line(x-r,y+r,x+r,y-r,th,c); }
 static void plus(float x,float y,float r,float th,u32 c){ line(x-r,y,x+r,y,th,c); line(x,y-r,x,y+r,th,c); }
@@ -265,6 +270,8 @@ static void typecp(int cp){
 /* Word-wrapped text. First line can be a bigger title. Returns height. hit: byte index nearest to (tx,ty). */
 static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl,u32 c,int caret,float tx,float ty,int *hit,float *caretY);
 static int two(const char *s,float z,float w){ return utextw(z,0,s)*.86f>w; }
+/* how many lines flow() makes of a text */
+static int lines(const char *s,float z,float w){ z=fz(z); int n=1; float px=0; const char *p=s; while(*p){ if(*p=='\n'){ n++; px=0; p++; continue; } if(*p!=' '&&(p==s||p[-1]==' '||p[-1]=='\n')){ const char *q=p; float ww=0; while(*q&&*q!=' '&&*q!='\n') ww+=cw(gcp(&q),z,0); if(px>0&&px+ww>w){ px=0; n++; } } int cp=gcp(&p); float a=cw(cp,z,0); if(cp>32&&px+a>w){ px=0; n++; } px+=a; } return n; }
 static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl,u32 c,int caret,float tx,float ty,int *hit,float *caretY){
   const char *p=s; float px=0,py=0; int first=ttl; z=fz(z); if(z>1) lh*=FS>1?FS:1; float bd=1e9f; float zz=first?z*1.45f:z,ll=first?lh*1.3f:lh; int f=first==1?1:0; if(ttl==2){ f=2; zz=z; ll=lh; first=0; }
   u32 c0=c; if(hit) chkHit=-1;

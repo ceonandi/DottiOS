@@ -1242,3 +1242,22 @@ A backup is not encrypted. It holds DottiOS’s notes, settings and own files, n
 The backup could not be written|A mentést nem sikerült elkészíteni|Das Backup konnte nicht gespeichert werden
 The backup could not be put back. Nothing was changed|A mentést nem sikerült visszatenni. Semmi nem változott|Das Backup konnte nicht zurückgespielt werden. Nichts wurde geändert
 Docs|Doksik|Dokumente
+Brightness in every app|Fényerő minden appban|Helligkeit in jeder App
+Now only while DottiOS is open. Tap to allow it|Most csak a DottiOS-ben hat. Koppints az engedélyezéshez|Gilt jetzt nur in DottiOS. Zum Erlauben tippen
+Could not reach the download page|A letöltési oldal nem érhető el|Die Download-Seite ist nicht erreichbar
+Downloading|Letöltés|Lädt herunter
+That file is not the right app, so it was not installed|Ez nem a megfelelő app, ezért nem települt|Das ist nicht die richtige App, sie wurde nicht installiert
+This file is signed by someone else, so it was not installed|Ezt más írta alá, ezért nem települt|Diese Datei hat jemand anderes signiert, sie wurde nicht installiert
+Android asks you now|Most az Android kérdez|Jetzt fragt Android
+The download did not work. Try again|A letöltés nem sikerült. Próbáld újra|Der Download hat nicht geklappt. Versuch es noch einmal
+Cancelled|Megszakítva|Abgebrochen
+Could not reach F-Droid. Check your internet|Az F-Droid nem érhető el. Nézd meg az internetet|F-Droid ist nicht erreichbar. Prüfe dein Internet
+Missed|Nem fogadott|Verpasst
+You called|Te hívtad|Von dir angerufen
+Declined|Elutasítva|Abgelehnt
+Blocked|Letiltva|Blockiert
+Called you|Ő hívott|Hat dich angerufen
+Not sent|Nem ment el|Nicht gesendet
+Sending|Küldés|Wird gesendet
+Event|Esemény|Termin
+Shared file|Kapott fájl|Erhaltene Datei

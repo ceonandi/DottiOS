@@ -164,7 +164,7 @@ public final class Host extends Activity {
     } };
 
     @Override protected void onStart() {
-        super.onStart(); locks(); Core.visible = true; Finger.front(true); Core.post(() -> { }); widgets.listen(true);
+        super.onStart(); locks(); Apps.dawn(this); Calls.bar(true); Core.visible = true; Finger.front(true); Core.post(() -> { }); widgets.listen(true);
         Apps.start(); Notes.again(); Dates.send(); Texts.watch(); Ring.report(this); Core.tell(17, "");
         if (camPaused) { camPaused = false; op(260, 0, camMode, ""); }
     }
@@ -254,7 +254,7 @@ public final class Host extends Activity {
             case 207: main.post(() -> Dates.add(this, a)); break;
             case 210: Apps.icon(a, s); break;
             case 211: Apps.again(); break;
-            case 212: main.post(() -> { if (b != 0) check(T.f("Open %", s), () -> Apps.open(a)); else Apps.open(a); }); break;
+            case 212: main.post(() -> { final String[] q = s.split("\n", 2); final android.graphics.Rect r = spot(q.length > 1 ? q[1] : ""); if (b != 0) check(T.f("Open %", q[0]), () -> Apps.open(a, r, view)); else Apps.open(a, r, view); }); break;
             case 213: main.post(() -> Apps.remove(this, a)); break;
             case 214: main.post(() -> Apps.info(a)); break;
             case 215: main.post(() -> Apps.search(this, s)); break;
@@ -279,6 +279,9 @@ public final class Host extends Activity {
             case 290: Apps.volume(a); break;
             case 291: T.lang(a, b); break;
             case 292: App.run(App.bg, Apps::stats); break;
+            case 295: main.post(() -> { if (!Calls.all.isEmpty()) startActivity(new Intent(this, CallScreen.class)); }); break;
+            case 293: main.post(() -> Apps.light(this, a, b != 0)); break;
+            case 294: go(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())), true); break;
             case 260: main.post(() -> { if (a == 0) { if (!has(Manifest.permission.CAMERA)) { Core.tell(10, "3\t0\t"); return; } if (cam != null) cam.close(); camMode = b; cam = new Cam(this, movie, b); } else if (a == 1) { if (cam != null) cam.close(); cam = null; camPaused = false; } else { if (a == 5) camMode = b; if (cam != null) cam.op(a, b); } }); break;
             case 261: main.post(() -> { if (a == 0) ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("QR", s)); else if (s.matches("(?i)https?://.*")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true); else Apps.search(this, s); }); break;
             default: Log.w("DottiOS", "unknown request " + op);
@@ -305,6 +308,8 @@ public final class Host extends Activity {
     /** locking needs the same check as unlocking, so nobody can lock the owner out or in */
     void lock(int id, String name) { final boolean on = App.prefs().getBoolean("lock" + id, false); main.post(() -> check(on ? "Remove the lock" : "Lock this app", () -> { App.prefs().edit().putBoolean("lock" + id, !on).apply(); Core.tell(14, id + "\t" + (on ? 0 : 1)); Core.tell(21, "7\t" + (name.isEmpty() ? T.t(on ? "The lock is off" : "The app is locked now") : T.f(on ? "% is no longer locked" : "% is locked now", P.clean(name)))); })); }
 
+    /** a place on DottiOS's drawing, in the pixels of the screen */
+    private android.graphics.Rect spot(String s) { final String[] q = s.split(" "); if (q.length < 4 || bw == 0) return null; final float k = view.getWidth() / (float) bw; try { final int x = Math.round(Integer.parseInt(q[0]) * k), y = Math.round(Integer.parseInt(q[1]) * k); return new android.graphics.Rect(x, y, x + Math.max(1, Math.round(Integer.parseInt(q[2]) * k)), y + Math.max(1, Math.round(Integer.parseInt(q[3]) * k))); } catch (NumberFormatException e) { return null; } }
     void go(Intent i, boolean tell) { if (Looper.myLooper() != Looper.getMainLooper()) { main.post(() -> go(i, tell)); return; } try { startActivity(i); } catch (Exception e) { if (tell) Core.post(() -> Core.say(6, 0)); } }
 
     private void share(int node, String s) {

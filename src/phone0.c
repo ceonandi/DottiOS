@@ -17,8 +17,10 @@ static int cntof(int a){ return a<MAXAPP?sv.cnt[a]:a>=XB&&a<XB+XN?xr()->cnt[a-XB
 static int locked(int a){ return a>=XB?xr()->fl[a-XB]>>1&1:a>=0&&a<32?xr()->lockd>>a&1:0; }
 /* notifications of all apps, as Android hands them over */
 typedef struct { int id,app,t; u8 fl; char ap[32],a[80],b[200]; float dx; int gone; } Xn; static Xn xn[40]; static int nxn; static int xst[12]; static char xsay[80];      /* fl 1 can be cleared, 2 can be answered. xst: what Android says about the phone */
-enum { XS_WIFI, XS_BT, XS_DATA, XS_VOL, XS_SAVER, XS_DND, XS_NLS, XS_CAL, XS_CON, XS_RING };
+enum { XS_WIFI, XS_BT, XS_DATA, XS_VOL, XS_SAVER, XS_DND, XS_NLS, XS_CAL, XS_CON, XS_BRI };                     /* XS_BRI: percent, and 1000 more when Android lets DottiOS set it for every app */
 static int xbadge(int id){ int n=0; for(int i=0;i<nxn;i++) if(xn[i].app==id&&xn[i].fl&1) n++; if(id==30) n=xst[10]; return n; }
+/* a call that is going on: 1 it rings, 2 calling, 3 talking, 4 on hold */
+static int callSt; static u32 callAt;
 /* events from the phone's calendars */
 typedef struct { int day,min; u32 col; char id[24],t[60]; } Xe; static Xe xe[300]; static int nxe;
 static int xevday(int d){ for(int i=0;i<nxe;i++) if(xe[i].day==d) return 1; return 0; }

@@ -22,7 +22,7 @@ final class Dates {
                     final boolean all = c.getInt(4) != 0; final long b = c.getLong(2), e = c.getLong(3);
                     final long local = all ? b : b + TimeZone.getDefault().getOffset(b);
                     final int days = all ? (int) Math.max(1, Math.min(14, (e - b) / D)) : 1;
-                    for (int d = 0; d < days && n < 300; d++, n++) s.append(Math.floorDiv(local, D) + d).append('\t').append(all ? -1 : Math.floorMod(local, D) / 60000).append('\t').append(Integer.toHexString(c.getInt(5) & 0xffffff)).append('\t').append(c.getString(0)).append('\t').append(P.clean(c.getString(1) == null ? "Event" : c.getString(1))).append('\n');
+                    for (int d = 0; d < days && n < 300; d++, n++) s.append(Math.floorDiv(local, D) + d).append('\t').append(all ? -1 : Math.floorMod(local, D) / 60000).append('\t').append(Integer.toHexString(c.getInt(5) & 0xffffff)).append('\t').append(c.getString(0)).append('\t').append(P.clean(c.getString(1) == null ? T.t("Event") : c.getString(1))).append('\n');
                 }
             }
             Core.tell(5, s.toString());

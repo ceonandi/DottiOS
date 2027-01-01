@@ -26,6 +26,7 @@ PY
 press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
 see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
 fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 10; unl; sleep 1; }      # the emulator draws glass very slowly until DottiOS turns it off by itself
+crashes(){ adb logcat -d | grep -E -A3 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in ' | grep -E 'com\.ceonandi|android\.dottios|nandi\.dottios|JNI DETECTED|ANR in com\.ceonandi' >> $O/crashes.txt; adb logcat -d | grep 'DottiOS : call:' >> $O/calls.txt; }
 unl(){ for w in "Swipe up to open" "Húzd fel" "hochwischen"; do if [ -n "$(where "$w")" ]; then swipe 180 600 180 250; break; fi; done; }
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
@@ -77,10 +78,16 @@ adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 ring 25 Closed; adb shell input keyevent 3; adb shell pidof $P > /dev/null; [ $? != 0 ]; ok $? "DottiOS is really closed before the alarm"; sleep 28; shot alarm-closed; rang "alarm rings while DottiOS is closed"; hush
 ring 25 Screen; adb shell input keyevent 223; sleep 28; shot alarm-screen-off; rang "alarm rings with the screen off"; adb shell dumpsys power | grep -q 'mWakefulness=Awake'; ok $? "and turns the screen on"; hastop AlarmScreen "and shows the alarm screen"; hush; adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 1
 adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb shell dumpsys deviceidle force-idle > /dev/null; ring 25 Saver; adb shell input keyevent 223; sleep 30; rang "alarm rings with battery saver and deep sleep on"; hush; adb shell dumpsys deviceidle unforce > /dev/null; adb shell settings put global low_power 0; adb shell dumpsys battery reset; adb shell input keyevent 224; adb shell wm dismiss-keyguard
-ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; N2=$(adb shell date +%s | tr -d '\r'); L=$(( T/1000-N2 )); say "restarted, $L seconds before the alarm"; [ $L -gt 0 ] && sleep $((L+6)); shot alarm-after-restart; rang "alarm rings after a restart, before DottiOS was opened"; adb root > /dev/null; sleep 3; adb wait-for-device; hush
+crashes; ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; N2=$(adb shell date +%s | tr -d '\r'); L=$(( T/1000-N2 )); say "restarted, $L seconds before the alarm"; [ $L -gt 0 ] && sleep $((L+6)); shot alarm-after-restart; rang "alarm rings after a restart, before DottiOS was opened"; adb root > /dev/null; sleep 3; adb wait-for-device; hush
 adb shell input keyevent 82; adb shell wm dismiss-keyguard; adb shell svc power stayon true; adb shell settings put system screen_off_timeout 1800000; sleep 2; dotti 8; unl; shot after-restart; adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
 # notifications of all apps
 adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 120 6 120 560; sleep 2; shot notifications; see "Parcel" "the notification centre shows notifications of other apps"; home; swipe 330 6 330 500; sleep 1; shot control-centre; see "Wi-Fi" "the control centre opens at the right corner"; press "Edit" 1; shot control-centre-edit; tap 304 61 1; home
+vol(){ adb shell dumpsys audio | grep -A12 'STREAM_MUSIC:' | grep -m1 -oE 'streamVolume:[0-9]+|Current: .*' ; }; lit(){ adb shell settings get system screen_brightness | tr -d '\r'; }
+cc(){ swipe 330 6 330 500; sleep 1.5; }
+V0=$(vol); cc; swipe 303 395 303 285 500; sleep 1; V1=$(vol); shot control-centre-volume; say "      volume: $V0 -> $V1"; [ "$V0" != "$V1" ]; ok $? "the volume slider changes the phone's volume"
+swipe 221 285 221 385 500; sleep 1; shot control-centre-brightness; adb shell dumpsys window windows | grep -q 'sbrt='; ok $? "without a permission the brightness slider works in DottiOS"; home
+open settings; press "Display" 2; press "Brightness in every app" 3; hastop com.android.settings "and Android's page for the permission opens"; dotti; home
+adb shell appops set $P WRITE_SETTINGS allow; adb shell settings put system screen_brightness 200; fresh; L0=$(lit); cc; swipe 221 285 221 385 500; sleep 1; L1=$(lit); say "      brightness: $L0 -> $L1"; [ "$L1" -lt "$L0" ]; ok $? "with the permission it sets the phone's brightness"; home; adb shell settings put system screen_brightness 200
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
 R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
@@ -102,8 +109,8 @@ open weather; tap 180 200 1; adb shell input text "Budapest"; sleep 1; adb shell
 open music; tap 180 200 4; adb shell input keyevent 3; sleep 4; adb shell dumpsys media_session | grep -A12 $P | grep -q 'state=PLAYING\|state=3\|PlaybackState {state=3'; ok $? "music goes on in the background"; adb shell cmd statusbar expand-notifications; sleep 2; shot music-controls; adb shell cmd statusbar collapse; dotti; open music; tap 180 640 1; home
 adb unroot > /dev/null; sleep 4; adb wait-for-device; adb logcat -d | grep -c 'Fatal signal'; home
 # data has to survive an update
-open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
-adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; unl; open notes; shot notes-after-update
+fresh; open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
+adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; unl; open notes; shot notes-after-update; see "Survives" "a new note is still there after the update"; home
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; open files; shot home-screen-still-works; home; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
@@ -156,10 +163,21 @@ OLD=$(adb shell cmd role get-role-holders android.app.role.DIALER | tr -d '\r');
 "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-incoming; see "Decline" "an incoming call can be declined"; press "Answer" 4; shot call-active; adb shell dumpsys telecom | grep -q ACTIVE; ok $? "and answered"
 ear(){ adb shell dumpsys power | grep 'DottiOS:ear' | tee -a $O/steps.txt | grep -q PROXIMITY; }
 adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 3; shot call-ear; adb logcat -d | grep "call: state" | tail -6 | tee -a $O/checks.txt; if adb logcat -d | grep -q "route 8 of 8\|sensor false"; then say "      this emulator only has a speaker for calls, so the proximity sensor cannot be tried here"; else ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 3; ear; [ $? != 0 ]; ok $? "but not with the speaker on"; fi
-press "Keypad" 1; shot call-keys; press "Keypad" 1; if [ -n "$(where Hold)" ]; then press "Hold" 3; shot call-held; see "Go on" "a call can be held"; press "Go on" 2; else say "      this network cannot hold calls, so there is no Hold button"; fi
-press "End call" 4 || { adb shell input keyevent KEYCODE_ENDCALL; sleep 3; }; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
+press "Keypad" 1; shot call-keys; press "Keypad" 1
+live(){ adb shell dumpsys telecom | grep -qE 'state=(ACTIVE|ON_HOLD|HOLDING|RINGING|DIALING)|\[(ACTIVE|ON_HOLD|RINGING)'; }
+calls(){ adb logcat -d | grep 'DottiOS : call:' | tail -${1:-8} | tee -a $O/checks.txt; }
+dotti 3; shot call-pill; tap 50 19 3; see "End call" "the green pill in DottiOS leads back to the call"
+press "End call" 4; shot call-ended; live; [ $? != 0 ]; ok $? "and it can be ended"; calls; [ -z "$(where "End call")" ]; ok $? "then the call page is gone"
+dotti 3; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; press "Answer" 4
+if [ -n "$(where Hold)" ]; then press "Hold" 4; shot call-held; adb shell dumpsys telecom > $O/telecom-hold.txt; calls
+  if [ -n "$(where "Go on")" ]; then ok 0 "a call can be held"; press "Go on" 3; see "Hold" "and taken up again"
+  elif adb logcat -d | grep 'DottiOS : call: removed' | tail -1 | grep -qE 'cause (1|3|4|9)'; then say "      the network of this emulator ends a call that is put on hold, so that could not be tried here"
+  else ok 1 "a call can be held"; fi
+else say "      this network cannot hold calls, so there is no Hold button"; fi
+bye(){ "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb shell input keyevent 224; sleep 1; adb shell wm dismiss-keyguard; }
+bye; dotti; home
 # the same in Hungarian and German, and the alarm
-for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do sett; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; LG=$([ $C = hu ] && echo 1 || echo 2); ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; see "$([ $C = hu ] && echo Szundi || echo schlummern)" "the alarm speaks $C"; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
+for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do adb shell input keyevent 224; sett; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; LG=$([ $C = hu ] && echo 1 || echo 2); ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; see "$([ $C = hu ] && echo Szundi || echo schlummern)" "the alarm speaks $C"; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
 sett; press "Sprache" 2; press "English" 2; home
 [ -n "$OLD" ] && adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $OLD 0
 # the look: light, dark and frosted glass
@@ -171,6 +189,6 @@ if [ -f /tmp/old.apk ]; then
   adb install -r results/DottiOS.apk > /dev/null; ok $? "0.7 installs over 0.6"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.7; open notes; shot new-0.7-notes; see "Zebra keeps this" "a note from 0.6 is still there"; fresh; shot new-0.7-navigation
 fi
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
-! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
+crashes; [ ! -s $O/crashes.txt ]; ok $? "no crash in the whole run"; cat $O/crashes.txt | head -20
 adb shell pidof $P > /dev/null; ok $? "still running at the end"
 exit $BAD

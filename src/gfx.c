@@ -63,7 +63,9 @@ static Clip clip(float x,float y,float w,float h){
   CX1=fmn(CX1,ifl((x+w+OX)*S+.5f)); CY1=fmn(CY1,ifl((y+h+OY)*S+.5f));
   return o;
 }
-static void unclip(Clip o){ CX0=o.a; CY0=o.b; CX1=o.c; CY1=o.d; }
+/* the upper edge of a scrolled list is soft: what slides under it fades out instead of being cut */
+static struct { float a,b,c,d,k; u32 bg; } edgeF; static int edgeOn; static void soft_edge(float k);
+static void unclip(Clip o){ if(edgeF.k>0&&CX0==edgeF.a&&CY0==edgeF.b&&CX1==edgeF.c&&CY1==edgeF.d){ float k=edgeF.k; edgeF.k=0; soft_edge(k); } CX0=o.a; CY0=o.b; CX1=o.c; CY1=o.d; }
 
 static void span(u32 *row,int a,int b,u32 c,int al){
   if(al>=255) for(;a<b;a++) row[a]=c&0xffffff; else for(;a<b;a++) blend(row+a,c,al);
@@ -371,7 +373,7 @@ static float utext(float x,float y,float z,int f,u32 c,int al,const char *s){
 static float text(float x,float y,float z,int f,u32 c,int al,const char *s){ return utext(x,y,z,f,c,al,tr(s)); }
 /* fit into maxw: shrink a little, then cut with an ellipsis */
 static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){
-  float w=utextw(z,f,s),k=1; if(w>maxw){ k=fmx(maxw/w,.8f); if(w*k<=maxw+.5f) { float o=FS; if(z<=20) FS*=k; else z*=k; float e=utext(x,y,z,f,c,al,s); FS=o; return e; } }
+  float w=utextw(z,f,s),k=1; if(w>maxw){ k=fmx(maxw/w,FS>1&&z<=20?.8f/FS:.8f); if(w*k<=maxw+.5f) { float o=FS; if(z<=20) FS*=k; else z*=k; float e=utext(x,y,z,f,c,al,s); FS=o; return e; } }
   else return utext(x,y,z,f,c,al,s);
   float o=FS; if(z<=20) FS*=k; else z*=k; float Z=fz(z),ew=cw(0x2026,Z,f); w=ew; const char *q=s; while(*q){ const char *p=q; float a=cw(gcp(&p),Z,f); if(w+a>maxw) break; w+=a; q=p; }
   if(al) x-=w*(al==1?.5f:1); while(s<q) x+=gchar(x,y,Z,f,c,gcp(&s)); x+=gchar(x,y,Z,f,c,0x2026); FS=o; return x;
@@ -379,9 +381,10 @@ static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const ch
 #ifdef DTEST
 void h_java(int op,int a,int b,const char *s); static int LANG;
 #endif
+static void soft_edge(float k){ float a=ALPHA,x=CX0/S-OX,y=CY0/S-OY,w=(CX1-CX0)/S; for(int i=0;i<12;i++){ float q=1-i/12.f; ALPHA=a*k*q*q*(3-2*q); rect(x,y+i*1.5f,w,1.5f,edgeF.bg); } ALPHA=a; }
 static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){
 #ifdef DTEST
-  if(RECORD&&utextw(z,f,tr(s))*.8f>maxw+.5f) h_java(997,LANG,(int)maxw,tr(s));         /* the test lists every text that had to be cut */
+  if(RECORD&&utextw(z,f,tr(s))*(FS>1&&z<=20?.8f/FS:.8f)>maxw+.5f) h_java(997,LANG,(int)maxw,tr(s));         /* the test lists every text that had to be cut */
 #endif
   return ufit(x,y,z,f,c,al,maxw,tr(s)); }
 

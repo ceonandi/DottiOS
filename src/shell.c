@@ -60,19 +60,34 @@ static void run_drop(int a){ for(int i=0;i<nrun;i++) if(run[i]==a){ for(;i<nrun-
 static void run_front(int a){ int t=th_find(a); if(sv.cnt[a]<60000) sv.cnt[a]++; changed(); for(int i=0;i<nrun;i++) if(run[i]==a){ for(;i>0;i--) run[i]=run[i-1]; run[0]=a; used[a]=lt; return; } if(nrun==NTH) run_drop(run[NTH-1]); for(int i=nrun;i>0;i--) run[i]=run[i-1]; run[0]=a; nrun++; used[a]=lt; if(t<0) for(int i=0;i<NTH;i++) if(!thApp[i]){ thApp[i]=a+1; ths[i]=(Surf){thb[i],0,0}; break; } }
 static void th_save(int a){ int t=th_find(a); if(t>=0) half(&snap,&ths[t]); }
 
+static float callW;                                                      /* how wide the green call pill is, 0 without a call */
+static void call_back(void){ click();
+#ifdef PHONEAPP
+  h_java(295,0,0,"");
+#endif
+}
+#ifdef PHONEAPP
+#define CALLING (callSt==3)
+#else
+#define CALLING 0
+#endif
 static void statusbar(u32 c){
-  char b[24]; clockstr(b,lt%86400); utext(24,24,14.5f,1,c,0,b); float x=336;
+  char b[24]; float x=336,x0=38+utextw(14.5f,1,"00:00");
+#ifdef PHONEAPP
+  if(callSt){ char t[40]={0}; if(callSt==3) mmss(t,(int)(now-callAt)/1000); else cat(t,tr(callSt==1?"Incoming call":callSt==4?"On hold":"Calling")); float w=utextw(14.5f,1,t)+42; rrect(10,7,w,25,12.5f,0x1c9a50); sym(Y_CALL,26,19.5f,.44f,0xffffff,0xffffff,0x1c9a50); utext(41,24.5f,14.5f,1,0xffffff,0,t); x0=w+20; callW=w+18; if(tap(4,0,w+14,37)) call_back(); } else
+#endif
+  { callW=0; clockstr(b,lt%86400); utext(24,24,14.5f,1,c,0,b); }
   if(batt>=0){ rrect(x-25,13.5f,22,11.5f,4,c); rrect(x-2.2f,17,2.2f,4.6f,1,c); float a=ALPHA; ALPHA=a*.999f; u32 bg=mix(c,c==0xffffff?0x000000:0xffffff,.55f); float v=clampf(batt,0,1); if(v<.96f) rrect(x-23.4f+18.8f*v,15.1f,18.8f*(1-v),8.3f,2.6f,bg); ALPHA=a; if(battCh) disc(x-31,19.3f,2.6f,c); x-=battCh?40:32; b[0]=0; cati(b,(int)(v*100+.5f)); utext(x,24,12.5f,1,c,2,b); x-=utextw(12.5f,1,b)+10; }
   if(tmRun&&!(app==A_CLOCK&&apSt==2)){ mmss(b,(int)(tmEnd-now+999)/1000); utext(x,24,14.5f,1,c,2,b); x-=utextw(14.5f,1,b)+8; disc(x,19,3.4f,0xff6b4a); x-=14; }
   if(rcOn){ disc(x-4,19,4,(now/500)&1?0xe5472d:c); x-=16; anim=1; }
   if(quietNow()){ disc(x-6,19.3f,6.4f,c); line(x-9,19.3f,x-3,19.3f,2,c==0xffffff?0x222222:0xffffff); x-=20; }
   if(!sv.sound){ rrect(x-14,16,5,6.5f,1,c); line(x-9,19.2f,x-6,14.6f,2,c); line(x-6,14.6f,x-6,24,2,c); line(x-9,19.2f,x-6,24,2,c); line(x-2.5f,16.5f,x+2.5f,21.5f,1.6f,c); line(x+2.5f,16.5f,x-2.5f,21.5f,1.6f,c); x-=26; }
-  if(nnt&&unlocked) for(int i=0;i<nnt&&i<3;i++) disc(24+utextw(14.5f,1,"00:00")+14+i*9,19.5f,2.8f,c);
+  if(nnt&&unlocked) for(int i=0;i<nnt&&i<3;i++) disc(x0+i*9,19.5f,2.8f,c);
 }
 static void close_app(void);
 static void run_app(int live){
   if(app!=A_SET) lkOn=0;
-  int o=ion; ion=o&&live; u32 t=hal_us(); rect(0,0,W,H,cBg); int a=app; AFN[a](); cpu[a]+=hal_us()-t; if(ion&&app<0){ ion=o; return; }
+  int o=ion; ion=o&&live; u32 t=hal_us(); rect(0,0,W,H,cBg); int a=app; edgeF.k=0; edgeOn=1; AFN[a](); edgeOn=0; edgeF.k=0; cpu[a]+=hal_us()-t; if(ion&&app<0){ ion=o; return; }
   if(kbA>0||fBuf) keyboard();
   if(live&&navB){ navB=0; close_app(); }
   if(!spRun) statusbar(app==A_TERM?0xd7efe4:app==A_VIDEO&&vOpen>0||app==A_GALLERY&&gSlide?0xffffff:cFg); ion=o;
@@ -95,11 +110,11 @@ static void take_snap(void){ snap.gen=++sgen; Surf *t=T; Clip c={CX0,CY0,CX1,CY1
 static void app_leave(void);
 static void split_end(void); static int splitok(int a); static int nextApp;
 #ifdef PHONEAPP
-static int authId=-1; static void xaopen(int id){ dwT=0; dw=0; qry[0]=0; fo=-1; mn.on=0; rcT=0; xr()->cnt[id-XB]+=xr()->cnt[id-XB]<60000; changed(); blur(); click(); h_java(212,id-XB,locked(id),""); }
+static int authId=-1; static void xaopen(int id,Box f){ dwT=0; dw=0; qry[0]=0; fo=-1; mn.on=0; rcT=0; xr()->cnt[id-XB]+=xr()->cnt[id-XB]<60000; changed(); blur(); click(); char b[120]={0}; cat(b,xname(id)); cat(b,"\n"); cati(b,(int)(f.x*S)); cat(b," "); cati(b,(int)(f.y*S)); cat(b," "); cati(b,(int)(f.w*S)); cat(b," "); cati(b,(int)(f.h*S)); h_java(212,id-XB,locked(id),b); }
 #endif
 static void open_app(int id,Box from){ if(!hasapp(id)) return;
 #ifdef PHONEAPP
-  if(id>=XB){ xaopen(id); return; } if(locked(id)&&authId!=id){ h_java(240,id,0,aname(id)); return; } authId=-1;
+  if(id>=XB){ xaopen(id,from); return; } if(locked(id)&&authId!=id){ h_java(240,id,0,aname(id)); return; } authId=-1;
 #endif
   if(spPick>=0){ int k=spPick; spPick=-1; if(k!=id&&splitok(id)){ if(app>=0) app_leave(); app=id; apSt=2; spA=k; spFo=1; run_front(k); run_front(id); dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; dirty=1; return; } notify(-1,tr("That app needs the whole screen"),tr("Pick another one for the second half"),0); return; } if(spA>=0) split_end(); if(app==id&&apSt){ if(apSt==3) apSt=1; return; } if(app>=0) app_leave(); if(id==A_SET) lkOn=0; app=id; R=from; apSt=1; run_front(id); take_snap(); click(); dwT=0; rcT=0; fo=-1; mn.on=0; edm=0; }
 static void app_leave(void){ if(app<0) return; if(spA>=0) split_end(); if(apSt==2) take_snap(); th_save(app); app_left(app); fBuf=0; kbA=0; selA=selB=-1; mnOn=0; if(app==A_CAL) ev_done(); }
@@ -427,7 +442,7 @@ static void ring_draw(void){
 /* DottiOS's own sign: a letter D made of one ribbon that folds over itself, on a smooth square */
 static void logo(float x,float y,float k,float t){ if(t<=0) return; t=clampf(t,0,1); float q=smooth(t),r=46*k*(.86f+.14f*q),a=ALPHA; ALPHA=a*q; shape2(0,x,y,r,0x6f8dff,0x3320c4); u32 w=0xffffff; float u=r/46,th=10.5f*u,x0=x-15*u,y0=y-22*u,y1=y+22*u; line(x0,y0,x0,y1,th,0xbfd0ff);
   float R_=22*u,cx=x0+1.5f*u; for(int i=0;i<24;i++){ float p=i/24.f,p2=(i+1)/24.f; if(p2>t*1.25f) break; float b=-1.5708f+p*3.14159f,c=-1.5708f+p2*3.14159f; line(cx+fcos(b)*R_*1.25f,y+fsin(b)*R_,cx+fcos(c)*R_*1.25f,y+fsin(c)*R_,th,mix(w,0xff9ec4,p)); } ALPHA=a; }
-static int bright_(void){ return (int)((caps&CAP_LIGHT?1:sv.bright)*256); }
+static int bright_(void){ return (int)((caps&(CAP_LIGHT|CAP_PHONE)?1:sv.bright)*256); }
 #ifdef PHONEAPP
 #define FXGL glOK
 static int a_glass_on(void);
@@ -449,15 +464,15 @@ void os_battery(float level,int charging){ if(level!=batt||charging!=battCh){ ba
 void os_button(int k){ hwk=k; lastBtn=k; }
 /* ---------- the clock's own editor: a frame with a handle, as large as half the screen ---------- */
 static void ck_edit(void){
-  blit(&wal[1],0,0,W,H,0); u32 on=won(1); int o_=ion; float h=lockclock(sv.clk,on,wbg(1)); static float sy,sh; static int gr; float x1=ckbx+ckbw,y1=ckby+ckbh,py=H-306; (void)h;
+  blit(&wal[1],0,0,W,H,0); u32 on=won(1); int o_=ion; float h=lockclock(sv.clk,on,wbg(1)); static float sy,sh; static int gr; int nf=sv.clk<2&&NFONT>2,nm_=sv.clk<2&&!sv.x.y.clkfn; float x1=ckbx+ckbw,y1=ckby+ckbh,py=H-8-(102+nf*52+nm_*104+18+42+20); (void)h;
   if(ion&&press(x1-26,y1-26,56,56)){ In.own=O_SLIDER; gr=1; sy=In.y; sh=ckhNow(); if(!sv.x.y.clkh&&sv.clk>1) sh=sv.clk==2?224:sv.clk==3?170:250; } else if(ion&&press(ckbx,ckby,ckbw,ckbh)){ In.own=O_SLIDER; gr=2; sy=In.y; sh=sv.x.y.clky; }
   if(ion&&In.own==O_SLIDER&&gr){ if(gr==1) sv.x.y.clkh=(short)clampf(sh+In.y-sy,40,H/2); else sv.x.y.clky=(short)clampf(sh+In.y-sy,-24,H*.30f); if(In.rel){ gr=0; changed(); } dirty=1; }
   float a=ALPHA; ALPHA=a*.9f; for(int k=0;k<4;k++){ float w=k<2?ckbw+16:2.4f,hh=k<2?2.4f:ckbh+16; rrect(k==3?x1+8:ckbx-8,k==1?y1+8:ckby-8,w,hh,1.2f,on); } ALPHA=a; disc(x1+8,y1+8,13,cAcc); line(x1+4,y1+4,x1+12,y1+12,2.4f,cOn); line(x1+12,y1+6,x1+12,y1+12,2.4f,cOn); line(x1+6,y1+12,x1+12,y1+12,2.4f,cOn);
-  panel(8,py,344,298,34,cBg); tfit(24,py+30,16,1,cFg,0,200,"Clock"); if(button(236,py+10,100,36,"Done",1)){ ckE=0; changed(); return; }
+  panel(8,py,344,H-py-8,34,cBg); tfit(24,py+30,16,1,cFg,0,200,"Clock"); if(button(236,py+10,100,36,"Done",1)){ ckE=0; changed(); return; }
   for(int i=0;i<NCLK;i++){ float x=20+i*65; int s_=sv.clk==i; rrect(x,py+56,60,38,16,s_?cAcc:cSoft); tfit(x+30,py+80,13,1,s_?cOn:cFg,1,54,CKN[i]); if(tap(x,py+56,60,38)){ sv.clk=i; sv.x.y.clkh=0; changed(); click(); } }
-  static const char *M[2]={"Solid","Glass"},*T[4]={"Normal","Thin","Bold","Heavy"}; int q; if(sv.clk<2){ q=seg(py+102,2,M,sv.x.y.clkg); if(q>=0){ sv.x.y.clkg=q; changed(); } q=seg(py+158,4,T,sv.x.y.clkf&3); if(q>=0){ sv.x.y.clkf=q; changed(); } } else tfit(24,py+140,14,0,cSub,0,312,"Glass and stroke width work with the first two styles.");
-  u32 C[6]={on,accent_raw(),0xffd23f,0xff8f76,0x86dba9,0x7fb2ff}; for(int i=0;i<6;i++){ float x=52+i*51; int cur=i==0?0:i==1?1:(int)(C[i]|0x1000000); disc(x,py+236,15,C[i]); ring(x,py+236,15.5f,1,cSub); if(sv.clkcol==cur) ring(x,py+236,19,2.6f,cFg); if(tap(x-25,py+214,50,44)){ sv.clkcol=cur; changed(); click(); } }
-  tfit(24,py+278,13,0,cSub,0,220,"Drag the corner or the clock"); if(button(250,py+260,86,30,"Reset",0)){ sv.x.y.clkh=sv.x.y.clky=0; sv.x.y.clkf=sv.x.y.clkg=0; changed(); } ion=o_;
+  static const char *M[2]={"Solid","Glass"},*T[4]={"Normal","Thin","Bold","Heavy"}; int q; float y=py+102; if(nf){ q=seg(y,5,CKF,ckf_at()); if(q>=0){ ckf_set(q); changed(); } y+=52; } if(nm_){ q=seg(y,2,M,sv.x.y.clkg); if(q>=0){ sv.x.y.clkg=q; changed(); } y+=52; q=seg(y,4,T,sv.x.y.clkf&3); if(q>=0){ sv.x.y.clkf=q; changed(); } y+=52; } y+=18;
+  u32 C[6]={on,accent_raw(),0xffd23f,0xff8f76,0x86dba9,0x7fb2ff}; for(int i=0;i<6;i++){ float x=52+i*51; int cur=i==0?0:i==1?1:(int)(C[i]|0x1000000); disc(x,y,15,C[i]); ring(x,y,15.5f,1,cSub); if(sv.clkcol==cur) ring(x,y,19,2.6f,cFg); if(tap(x-25,y-22,50,44)){ sv.clkcol=cur; changed(); click(); } } y+=42;
+  tfit(24,y,13,0,cSub,0,220,"Drag the corner or the clock"); if(button(250,y-18,86,30,"Reset",0)){ sv.x.y.clkh=sv.x.y.clky=0; sv.x.y.clkf=sv.x.y.clkg=sv.x.y.clkfn=0; changed(); } ion=o_;
 }
 static void events(void){
   static u32 pm_; static float lx,ly;
@@ -489,7 +504,7 @@ static void verify(void){ if(recFull){ hal_log("overflow"); return; } if(warmOn|
 #else
 #define verify()
 #endif
-static int endframe(void){ navbar(); int ch=rec_end(); verify(); if(ch) filter(); if(In.rel){ In.down=0; In.own=0; anim=1; } if(In.down&&In.own==0) anim=1; In.px=In.x; In.py=In.y; In.press=In.tap=In.rel=0; if(et!=eh) anim=1; return ch>0; }
+static int endframe(void){ navbar(); rows_end(); int ch=rec_end(); verify(); if(ch) filter(); if(In.rel){ In.down=0; In.own=0; anim=1; } if(In.down&&In.own==0) anim=1; In.px=In.x; In.py=In.y; In.press=In.tap=In.rel=0; if(et!=eh) anim=1; return ch>0; }
 
 int os_frame(u32 ms,int local){
   dt=ms-now; now=ms; lt=local; for(int i=0;i<14;i++) if(nts[i].a[0]&&!nts[i].t) nts[i].t=lt; fdt=fmn(dt*.001f,.05f); events(); tBudget=1;
@@ -504,7 +519,7 @@ int os_frame(u32 ms,int local){
   if(alarmN&&(int)(now-alarmAt)>=0){ tone(1,alarmN&1?880:1174.7f,180); hal_vib(120); alarmN--; alarmAt=now+(alarmN&1?220:620); if(ringOn&&alarmN==0) alarmN=12; dirty=1; }
   if(saveAt&&(int)(now-saveAt)>=0){ hal_save(0,&sv,sizeof sv); saveAt=0; if(caps&CAP_LIGHT&&!scrOff) hal_light((int)(sv.bright*100)); }
   if(diskAt&&(int)(now-diskAt)>=0){ disk_put(); diskAt=0; }
-  int sec=lt!=lastSec; if(sec){ if(lt/60!=lastSec/60){ dirty=1; if(sv.mode==2&&autodark()!=sv.dark){ theme(); wallDirty=1; } minute_tick(); } else if(tmRun||rcOn||(app>=0&&apSt==2&&(app==A_CLOCK||app==A_SET||app==A_TASKS))) dirty=1; } lastSec=lt;
+  int sec=lt!=lastSec; if(sec){ if(lt/60!=lastSec/60){ dirty=1; if(sv.mode==2&&autodark()!=sv.dark){ theme(); wallDirty=1; } minute_tick(); } else if(tmRun||rcOn||CALLING||(app>=0&&apSt==2&&(app==A_CLOCK||app==A_SET||app==A_TASKS))) dirty=1; } lastSec=lt;
   if(unlocked&&!setupOn&&!ringOn&&sv.autolock&&!(aSec&&!sv.pinlen)&&now-lastTouch>(sv.autolock==1?60000u:300000u)&&!tmRun&&!rcOn&&!bPlay&&md.st!=2&&!gSlide) lock_now();
   if(scrOff){ if(ringOn||(In.down&&!(caps&CAP_LIGHT))){ scrOff=0; if(caps&CAP_LIGHT) hal_light((int)(sv.bright*100)); } else { if(!dirty) return 0; dirty=0; target(&scr); OX=OY=0; ALPHA=1; rect(0,0,W,H,0); allDirty=1; nR=1; dR[0]=(IR){0,0,scr.w,scr.h}; In.press=In.tap=0; if(In.rel) In.down=In.rel=0; return 1; } }
   if(redraw_){ redraw_--; anim=1; }                       /* a page that closed on Back is drawn again without it */
@@ -533,7 +548,7 @@ int os_frame(u32 ms,int local){
   if(In.own==O_NAV&&In.rel&&In.y>=H-20&&navat(In.x)==navat(In.sx)) nav_do(navat(In.x),top>=L_PIN);
   if(!sv.x.nav&&!busyT&&In.press&&top<L_REC&&unlocked&&In.sy>H-26){ In.own=O_HOMEBAR; In.press=0; hbRc=0; }
   if(In.press&&fBuf&&(top<=L_PIN||(top==L_QS&&xrId))&&In.sy>=kbTop()&&!In.own){ In.own=O_KB; kKey=-1; In.press=0; }
-  if(In.own==O_QS){ static float q0; static int on; if(!on){ q0=qsT; on=1; mn.on=0; if(!qsT&&qs<.02f){ qsM=In.sx<W*.62f; h_stats(); ccE=ccAdd=0; grpX=-1000; } } qs=clampf(q0+(In.y-In.sy)/(qsM?H*.8f:330),0,1); if(In.rel){ on=0; qsT=In.vy>250?1:In.vy<-250?0:qs>.45f; if(!In.moved) qsT=q0>.5f; } } else { ease(&qs,qsT,15); if(!qsT&&xrId){ xrId=0; blur(); } }
+  if(In.own==O_QS){ static float q0; static int on; if(!on){ q0=qsT; on=1; mn.on=0; if(!qsT&&qs<.02f){ qsM=In.sx<W*.62f; h_stats(); ccE=ccAdd=0; grpX=-1000; } } qs=clampf(q0+(In.y-In.sy)/(qsM?H*.8f:330),0,1); if(In.rel){ on=0; qsT=In.vy>250?1:In.vy<-250?0:qs>.45f; if(!In.moved){ qsT=q0>.5f; if(!qsT&&In.sx<callW) call_back(); } } } else { ease(&qs,qsT,15); if(!qsT&&xrId){ xrId=0; blur(); } }
   if(In.own==O_HOMEBAR){ float d=fmx(0,In.sy-In.y); static u32 still; if(fab(In.vy)>140||d<70) still=now; else if(now-still>170&&!hbRc){ hbRc=1; hal_vib(14); } if(now!=In.t0){ In.vy*=fexp_neg(fdt*14); } anim=1;
     if(app>=0&&(apSt==2||apSt==1)&&In.moved&&d>4){ app_leave(); apSt=4; }
     if(apSt==4){ float k=1-fmn(d/H,.8f)*.8f; Box b={(W-W*k)/2+(In.x-In.sx)*.55f,(H-H*k)-d*.5f,W*k,H*k}; if(hbRc){ rcX=rcG=0; Box c=cardbox(0); float q=1-fexp_neg(16*fdt*AK); R.x+=(c.x-R.x)*q; R.y+=(c.y-R.y)*q; R.w+=(c.w-R.w)*q; R.h+=(c.h-R.h)*q; } else { float q=1-fexp_neg(40*fdt*AK); R.x+=(b.x-R.x)*q; R.y+=(b.y-R.y)*q; R.w+=(b.w-R.w)*q; R.h+=(b.h-R.h)*q; } }
@@ -560,7 +575,7 @@ int os_frame(u32 ms,int local){
       if(apSt==4&&hbRc) { }
     }
     if(apSt==2) anim=1;
-    if((!dwT||dw<.5f)&&!(edm&&app<0&&unlocked)) statusbar(app>=0&&R.y<14&&p>.9f?(app==A_TERM?0xd7efe4:cFg):unlocked&&page>npage-.5f&&!hd.on?cFg:won(lockA<.5f));
+    if((!dwT||dw<.5f)&&!(edm&&app<0&&unlocked)){ ion=L==L_BASE; statusbar(app>=0&&R.y<14&&p>.9f?(app==A_TERM?0xd7efe4:cFg):unlocked&&page>npage-.5f&&!hd.on?cFg:won(lockA<.5f)); ion=0; }
   }
   ion=L==L_REC; if(rcT||rc>0){ recents(); if(app>=0&&apSt==5) blit(&snap,R.x,R.y,R.w,R.h,26); }
   ion=L==L_PIN; pin_draw();

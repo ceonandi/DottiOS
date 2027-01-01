@@ -26,12 +26,33 @@ static int ct_tap(int t,Box f){ click(); if(t==0){ sv.mode=sv.dark?0:1; theme();
 #endif
   return 0; }
 static void cc_back(float al){ float a=ALPHA; ALPHA=a*al; blit(&walB,0,0,W,H,0); ALPHA=a*al*(sv.dark?.50f:.30f); rect(0,0,W,H,0x10131c); ALPHA=a; }
-static float cc_level(int t){ if(t==CT_BRI) return clampf((sv.bright-.25f)/.75f,0,1);
+/* brightness: on a phone Android's own, in the browser the picture is made darker */
+static float bri_get(void){
+#ifdef PHONEAPP
+  return clampf((xst[XS_BRI]%1000)/100.f,0,1);
+#endif
+  return clampf((sv.bright-.25f)/.75f,0,1); }
+static void bri_set(float v,int end){ dirty=1;
+#ifdef PHONEAPP
+  int q=(int)(v*100+.5f),all=xst[XS_BRI]/1000*1000; if(q<1) q=1; if(q!=xst[XS_BRI]%1000||end){ xst[XS_BRI]=all+q; h_java(293,q,end,""); } return;
+#endif
+  (void)end; sv.bright=.25f+.75f*v; changed(); }
+static int bri_all(void){
+#ifdef PHONEAPP
+  return xst[XS_BRI]>=1000;
+#endif
+  return 1; }
+static void bri_ask(void){
+#ifdef PHONEAPP
+  h_java(294,0,0,"");
+#endif
+}
+static float cc_level(int t){ if(t==CT_BRI) return bri_get();
 #ifdef PHONEAPP
   return clampf(xst[XS_VOL]/100.f,0,1);
 #endif
   return 0; }
-static void cc_setlevel(int t,float v,int end){ if(t==CT_BRI){ sv.bright=.25f+.75f*v; changed(); }
+static void cc_setlevel(int t,float v,int end){ if(t==CT_BRI) bri_set(v,end);
 #ifdef PHONEAPP
   else { int q=(int)(v*100+.5f); static int l_=-1; if(q!=l_||end){ l_=q; xst[XS_VOL]=q; h_java(290,q,0,""); } }
 #endif
@@ -116,7 +137,7 @@ static void nc_draw(void){
   float a=ALPHA,q=clampf(qs,0,1),o=OY; OY=o-(1-q)*H; blit(&wal[1],0,0,W,H,0); if(sv.dark){ ALPHA=a*.25f; rect(0,0,W,H,0); ALPHA=a; } static Scr ns; static float th; u32 on=won(1); Clip c=clip(0,0,W,H); int bot=(int)(H-20-(xrId&&kbA>0?KBH+40:0)); if(ion&&In.down&&!In.own&&In.moved&&In.y<In.sy&&fab(In.y-In.sy)>fab(In.x-In.sx)&&!xrId&&(In.sy>H-50||th<=bot)) In.own=O_QS; if(th>bot||xrId) scroll(&ns,0,0,W,bot,th); else ease(&ns.y,0,16); float oy=OY; OY-=ns.y;
   char b[48]; Date d=civil(lt/86400); dstr(b,d,2); utext(180,84,18,1,on,1,b); clockstr(b,lt%86400); utext(180,166,92,1,on,1,b); float y=196; nt_groups(0);
 #ifdef PHONEAPP
-  if(!xst[XS_NLS]&&unlocked){ panel(16,y,328,112,26,cCard); flow(tr("See and answer the notifications of all your apps here."),36,y+12,288,14.5f,21,0,cFg,-1,0,0,0,0); if(button(36,y+62,288,38,"Turn on",1)){ h_java(203,3,0,""); goto out; } y+=124; }
+  if(!xst[XS_NLS]&&unlocked){ const char *u=tr("See and answer the notifications of all your apps here."); float h=20+lines(u,14.5f,288)*21*(FS>1?FS:1); panel(16,y,328,h+50,26,cCard); flow(u,36,y+12,288,14.5f,21,0,cFg,-1,0,0,0,0); if(button(36,y+h,288,38,"Turn on",1)){ h_java(203,3,0,""); goto out; } y+=h+62; }
 #endif
   if(ngc){ text(24,y+22,18,1,on,0,"Notifications"); if(button(W-106,y,90,32,"Clear",0)){ nnt=0;
 #ifdef PHONEAPP

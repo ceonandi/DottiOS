@@ -90,10 +90,12 @@ final class Apps {
         return p;
     }
 
-    static void open(int n) {
+    static void open(int n) { open(n, null, null); }
+    /** the app grows out of its icon */
+    static void open(int n, android.graphics.Rect r, android.view.View v) {
         final String k = keys.get(n);
         if (k == null) return;
-        try { la().startMainActivity(ComponentName.unflattenFromString(k), Process.myUserHandle(), null, null); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); }
+        try { la().startMainActivity(ComponentName.unflattenFromString(k), Process.myUserHandle(), r, r == null || v == null ? null : android.app.ActivityOptions.makeScaleUpAnimation(v, r.left, r.top, r.width(), r.height()).toBundle()); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); }
     }
     static String pkg(int n) { final String k = keys.get(n); return k == null ? null : ComponentName.unflattenFromString(k).getPackageName(); }
     static void info(int n) { final String k = keys.get(n); if (k != null) try { la().startAppDetailsActivity(ComponentName.unflattenFromString(k), Process.myUserHandle(), null, null); } catch (Exception ignored) { } }
@@ -133,11 +135,26 @@ final class Apps {
         final int save = c.getSystemService(android.os.PowerManager.class).isPowerSaveMode() ? 1 : 0;
         final int dnd = c.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() > 1 ? 1 : 0;
         final String b = browser(), k = b == null ? null : keyOf(b);
-        Core.tell(4, wifi + "\t" + bt + "\t" + data + "\t" + vol + "\t" + save + "\t" + dnd + "\t" + (Notes.allowed() ? 1 : 0) + "\t" + (App.has("android.permission.READ_CALENDAR") ? 1 : 0) + "\t" + (App.has("android.permission.READ_CONTACTS") ? 1 : 0) + "\t0\t" + Texts.unread() + "\t0\t" + (k == null ? "0" : hash(k)));
+        Core.tell(4, wifi + "\t" + bt + "\t" + data + "\t" + vol + "\t" + save + "\t" + dnd + "\t" + (Notes.allowed() ? 1 : 0) + "\t" + (App.has("android.permission.READ_CALENDAR") ? 1 : 0) + "\t" + (App.has("android.permission.READ_CONTACTS") ? 1 : 0) + "\t" + light() + "\t" + Texts.unread() + "\t0\t" + (k == null ? "0" : hash(k)));
     }
 
-    /** the switches Android lets an app flip are flipped here, the others open Android's own panel */
+    /* ---------- the light of the screen ---------- */
+    private static volatile int own = -1, before = -1;                                     // what was set for DottiOS alone, and what the phone's own value was then
+    private static int phone() { return android.provider.Settings.System.getInt(App.it.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, 128); }
+    private static boolean everywhere() { return android.provider.Settings.System.canWrite(App.it); }
+    /** percent the way an eye sees it, and 1000 more when DottiOS may set it for the whole phone */
+    private static int light() { final int p = own >= 0 ? own : (int) Math.round(Math.sqrt(Math.min(1, phone() / 255.0)) * 100); return p + (everywhere() ? 1000 : 0); }
+    static void light(Host h, int p, boolean end) {
+        final boolean all = everywhere(); final float v = Math.max(.01f, p * p / 10000f);
+        final android.view.WindowManager.LayoutParams a = h.getWindow().getAttributes();
+        if (all && end) { own = -1; try { android.provider.Settings.System.putInt(App.it.getContentResolver(), android.provider.Settings.System.SCREEN_BRIGHTNESS, Math.max(1, Math.round(v * 255))); } catch (Exception ignored) { } a.screenBrightness = -1; }
+        else { own = p; before = phone(); a.screenBrightness = v; }
+        h.getWindow().setAttributes(a);
+    }
+    /** somebody changed the phone's own brightness meanwhile: that counts again */
+    static void dawn(Host h) { if (own < 0 || phone() == before) return; own = -1; final android.view.WindowManager.LayoutParams a = h.getWindow().getAttributes(); a.screenBrightness = -1; h.getWindow().setAttributes(a); }
     static void volume(int p) { final android.media.AudioManager a = App.it.getSystemService(android.media.AudioManager.class); final int m = a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), v = Math.round(p * m / 100f); if (v != a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)) try { a.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0); } catch (SecurityException ignored) { } }
+    /** the switches Android lets an app flip are flipped here, the others open Android's own panel */
     static void flip(Host h, int k, int on) {
         final android.app.NotificationManager nm = h.getSystemService(android.app.NotificationManager.class);
         switch (k) {

@@ -18,10 +18,10 @@ import java.util.List;
 public final class Calls extends InCallService {
     static volatile Calls it;
     static final List<Call> all = new java.util.concurrent.CopyOnWriteArrayList<>();
-    private final Call.Callback watch = new Call.Callback() { @Override public void onStateChanged(Call c, int s) { tell(); } @Override public void onDetailsChanged(Call c, Call.Details d) { tell(); } };
+    private final Call.Callback watch = new Call.Callback() { @Override public void onStateChanged(Call c, int s) { log("state " + s); tell(); } @Override public void onDetailsChanged(Call c, Call.Details d) { tell(); } };
 
     @Override public void onCallAdded(Call c) {
-        it = this; all.add(c); c.registerCallback(watch);
+        it = this; all.add(c); c.registerCallback(watch); log("added, state " + c.getState() + ", can hold " + (c.getDetails() != null && c.getDetails().can(Call.Details.CAPABILITY_HOLD)));
         final boolean in = c.getState() == Call.STATE_RINGING;
         note();
         if (!in || Core.visible) startActivity(new Intent(this, CallScreen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -41,12 +41,23 @@ public final class Calls extends InCallService {
         getSystemService(NotificationManager.class).notify(9, b.build());
     }
     public static final class End extends android.content.BroadcastReceiver { @Override public void onReceive(android.content.Context c, Intent i) { end(); } }
-    @Override public void onCallRemoved(Call c) { c.unregisterCallback(watch); all.remove(c); if (all.isEmpty()) { getSystemService(NotificationManager.class).cancel(9); noted = -1; it = null; } tell(); }
-    @Override public void onDestroy() { all.clear(); try { getSystemService(NotificationManager.class).cancel(9); } catch (Exception ignored) { } if (it == this) it = null; tell(); super.onDestroy(); }
+    @Override public void onCallRemoved(Call c) { final android.telecom.DisconnectCause w = c.getDetails() == null ? null : c.getDetails().getDisconnectCause(); log("removed, cause " + (w == null ? -1 : w.getCode())); c.unregisterCallback(watch); all.remove(c); if (all.isEmpty()) { getSystemService(NotificationManager.class).cancel(9); noted = -1; it = null; } tell(); }
+    @Override public void onDestroy() { log("service gone, calls " + all.size()); all.clear(); try { getSystemService(NotificationManager.class).cancel(9); } catch (Exception ignored) { } if (it == this) it = null; tell(); super.onDestroy(); }
     @Override public void onCallAudioStateChanged(CallAudioState s) { tell(); }
     static boolean canHold(Call c) { final Call.Details d = c.getDetails(); return c.getState() == Call.STATE_ACTIVE && d != null && d.can(Call.Details.CAPABILITY_HOLD); }
     static Call other(Call c) { for (Call o : all) if (o != c && o.getState() == Call.STATE_HOLDING) return o; return null; }
-    static void tell() { App.main.post(() -> { final Calls s = it; if (s != null) s.note(); CallScreen.fresh(); }); }
+    static void tell() { App.main.post(() -> { final Calls s = it; if (s != null) s.note(); bar(false); CallScreen.fresh(); }); }
+
+    /** never a number or a name: only what happened, so that a problem can be found later */
+    private static void log(String s) { android.util.Log.i("DottiOS", "call: " + s); }
+    private static String told = "";
+    /** DottiOS shows a running call at the top of its own screen. A tap there opens the call page again */
+    static void bar(boolean again) {
+        final Call c = now(); final int s = c == null ? -1 : c.getState();
+        final int k = s == Call.STATE_RINGING ? 1 : s == Call.STATE_ACTIVE ? 3 : s == Call.STATE_HOLDING ? 4 : s == Call.STATE_DIALING || s == Call.STATE_CONNECTING ? 2 : 0;
+        final long since = k == 3 ? c.getDetails().getConnectTimeMillis() : 0; final String x = k + " " + since; if (!again && x.equals(told)) return; told = x;
+        Core.tell(27, k + "\t" + (k == 3 ? Math.max(0, (System.currentTimeMillis() - since) / 1000) : 0));
+    }
 
     static Call now() { for (Call c : all) if (c.getState() == Call.STATE_RINGING) return c; for (Call c : all) if (c.getState() == Call.STATE_ACTIVE || c.getState() == Call.STATE_DIALING || c.getState() == Call.STATE_CONNECTING) return c; return all.isEmpty() ? null : all.get(0); }
     static String number(Call c) { final Uri u = c.getDetails().getHandle(); return u == null ? "" : u.getSchemeSpecificPart(); }

@@ -92,7 +92,7 @@ final class Pages {
         catch (SecurityException x) { new P(a, "no", "b", "").text("Android did not allow this. Check the permissions of DottiOS in Android’s settings.").show(); }
     }
     private static String when(long t) { final long n = System.currentTimeMillis(); return DateUtils.isToday(t) ? DateUtils.formatDateTime(App.it, t, DateUtils.FORMAT_SHOW_TIME) : DateUtils.formatDateTime(App.it, t, n - t < 6 * 86400000L ? DateUtils.FORMAT_SHOW_WEEKDAY | DateUtils.FORMAT_ABBREV_WEEKDAY : DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH); }
-    private static String nm(String n) { final String s = People.name(n); return s.isEmpty() ? n.isEmpty() ? "Private number" : n : s; }
+    private static String nm(String n) { final String s = People.name(n); return s.isEmpty() ? n.isEmpty() ? T.t("Private number") : n : s; }
 
     /* ---------- DottiPhone ---------- */
     private static void tel(String k, String v) {
@@ -107,8 +107,8 @@ final class Pages {
         try (Cursor c = App.it.getContentResolver().query(CallLog.Calls.CONTENT_URI, new String[]{"number", "type", "date", "duration"}, null, null, "date DESC")) {
             while (c != null && c.moveToNext() && n < 60) {
                 final String no = c.getString(0) == null ? "" : c.getString(0); if (number != null && !android.telephony.PhoneNumberUtils.compare(no, number) || number == null && no.equals(last)) continue; last = no; n++;
-                final int t = c.getInt(1), s = c.getInt(3); final String what = t == CallLog.Calls.MISSED_TYPE ? "Missed" : t == CallLog.Calls.OUTGOING_TYPE ? "You called" : t == CallLog.Calls.REJECTED_TYPE ? "Declined" : t == CallLog.Calls.BLOCKED_TYPE ? "Blocked" : "Called you";
-                p.row(number == null && !no.isEmpty() ? ">one=" + no : "", "n" + nm(no), nm(no), what + (s > 0 ? ", " + (s < 60 ? s + " s" : s / 60 + " min") : ""), when(c.getLong(2)));
+                final int t = c.getInt(1), s = c.getInt(3); final String what = t == CallLog.Calls.MISSED_TYPE ? T.t("Missed") : t == CallLog.Calls.OUTGOING_TYPE ? T.t("You called") : t == CallLog.Calls.REJECTED_TYPE ? T.t("Declined") : t == CallLog.Calls.BLOCKED_TYPE ? T.t("Blocked") : T.t("Called you");
+                p.row(number == null && !no.isEmpty() ? ">one=" + no : "", "n" + nm(no), nm(no), what + (s > 0 ? ", " + (s < 60 ? s + " s" : s / 60 + " " + T.t("min")) : ""), when(c.getLong(2)));
             }
         }
         if (n == 0) p.text("No calls yet.");
@@ -123,8 +123,8 @@ final class Pages {
         if (k.equals("t") || k.equals("num")) {
             final List<String[]> l = k.equals("t") ? Texts.thread(v) : new ArrayList<>(); final String no = l.isEmpty() ? v : l.get(l.size() - 1)[0];
             final P p = new P(MSG, k + v, sent.isEmpty() ? "be" : "ber", nm(no)); boolean had = false;
-            for (int i = 0; i < l.size(); i++) { final String[] m = l.get(i); final int t = Integer.parseInt(m[3]); final long d = Long.parseLong(m[2]); had |= t != 1 && m[1].equals(sent) && d > sentAt - 5000; final boolean gap = i + 1 == l.size() || !l.get(i + 1)[3].equals(m[3]) || Long.parseLong(l.get(i + 1)[2]) - d > 600000; p.say(t != 1, m[1], t == 5 ? "Not sent" : t == 4 || t == 6 ? "Sending" : gap ? when(d) : ""); }
-            if (!sent.isEmpty() && sentTo.equals(no) && !had && System.currentTimeMillis() - sentAt < 20000) p.say(true, sent, "Sending"); else sent = "";
+            for (int i = 0; i < l.size(); i++) { final String[] m = l.get(i); final int t = Integer.parseInt(m[3]); final long d = Long.parseLong(m[2]); had |= t != 1 && m[1].equals(sent) && d > sentAt - 5000; final boolean gap = i + 1 == l.size() || !l.get(i + 1)[3].equals(m[3]) || Long.parseLong(l.get(i + 1)[2]) - d > 600000; p.say(t != 1, m[1], t == 5 ? T.t("Not sent") : t == 4 || t == 6 ? T.t("Sending") : gap ? when(d) : ""); }
+            if (!sent.isEmpty() && sentTo.equals(no) && !had && System.currentTimeMillis() - sentAt < 20000) p.say(true, sent, T.t("Sending")); else sent = "";
             p.write("send:" + no, "Write a message").show(); return;
         }
         final P p = new P(MSG, "main", "", "Messages").btn(">new", "New message", true); int n = 0;
@@ -176,7 +176,7 @@ final class Pages {
         if (o.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), App.it.getPackageName()) != AppOpsManager.MODE_ALLOWED) { p.row("set:" + Settings.ACTION_USAGE_ACCESS_SETTINGS, "s15,0f766e", "Show time per app", "Allow DottiOS in Android’s list").show(); return; }
         p.head("Today"); final java.util.Calendar c = java.util.Calendar.getInstance(); c.set(java.util.Calendar.HOUR_OF_DAY, 0); c.set(java.util.Calendar.MINUTE, 0);
         final List<UsageStats> l = new ArrayList<>(App.it.getSystemService(UsageStatsManager.class).queryAndAggregateUsageStats(c.getTimeInMillis(), System.currentTimeMillis()).values()); l.sort((x, y) -> Long.compare(y.getTotalTimeInForeground(), x.getTotalTimeInForeground())); int n = 0;
-        for (UsageStats u : l) { final long m = u.getTotalTimeInForeground() / 60000; if (m < 1 || n++ > 14) break; String name = u.getPackageName(); try { name = App.it.getPackageManager().getApplicationLabel(App.it.getPackageManager().getApplicationInfo(name, 0)).toString(); } catch (Exception ignored) { } int id = -1; for (Map.Entry<Integer, String> e : Apps.keys.entrySet()) if (e.getValue().startsWith(u.getPackageName() + "/")) id = e.getKey(); p.row("", id < 0 ? "s7,7e8b94" : "a" + id, name, "", m < 60 ? m + " min" : m / 60 + " h " + m % 60 + " min"); }
+        for (UsageStats u : l) { final long m = u.getTotalTimeInForeground() / 60000; if (m < 1 || n++ > 14) break; String name = u.getPackageName(); try { name = App.it.getPackageManager().getApplicationLabel(App.it.getPackageManager().getApplicationInfo(name, 0)).toString(); } catch (Exception ignored) { } int id = -1; for (Map.Entry<Integer, String> e : Apps.keys.entrySet()) if (e.getValue().startsWith(u.getPackageName() + "/")) id = e.getKey(); p.row("", id < 0 ? "s7,7e8b94" : "a" + id, name, "", m < 60 ? m + " " + T.t("min") : m / 60 + " " + T.t("h") + " " + m % 60 + " " + T.t("min")); }
         if (n == 0) p.text("Nothing yet today."); p.show();
     }
 
