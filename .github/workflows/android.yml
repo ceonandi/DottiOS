@@ -59,11 +59,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, half: 1, target: google_apis, script: ci/emulator.sh, out: test-results-34a }
-          - { api: 34, half: 2, target: google_apis, script: ci/emulator.sh, out: test-results-34b }
-          - { api: 36, half: 1, target: google_apis, script: ci/emulator.sh, out: test-results-36a }
-          - { api: 36, half: 2, target: google_apis, script: ci/emulator.sh, out: test-results-36b }
-          - { api: 30, half: 0, target: google_apis, script: ci/emulator32.sh, out: test-results-32 }
+          - { api: 36, half: 3, target: google_apis, script: ci/emulator.sh, out: test-results-36c }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4

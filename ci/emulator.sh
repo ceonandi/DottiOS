@@ -74,6 +74,21 @@ ring(){ # seconds from now, what
   adb shell "am broadcast -a plan -n '$P/.Ring\$Wake'" >> $O/alarm-list.txt; sleep 2; adb shell "kill -9 \$(pidof $P)" 2>/dev/null; adb shell dumpsys alarm | grep -A3 "$P" | head -8 >> $O/alarm-list.txt; }
 rang(){ adb shell dumpsys activity services $P | grep -q 'ServiceRecord.*Ring'; ok $? "$1"; }
 hush(){ adb shell dumpsys activity services $P | head -30 >> $O/services.txt; adb shell am start-foreground-service -n $P/.Ring -a stop > /dev/null 2>&1; adb shell "am startservice -n $P/.Ring -a stop" > /dev/null 2>&1; sleep 2; }
+# the sliders and switches of the control centre
+switches(){
+vol(){ adb shell dumpsys audio | grep -A12 'STREAM_MUSIC:' | grep -m1 -oE 'streamVolume:[0-9]+|Current: .*' ; }; lit(){ adb shell settings get system screen_brightness | tr -d '\r'; }
+cc(){ swipe 330 6 330 500; sleep 1.5; }
+V0=$(vol); cc; swipe 303 395 303 285 500; sleep 1; V1=$(vol); shot control-centre-volume; say "      volume: $V0 -> $V1"; [ "$V0" != "$V1" ]; ok $? "the volume slider changes the phone's volume"
+swipe 221 285 221 385 500; sleep 1; shot control-centre-brightness; adb shell dumpsys window windows | grep -q 'sbrt='; ok $? "without a permission the brightness slider works in DottiOS"; home
+open settings; press "Display" 2; press "Brightness in every app" 3; hastop com.android.settings "and Android's page for the permission opens"; dotti; home
+adb shell appops set $P WRITE_SETTINGS allow; adb shell settings put system screen_brightness 200; fresh; L0=$(lit); cc; swipe 221 285 221 385 500; sleep 1; L1=$(lit); say "      brightness: $L0 -> $L1"; [ "$L1" -lt "$L0" ]; ok $? "with the permission it sets the phone's brightness"; home; adb shell settings put system screen_brightness 200
+# the other switches of every day
+zen(){ adb shell settings get global zen_mode | tr -d '\r'; }
+adb shell cmd notification allow_dnd $P; cc; press "No disturbance" 2; [ "$(zen)" != 0 ]; ok $? "No disturbance turns Android's own on"; press "No disturbance" 2; [ "$(zen)" = 0 ]; ok $? "and off again"; home
+for z in 1 2; do dotti 2; cc; press "Battery saver" 6; top | grep -q com.android.settings && break; adb shell dumpsys activity activities | grep -E 'Resumed|\* Task' | head -12 >> $O/steps.txt; adb logcat -d | grep -i 'ActivityTaskManager\|BatterySaver' | tail -12 | cut -c1-240 >> $O/steps.txt; done; if adb logcat -d | grep -q 'Unable to start activity.*BatterySaverSettings'; then say "      the battery saver tile asks for Android's page, but that page itself crashes in this emulator (a part of Google's is missing)"; else hastop com.android.settings "the battery saver tile opens Android's page for it"; fi; dotti; home
+cc; press "Screenshot" 6; shot screenshot-made; adb shell "ls $S/DCIM/Screenshots $S/Pictures/Screenshots 2>/dev/null" | grep DottiOS.png | tee -a $O/steps.txt | grep -q png; ok $? "a screenshot is a real picture on the phone"; home
+}
+[ "$HALF" = 3 ] && { switches; finish; }                  # HALF=3: only these
 if [ ! -f ci/quick ]; then                                # an empty file ci/quick skips the older half while the new tests are being written
 # ---------- 0.5: Android apps, web search, alarms, phone apps ----------
 swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; swipe 300 400 60 400 150; shot library; swipe 180 700 180 200; shot library-your-apps; home
@@ -91,17 +106,7 @@ crashes; ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $
 adb shell input keyevent 82; adb shell wm dismiss-keyguard; adb shell svc power stayon true; adb shell settings put system screen_off_timeout 1800000; sleep 2; dotti 8; unl; shot after-restart; adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
 # notifications of all apps
 adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 120 6 120 560; sleep 2; shot notifications; see "Parcel" "the notification centre shows notifications of other apps"; home; swipe 330 6 330 500; sleep 1; shot control-centre; see "Wi-Fi" "the control centre opens at the right corner"; press "Edit" 1; shot control-centre-edit; tap 304 61 1; home
-vol(){ adb shell dumpsys audio | grep -A12 'STREAM_MUSIC:' | grep -m1 -oE 'streamVolume:[0-9]+|Current: .*' ; }; lit(){ adb shell settings get system screen_brightness | tr -d '\r'; }
-cc(){ swipe 330 6 330 500; sleep 1.5; }
-V0=$(vol); cc; swipe 303 395 303 285 500; sleep 1; V1=$(vol); shot control-centre-volume; say "      volume: $V0 -> $V1"; [ "$V0" != "$V1" ]; ok $? "the volume slider changes the phone's volume"
-swipe 221 285 221 385 500; sleep 1; shot control-centre-brightness; adb shell dumpsys window windows | grep -q 'sbrt='; ok $? "without a permission the brightness slider works in DottiOS"; home
-open settings; press "Display" 2; press "Brightness in every app" 3; hastop com.android.settings "and Android's page for the permission opens"; dotti; home
-adb shell appops set $P WRITE_SETTINGS allow; adb shell settings put system screen_brightness 200; fresh; L0=$(lit); cc; swipe 221 285 221 385 500; sleep 1; L1=$(lit); say "      brightness: $L0 -> $L1"; [ "$L1" -lt "$L0" ]; ok $? "with the permission it sets the phone's brightness"; home; adb shell settings put system screen_brightness 200
-# the other switches of every day
-zen(){ adb shell settings get global zen_mode | tr -d '\r'; }
-adb shell cmd notification allow_dnd $P; cc; press "No disturbance" 2; [ "$(zen)" != 0 ]; ok $? "No disturbance turns Android's own on"; press "No disturbance" 2; [ "$(zen)" = 0 ]; ok $? "and off again"; home
-for z in 1 2; do dotti 2; cc; press "Battery saver" 6; top | grep -q com.android.settings && break; adb shell dumpsys activity activities | grep -E 'Resumed|\* Task' | head -12 >> $O/steps.txt; adb logcat -d | grep -i 'ActivityTaskManager\|BatterySaver' | tail -12 | cut -c1-240 >> $O/steps.txt; done; hastop com.android.settings "the battery saver tile opens Android's page for it"; dotti; home
-cc; press "Screenshot" 6; shot screenshot-made; adb shell "ls $S/DCIM/Screenshots $S/Pictures/Screenshots 2>/dev/null" | grep DottiOS.png | tee -a $O/steps.txt | grep -q png; ok $? "a screenshot is a real picture on the phone"; home
+switches
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
 R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')

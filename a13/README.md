@@ -26,6 +26,10 @@ The **32-bit** one (`arm32_binder64`). Samsung's drivers on this phone are 32-bi
 
 The full and current steps are in the Hungarian guide: [UTMUTATO-HU.md](UTMUTATO-HU.md). In short: back up EFS first, patched `vbmeta.tar` from your own firmware in Odin's USERDATA field ([vbmeta.html](vbmeta.html) makes it), TWRP in AP, then `fastboot flash system` from TWRP's fastbootd. Never use TWRP's "Install Image > System Image" on this phone: the system lives inside the super partition.
 
+## Going on from an older DottiOS
+
+Install the newest `DottiOS.apk` over it, or flash the new system again *without* formatting the data. Both were tried in an emulator with Android 15: notes and settings stay. Neither was tried on a real A13.
+
 ## Licences
 
 Android's parts keep their own licences (mostly Apache 2.0, some GPL). Their sources: [AOSP](https://source.android.com) and [TrebleDroid](https://github.com/TrebleDroid). `base.txt` next to every image says exactly which file it was made from. How DottiOS is put in: `a13/build.sh`.
