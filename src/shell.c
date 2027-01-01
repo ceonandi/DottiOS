@@ -325,7 +325,11 @@ static void pin_done(void){
         h_java(271,0,0,"");
 #endif
       } else { pinSt=5; tone(1,784,60); } } else { pinBad++; pinShake=1; hal_vib(60); tone(1,160,160); if(pinBad>=5){ pinWait=now+30000; pinBad=3; } } }
-  else if(pinSt==3){ memcpy(pinN1,pinB,8); pinSt=4; } else if(pinSt==4){ if(seq(pinN1,pinB)){ sv.pins=rnd(); sv.pinh=pinhash(pinB); sv.pinlen=pinN; pinSt=0; changed(); tone(1,784,60); } else { pinSt=3; pinShake=1; hal_vib(60); } }
+  else if(pinSt==3){ memcpy(pinN1,pinB,8); pinSt=4; } else if(pinSt==4){ if(seq(pinN1,pinB)){ sv.pins=rnd(); sv.pinh=pinhash(pinB); sv.pinlen=pinN; pinSt=0; changed(); tone(1,784,60);
+#ifdef PHONEAPP
+    h_java(271,0,0,"");
+#endif
+  } else { pinSt=3; pinShake=1; hal_vib(60); } }
   pinN=0; pinB[0]=0;
 }
 /* the keypad; also used by the welcome screen. returns 1 when a digit row is complete */

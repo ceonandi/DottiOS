@@ -116,15 +116,18 @@ fresh; open settings; press "Lock screen" 2; press "PIN" 2; shot pin-new
 pin(){ for d in "$@"; do case $d in 1) tap 92 $PY .4;; 2) tap 180 $PY .4;; 3) tap 268 $PY .4;; 4) tap 92 $((PY+78)) .4;; esac; done; sleep 1.5; }
 PY=$(( (H-530)/2+44+58+34+38 )); pin 1 2 3 4; pin 1 2 3 4; shot pin-set; home; shot pin-home
 finger(){ "$ADB" emu finger touch $1 < /dev/null > /dev/null 2>&1; sleep .6; "$ADB" emu finger remove $1 < /dev/null > /dev/null 2>&1; sleep 1.5; }
-lockit(){ swipe 180 5 180 500 250; press "Lock" 2; }
-lockit; shot locked; swipe 180 700 180 200; shot pin-asked; pin 1 2 3 4; shot pin-opened
-lockit; shot finger-waiting; finger 9; shot finger-wrong; finger 1; shot finger-opened
-adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt
-lockit; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; pin 1 2 3 4
+lockit(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep ${1:-6}; }           # it always starts locked
+unpin(){ lockit; swipe 180 700 180 200; pin 1 2 3 4; sleep 1; }
+opened(){ see "DottiNotes" "$1"; } ; shut(){ [ -z "$(where "DottiNotes")" ]; ok $? "$1"; }
+lockit; shot locked; shut "starts locked"; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; shot pin-asked; pin 4 3 2 1; shut "a wrong PIN does not open"; pin 1 2 3 4; shot pin-opened; opened "the PIN opens"
+lockit; see "Touch the fingerprint" "the lock screen listens to the reader without a button"; shot finger-waiting; finger 9; shot finger-wrong; shut "a wrong finger does not open"; finger 1; shot finger-opened; opened "the right finger opens"
+lockit; for i in 1 2 3 4 5; do finger 9; done; shot finger-five; finger 1; shut "after five wrong fingers the right one is not enough"; swipe 180 700 180 200; pin 1 2 3 4; opened "but the PIN is"
+adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt; adb logcat -d | grep -c 'FATAL EXCEPTION'
+sleep 32; unpin; open settings; press "Home screen" 2; press "Floating" 1; shot dock-settings; adb shell am force-stop $P; unpin; shot dock-floating; see "DottiClock" "the floating dock shows its apps"
+open settings; press "Home screen" 2; press "Off" 1; unpin; shot dock-off; see "DottiClock" "without a dock the apps are on the page"; see "DottiNotes" "all of them"
+open settings; press "Home screen" 2; press "2 rows" 1; unpin; shot dock-two-rows; see "DottiClock" "and they come back with the dock"
+open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; tap 83 $((H-272)) 1; shot emoji-page; tap 30 $((H-225)) 1; shot emoji-typed
 adb shell locksettings clear --old 1111 >> $O/steps.txt
-fresh; shot pin-after-start; PY=$(( (H-530)/2+44+58+34+38 )); pin 1 2 3 4; open settings; press "Lock screen" 2; press "PIN" 2; pin 1 2 3 4; press "Remove PIN" 2; home
-fresh; open settings; press "Home screen" 2; press "Floating" 1; shot dock-settings; home; shot dock-floating; open settings; press "2 rows" 1; home
-fresh; open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; shot emoji-page; home
 # somebody who comes from 0.5
 if [ -f /tmp/old.apk ]; then
   adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.5 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti; fresh; shot old-start
