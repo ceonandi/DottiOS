@@ -327,6 +327,7 @@ static void app_set(void){
     } else if(p==P_HOME){ if(caps&CAP_PHONE){ if(row(&y,"Use DottiOS as home screen","The same page switches back",-2)) hal_x(XPERM,2,0,0,0); tfit(24,y+8,13,0,cSub,0,312,"Your Android apps are in the App Library and in Find."); y+=26; }
       float k=.42f; mini((W-W*k)/2,y,k,0); y+=H*k+20; static const char *G[3]={"3 across","4 across","5 across"}; head(&y,"Grid"); int q=seg(y,3,G,sv.cols-3); if(q>=0){ sv.cols=q+3; layout_fix(); changed(); } y+=64;
       if(npages()>1){ static int ps; if(ps>=npages()) ps=0; head(&y,"Order of the pages"); int n=npages(); float w=320.f/n; if(w>64) w=64; for(int i=0;i<n;i++){ float x=180-n*w/2+i*w; int cnt=pgcount(i); rrect(x+3,y,w-6,62,12,i==ps?cAcc:cCard); char b[8]={0}; cati(b,i+1); utext(x+w/2,y+27,17,1,i==ps?cOn:cFg,1,b); b[0]=0; cati(b,cnt); utext(x+w/2,y+48,12,0,i==ps?cOn:cSub,1,b); if(tap(x,y,w,62)){ ps=i; click(); } } y+=72; if(button(20,y,156,44,"Move left",0)&&ps>0){ pgswap(ps,ps-1); ps--; } if(button(184,y,156,44,"Move right",0)&&ps<n-1){ pgswap(ps,ps+1); ps++; } y+=58; }
+      if(row(&y,"Edge panel","Pull the handle at the right edge: your 8 most used apps",sv.x.y.p[1])){ sv.x.y.p[1]=!sv.x.y.p[1]; changed(); }
       if(row(&y,"Lock the layout","Icons cannot be moved by accident",sv.x.y.lklay)){ sv.x.y.lklay=!sv.x.y.lklay; changed(); }
       if(row(&y,"Double tap to lock","On an empty spot of the home screen",sv.x.y.p[0])){ sv.x.y.p[0]=!sv.x.y.p[0]; changed(); }
       if(row(&y,"App names","Show names under icons",sv.labels)){ sv.labels=!sv.labels; changed(); }

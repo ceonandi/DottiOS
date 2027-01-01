@@ -162,7 +162,7 @@ static void theme(void){
 }
 
 /* ---------- touch ---------- */
-enum { O_NONE, O_HOMEBAR, O_QS, O_SCROLL, O_PAGE, O_LOCK, O_KB, O_SLIDER, O_PAINT, O_SWIPE, O_DRAG, O_DRAWER, O_CARD, O_SEL, O_NAV };
+enum { O_NONE, O_HOMEBAR, O_QS, O_SCROLL, O_PAGE, O_LOCK, O_KB, O_SLIDER, O_PAINT, O_SWIPE, O_DRAG, O_DRAWER, O_CARD, O_SEL, O_NAV, O_EDGE };
 static struct { int down,moved,tap,press,rel,own; float x,y,sx,sy,px,py,vx,vy; u32 t0; } In;
 static int ion=1;                           /* input is live for the thing being drawn */
 static int kbUp(void); static float kbTop(void);

@@ -352,6 +352,12 @@ static float gchar(float x,float y,float z,int f,u32 c,int cp){
 static int a11y; static struct { float x,y,w,h; short s; } atx[400]; static int natx; static char abuf[24000]; static int nabuf; static struct { float x,y,w,h; } atp[260]; static int natp;
 static void a_word(float x,float y,float w,float z,const char *s){ int n=0; while(s[n]) n++; if(!n||natx>=400||nabuf+n+1>=(int)sizeof abuf) return; float X=(x+OX)*S,Y=(y-z+OY)*S,X2=X+w*S,Y2=Y+z*1.3f*S; if(X2<=CX0||X>=CX1||Y2<=CY0||Y>=CY1) return; atx[natx].x=X; atx[natx].y=Y; atx[natx].w=X2-X; atx[natx].h=Y2-Y; atx[natx++].s=(short)nabuf; memcpy(abuf+nabuf,s,n+1); nabuf+=n+1; }
 #endif
+/* a picture without words: its name for a screen reader */
+static void say_(float x,float y,float w,float h,const char *s){
+#ifdef PHONEAPP
+  if(a11y&&RECORD&&T==recT&&ALPHA>.5f) a_word(x,y+h*.8f,w,h*.6f,s);
+#endif
+}
 static float utext(float x,float y,float z,int f,u32 c,int al,const char *s){
 #ifdef PHONEAPP
   if(a11y&&RECORD&&T==recT&&ALPHA>.5f){ float w=utextw(z,f,s); a_word(al==0?x:al==1?x-w*.5f:x-w,y,w,z,s); }

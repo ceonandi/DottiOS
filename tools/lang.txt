@@ -1155,3 +1155,7 @@ On the home screen, for DottiOS's own apps|A főképernyőn, a DottiOS saját ap
 Order of the pages|Oldalak sorrendje|Reihenfolge der Seiten
 Move left|Balra|Nach links
 Move right|Jobbra|Nach rechts
+Edge panel|Élpanel|Seitenleiste
+Pull the handle at the right edge: your 8 most used apps|Húzd be a jobb szélen lévő fogót: a 8 leggyakoribb appod|Zieh den Griff am rechten Rand: deine 8 meistgenutzten Apps
+Playing|Szól|Läuft
+Paused|Szünetel|Pausiert

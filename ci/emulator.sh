@@ -131,7 +131,7 @@ adb shell locksettings clear --old 1111 >> $O/steps.txt
 # somebody who comes from 0.5
 if [ -f /tmp/old.apk ]; then
   adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.5 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti; fresh; shot old-start
-  open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; open settings; press "Display" 2; press "Buttons" 2; shot old-0.5; sleep 2; adb shell input keyevent 3; sleep 3
+  open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.5; sleep 2; adb shell input keyevent 3; sleep 3
   adb install -r results/DottiOS.apk > /dev/null; ok $? "0.6 installs over 0.5"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.6; open notes; shot new-0.6-notes; see "Zebra keeps this" "a note from 0.5 is still there"; fresh; shot new-0.6-navigation
 fi
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt

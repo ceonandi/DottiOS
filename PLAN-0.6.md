@@ -40,7 +40,7 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 | Widgetek a zárolási képernyőn | Mindkettő | ⬜ |
 | Több zárolási képernyő | Mindkettő | ⬜ |
 | Mélységhatás (a kép eleme az óra előtt) | Mindkettő | ⬜ |
-| Ujjlenyomat azonnal a képernyő bekapcsolásakor, gomb nélkül | Mindkettő | ✅ emulátoros teszt kell |
+| Ujjlenyomat azonnal a képernyő bekapcsolásakor, gomb nélkül | Mindkettő | ✅ emulátorban az Android valódi ujjlenyomat-kezelőjével |
 | 5 rossz ujj vagy újraindítás után PIN | Mindkettő | ✅ |
 | Segélyhívás gomb a PIN-lapon | Mindkettő | ✅ a telefon saját tárcsázóját nyitja 112-vel |
 | Az Android saját zárolása helyett a DottiOS-é | Image | ⬜ saját Android-építés kell |
@@ -65,8 +65,8 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 | Funkció | Hol | Állapot |
 |---|---|---|
 | Always On Display | Image | ⬜ az appban a képernyő kikapcsol, ott nem lehetséges |
-| Élő értesítések (Now Bar-szerű) | Mindkettő | ⬜ |
-| Élpanel | Mindkettő | ⬜ |
+| Élő sáv a zárolási képernyőn: zene, időzítő, stopper | Mindkettő | 🟡 más appok élő értesítései hiányoznak |
+| Élpanel a 8 legtöbbet használt appal | Mindkettő | ✅ alapból ki, Beállítások > Főképernyő |
 | Egykezes mód | Mindkettő | ⬜ |
 | Osztott képernyő | Mindkettő | 🟡 DottiOS-appokkal megy; app-pár mentése hiányzik |
 | Lebegő ablakok | Mindkettő | ⬜ |
@@ -117,7 +117,7 @@ A Samsung zárt szolgáltatásait (Bixby, Galaxy AI, Samsung Pay, Knox, SmartThi
 |---|---|
 | 32 vagy 64 bit | 🟡 a telefon 64-et írt. Az image-et ehhez kell választani, de a Samsung-rendszer bitszámát a Beállítások lap teljes utolsó sora dönti el |
 | Pontos build-szám a visszaállításhoz | ⬜ a tulajdonostól kell |
-| Frissebb alap | 🟡 találat: a TrebleDroid utolsó hivatalos kiadása Android 16, 2025. június (van arm32_binder64). Nem hivatalos LineageOS 23.2 arm32/binder64 van 2026. júniusi javítással. Egyik sincs A13-on kipróbálva |
+| Frissebb alap | 🟡 találat: a TrebleDroid utolsó hivatalos kiadása Android 16, 2025. június (van arm32_binder64); a 0.6-os image erre épül. Nem hivatalos LineageOS 23.2 arm32/binder64 van 2026. júniusi javítással. Egyik sincs A13-on kipróbálva |
 | Saját Android-építés a valódi zároláshoz és állapotsorhoz | ⬜ |
 | Magyar PC-s útmutató, EFS-mentéssel: `a13/UTMUTATO-HU.md` | ✅ megírva, telefonon senki nem járta végig |
 
@@ -130,6 +130,6 @@ A bootloaderhez, az EFS-hez és a modemhez nem nyúlunk. Az A21s image-e soha ne
 | Dokk mind a 4 móddal oda-vissza, app nem vész el | ✅ asztali |
 | Óra legkisebb/legnagyobb, 3 nyelv | ✅ asztali |
 | Ujjlenyomat: jó, rossz, 5 rossz, PIN | ✅ asztali (a szenzor szimulálva) |
-| Ujjlenyomat valódi Android-szenzorral az emulátorban | ⬜ |
+| Ujjlenyomat az Android saját kezelőjével: jó ujj, rossz ujj, 5 rossz, PIN | ✅ emulátor |
 | Fénytörés képponton mérve (29 képpont), olvashatóság: 9,1 világos, 5,1 sötét üvegen | ✅ asztali |
-| A valódi 0.5 által írt adat betöltése a 0.6-ba | ✅ asztali |
+| 0.5.15 telepítve, jegyzet írva, 0.6 rátelepítve: megmaradt | ✅ emulátor |
