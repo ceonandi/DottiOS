@@ -43,6 +43,7 @@ public final class CallScreen extends Activity {
         final Call c = Calls.now(); final CallAudioState a = Calls.it == null ? null : Calls.it.getCallAudioState(); final int s = c == null ? -1 : c.getState();
         final boolean want = front && a != null && a.getRoute() == CallAudioState.ROUTE_EARPIECE && (s == Call.STATE_ACTIVE || s == Call.STATE_DIALING || s == Call.STATE_CONNECTING);
         if (want == (ear != null)) return;
+        android.util.Log.i("DottiOS", "ear: " + want + ", route " + (a == null ? -1 : a.getRoute()) + " of " + (a == null ? 0 : a.getSupportedRouteMask()) + ", sensor " + getSystemService(PowerManager.class).isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK));
         try {
             if (want) { final PowerManager p = getSystemService(PowerManager.class); if (!p.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return; ear = p.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "DottiOS:ear"); ear.setReferenceCounted(false); ear.acquire(4 * 3600000L); }
             else { ear.release(PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY); ear = null; }

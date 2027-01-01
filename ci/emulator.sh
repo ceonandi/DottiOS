@@ -131,11 +131,11 @@ open settings; press "Home screen" 2; press "2 rows" 1; unpin; shot dock-two-row
 open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; tap 83 $((H-272)) 1; shot emoji-page; tap 30 $((H-225)) 1; shot emoji-typed
 adb shell locksettings clear --old 1111 >> $O/steps.txt
 # ---------- 0.7 ----------
-adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 6; unpin; home
+adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 6; unpin
 press_hold(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($1*K)) $(($2*K)) 900; sleep 1.5; }
-press_hold 180 605; shot home-edit; see "Done" "holding an empty place edits the home screen"; press "Done" 1; home
+press_hold 180 605; shot home-edit; see "Done" "holding an empty place edits the home screen"; press "Done" 1
 # the same PIN page as before, then the PIN is taken off so that the rest is quick
-open settings; press "Lock screen" 2; press "PIN" 2; pin 1 2 3 4; press "Remove PIN" 1; home
+open settings; press "Lock screen" 2; press "PIN" 2; pin 1 2 3 4; press "Remove PIN" 1; shot pin-removed; home
 # a backup: no PIN in it, the phone's own choices are in it, and it can be put back
 open settings; press "This phone" 2; press "Backups" 2; press "Back up now" 5; shot backup; B=$(adb shell ls $S/DottiOS/Backups | grep zip | tail -1 | tr -d '\r'); adb pull "$S/DottiOS/Backups/$B" /tmp/b.zip > /dev/null; python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/b.zip'); n=z.namelist(); print(n); assert 'phone.txt' in n and 'slot0.dat' in n and z.testzip() is None"; ok $? "a backup is a whole file with the phone's choices in it"
 home; open notes; tap 300 $((H-86)) 2; adb shell input text "Afterbackup"; sleep 2; home; sleep 2; open settings; press "This phone" 2; press "Backups" 2; press "$(echo $B | cut -c9-18)" 2; press "Replace and restart" 9; unl; open notes; shot backup-restored; see "Survives" "notes from the backup are back"; [ -z "$(where Afterbackup)" ]; ok $? "and what was written later is gone"; home
@@ -146,7 +146,7 @@ adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 3; sh
 OLD=$(adb shell cmd role get-role-holders android.app.role.DIALER | tr -d '\r'); adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $P 0; sleep 2
 "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-incoming; see "Decline" "an incoming call can be declined"; press "Answer" 4; shot call-active; adb shell dumpsys telecom | grep -q ACTIVE; ok $? "and answered"
 ear(){ adb shell dumpsys power | grep 'DottiOS:ear' | tee -a $O/steps.txt | grep -q PROXIMITY; }
-adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 2; ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 2; ear; [ $? != 0 ]; ok $? "but not with the speaker on"
+adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 3; adb logcat -d | grep "ear:" | tail -3 | tee -a $O/checks.txt; if adb logcat -d | grep -q "sensor false"; then say "      this emulator has no proximity sensor Android can use"; else ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 3; ear; [ $? != 0 ]; ok $? "but not with the speaker on"; fi
 press "Keypad" 1; shot call-keys; press "Keypad" 1; if [ -n "$(where Hold)" ]; then press "Hold" 3; shot call-held; see "Go on" "a call can be held"; press "Go on" 2; else say "      this network cannot hold calls, so there is no Hold button"; fi
 press "End call" 4; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
 # the same in Hungarian and German, and the alarm

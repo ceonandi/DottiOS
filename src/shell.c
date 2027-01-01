@@ -139,8 +139,8 @@ static Box icon_box(int id){
   for(int i=0;i<nrt;i++) if((rt[i].type==1&&rt[i].id==id)||(rt[i].type==2)){ if(rt[i].type==2){ int in=0; Fold *f=sv.fold+rt[i].id; for(int k=0;k<f->n;k++) in|=f->app[k]==id; if(!in) continue; } float x,y,r=irad(); Box b=cellbox(rt+i); if(rt[i].page>=0) b.x-=(float)pageT*W; if(rt[i].page>=0&&rt[i].page!=pageT) continue; icenter(b,rt[i].page<0,&x,&y); return (Box){x-r,y-r,r*2,r*2}; }
   return (Box){W/2-29,H-160,58,58};
 }
-static void foldicon(Fold *f,float x,float y,float r){ { const char *q=f->name; int c=*q?gcp(&q):0; if(c>0x2190&&(c<0x2e80||c>0x1f000)){ panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); float z=r*1.1f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,cFg,c); return; } }      /* a folder whose name starts with an emoji wears it */
-  panel(x-r,y-r,r*2,r*2,r,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
+static void foldicon(Fold *f,float x,float y,float r){ { const char *q=f->name; int c=*q?gcp(&q):0; if(c>0x2190&&(c<0x2e80||c>0x1f000)){ panel(x-r,y-r,r*2,r*2,sv.shape==7?r:r*.5f,mix(cCard,cFg,.10f)); float z=r*1.1f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,cFg,c); return; } }      /* a folder whose name starts with an emoji wears it */
+  panel(x-r,y-r,r*2,r*2,sv.shape==7?r:r*.5f,mix(cCard,cFg,.10f)); for(int k=0;k<4&&k<f->n;k++) icon(f->app[k],x+(k&1?1:-1)*r*.36f,y+(f->n<3?0:k&2?1:-1)*r*.36f,r*.29f); }
 static void drawitem(HI *a,Box b,u32 on,int press_){
   if(a->type==3){ widget(a->id,b.x,b.y,b.w,b.h,on); return; } float x,y,r=irad(); icenter(b,a->page<0,&x,&y); if(press_) r*=.92f;
   if(a->type==1){ icon(a->id,x,y,r); badge(a->id,x,y,r); } else foldicon(sv.fold+a->id,x,y,r);
@@ -335,7 +335,7 @@ static void lw_draw(int t,float x,float y,u32 on){ float a=ALPHA; ALPHA=a*.20f; 
   int n=0; for(int i=0;i<sv.ntd;i++) n+=!sv.td[i].done; ring(x,y-10,7,2,on); line(x-3,y-10,x-.6f,y-7.4f,2,on); line(x-.6f,y-7.4f,x+4,y-13,2,on); cati(b,n); utext(x,y+17,17,1,on,1,b); }
 static void lock_face(float al){ float a=ALPHA; ALPHA=a*al; u32 on=won(1); float o=OY; int c=sv.clk; if(sv.x.lkpos&&!sv.x.y.clkh) OY+=fmx(0,fmn(H*.16f,H-(c==1?200:366)-190)); float h=lockclock(c,on,wbg(1)); int m=c==1||c==2; lkBot=h+OY-o; if(sv.x.lkmsg[0]){ ufit(m?180:31,h+(c==1?14:20),16,1,on,m,300,sv.x.lkmsg); lkBot+=34; } OY=o; int n=0,L[4]; for(int i=0;i<4;i++) if(sv.x.y.lw[i]&&lw_ok(sv.x.y.lw[i])) L[n++]=sv.x.y.lw[i]; if(n){ for(int i=0;i<n;i++) lw_draw(L[i],m?180+(i-(n-1)*.5f)*72:60+i*72.f,lkBot+36,on); lkBot+=74; }
   quickbtn(0); quickbtn(1); tfit(180,H-26,13.5f,1,on,1,300,sv.pinlen&&(fpS==1||fpS==2)&&al>.99f?fpS==2?"Not recognised, try again":"Touch the fingerprint reader":"Swipe up to open"); rrect(120,H-12,120,4.6f,2.3f,on); ALPHA=a; }
-static int pinXn;
+static int pinXn,grpX;
 #include "now6.c"
 static int lknt(void){ nt_groups(1); int m=(int)((H-100-nowh()-lkBot-6)/80),k=ngc<4?ngc:4; if(m<0) m=0; return k<m?k:m; }        /* the cards never cover the clock */
 static void lock_draw(void){
@@ -399,7 +399,7 @@ static void pin_draw(void){
   float by=fmn(H-50,y+58+34+4*78+24); if(pinSt==1&&pinBad>=3){ if(tap(60,by-24,240,40)){ pinSt=6; memset(ersB,0,16); focus(ersB,15,1); click(); } text(180,by,14.5f,1,fg,1,"Forgot PIN?"); } else { text(180,by,16,1,fg,1,"Cancel"); if(tap(90,by-24,180,40)){ pinSt=0; pinApp=-1; pinXn=0; click(); } }
   ALPHA=a;
 }
-static void lock_now(void){ edm=0; epT=0; ckE=0; ckWant=0; if(app>=0){ app_leave(); app=-1; apSt=0; } unlocked=0; lockA=0; qsT=0; qs=0; dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; hd.on=0; renA=-1; sheetT=0; sheet=0; blur(); dirty=1; }
+static void lock_now(void){ edm=0; grpX=-1000; epT=0; ckE=0; ckWant=0; if(app>=0){ app_leave(); app=-1; apSt=0; } unlocked=0; lockA=0; qsT=0; qs=0; dwT=0; dw=0; rcT=0; rc=0; fo=-1; mn.on=0; hd.on=0; renA=-1; sheetT=0; sheet=0; blur(); dirty=1; }
 
 static void h_stats(void){
 #ifdef PHONEAPP
@@ -527,7 +527,7 @@ int os_frame(u32 ms,int local){
   /* gestures that belong to the system come before the apps */
   int bshow=bannerT&&now-bannerT<4200&&nnt&&!ringOn&&qs<=0; if(bannerT&&now-bannerT>=4200&&!alarmN) bannerT=0; if(alarmN&&!ringOn&&bannerT) bshow=1; ease(&ban,bshow,14); if(bshow) anim=1;
   if(ban>.5f&&In.press&&In.sy<104&&nnt&&top!=L_RING){ int id=nts[0].app; alarmN=0; bannerT=0; In.press=0; In.own=O_SWIPE; if(unlocked&&id>=0){ ntdel(0); if(id==A_CAL){ cSel=lt/86400; cM=0; } open_app(id,(Box){16,30,328,66}); } }
-  int busyT=app==A_HELP&&apSt==2&&ckT; if(!busyT&&In.press&&qs<=0&&In.sy<30&&(unlocked||!sv.pinlen)&&top<L_PIN&&!pk.on){ In.own=O_QS; In.press=0; }
+  int busyT=app==A_HELP&&apSt==2&&ckT; if(!busyT&&!(edm&&app<0&&unlocked)&&In.press&&qs<=0&&In.sy<30&&(unlocked||!sv.pinlen)&&top<L_PIN&&!pk.on){ In.own=O_QS; In.press=0; }
   if(sv.x.y.p[1]&&In.press&&!In.own&&unlocked&&top==L_BASE&&In.sx>W-16&&In.sy>H*.34f-14&&In.sy<H*.34f+98){ In.own=O_EDGE; In.press=0; }
   if(sv.x.nav&&In.press&&In.sy>=H&&top<L_RING){ In.own=O_NAV; In.press=0; }
   if(In.own==O_NAV&&In.rel&&In.y>=H-20&&navat(In.x)==navat(In.sx)) nav_do(navat(In.x),top>=L_PIN);

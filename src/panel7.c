@@ -63,7 +63,7 @@ static void cc_draw(void){
 }
 
 /* ---------- notification centre and the cards of the lock screen ---------- */
-static int grpX=-1000;                                                  /* the app whose cards are spread out */
+static int grpX=-1000;                                                 /* the app whose cards are spread out */
 /* the groups: */      /* k 0 DottiOS's own, 1 Android's */
 static int nt_key(int k,int i){
 #ifdef PHONEAPP
@@ -101,7 +101,7 @@ static int nt_card(Gc *g,float x0,float y,float w){ int i=g->i; const char *who,
       dirty=1; return 2; } } else ease(dx,0,16);
   float al=ALPHA; ALPHA=al*(1-fmn(1,fab(*dx)/W)); float x=x0+*dx; int stack=g->n>1&&grpX!=g->key; if(stack) for(int q=g->n>2?2:1;q>0;q--){ float k=ALPHA; ALPHA=k*(q==2?.35f:.6f); rrect(x+q*9,y+10+q*6,w-q*18,h-10,24,cCard); ALPHA=k; }
   panel(x,y,w,h,26,cCard); if(ap>=0) icon(ap,x+33,y+35,18); else { chip(x+33,y+35,18,0x5b6475); sym(Y_DOTS,x+33,y+35,.55f,0xffffff,0xffffff,0x5b6475); } char tm[20]; ago(tm,t); int pv=nt_priv(); u32 s1=glassOn?mix(cSub,cFg,.35f):cSub;
-  utext(x+w-18,y+27,12.5f,0,s1,2,tm); float tw=utextw(12.5f,0,tm),rw=rep&&xrId==0?66:0; char nb[60]={0}; if(pv){ cati(nb,g->n); cat(nb," "); cat(nb,tr(g->n>1?"new notifications":"new notification")); ufit(x+62,y+29,15,1,cFg,0,w-90-tw,who); ufit(x+62,y+49,14,0,cFg,0,w-82,nb); } else { ufit(x+62,y+29,15,1,cFg,0,w-90-tw,a[0]?a:who); char l2[200]={0}; if(!b[0]||g->n>1){ cat(l2,who); if(b[0]) cat(l2,": "); } int ln=slen(l2); { int z=0; while(b[z]&&ln+z<198) { l2[ln+z]=b[z]; z++; } l2[ln+z]=0; } if(stack){ cat(nb,"+"); cati(nb,g->n-1); } float nw=nb[0]?utextw(12.5f,1,nb)+14:0; ufit(x+62,y+50,14,0,cFg,0,w-82-nw-rw,l2); if(nb[0]) utext(x+w-18-rw,y+50,12.5f,1,s1,2,nb); } ALPHA=al;
+  utext(x+w-18,y+27,12.5f,0,s1,2,tm); float tw=utextw(12.5f,0,tm),rw=rep&&!stack&&xrId==0?66:0; char nb[60]={0}; if(pv){ cati(nb,g->n); cat(nb," "); cat(nb,tr(g->n>1?"new notifications":"new notification")); ufit(x+62,y+29,15,1,cFg,0,w-90-tw,who); ufit(x+62,y+49,14,0,cFg,0,w-82,nb); } else { ufit(x+62,y+29,15,1,cFg,0,w-90-tw,a[0]?a:who); char l2[200]={0}; if(!b[0]||g->n>1){ cat(l2,who); if(b[0]) cat(l2,": "); } int ln=slen(l2); { int z=0; while(b[z]&&ln+z<198) { l2[ln+z]=b[z]; z++; } l2[ln+z]=0; } if(stack){ cat(nb,"+"); cati(nb,g->n-1); } float nw=nb[0]?utextw(12.5f,1,nb)+14:0; ufit(x+62,y+50,14,0,cFg,0,w-82-nw-rw,l2); if(nb[0]) utext(x+w-18-rw,y+50,12.5f,1,s1,2,nb); } ALPHA=al;
 #ifdef PHONEAPP
   if(g->k){ Xn *n=xn+i; if(rep&&xrId!=n->id&&!stack&&button(x+w-78,y+34,64,28,"Reply",0)){ xrId=n->id; memset(xrB,0,300); focus(xrB,299,1); autoshift(); return 3; }
     if(xrId==n->id){ rrect(x+14,y+76,w-100,40,20,cSoft); Clip c=clip(x+24,y+76,w-120,40); float q=utextw(15,0,xrB),e=utext(x+28-fmx(0,q-(w-130)),y+101,15,0,cFg,0,xrB); if(((now-fT0)/530)%2==0) rect(e+1,y+86,2,20,cAcc); unclip(c); anim=1; if(tap(x+14,y+76,w-100,40)) focus(xrB,299,1); int go_=button(x+w-78,y+78,64,36,"Send",1)||fDoneKey; fDoneKey=0; if(go_){ if(xrB[0]) h_java(223,n->id,0,xrB); xrId=0; blur(); return 3; } } }
