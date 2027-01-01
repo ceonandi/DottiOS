@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <long name="next" value="1798873200000" />
+    <boolean name="h24" value="true" />
+    <int name="lang" value="0" />
+    <string name="list">A&#9;0&#9;420&#9;0&#9;&#10;    </string>
+</map>

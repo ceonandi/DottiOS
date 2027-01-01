@@ -1,0 +1,40 @@
+Broadcasting: Intent { act=plan flg=0x400000 cmp=com.ceonandi.dottios/.Ring$Wake }
+Broadcast completed: result=0
+    RTC_WAKEUP #3: Alarm{98922ca type 0 origWhen 1798831343000 whenElapsed 375709 com.ceonandi.dottios}
+      tag=*walarm*:ring
+      type=RTC_WAKEUP origWhen=2027-01-01 19:22:23.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+21s108ms app_standby=-2s47ms device_idle=-- battery_saver=--
+--
+        showIntent=PendingIntent{a398c3b: PendingIntentRecord{3dcdf58 com.ceonandi.dottios startActivity}}
+      operation=PendingIntent{72818b1: PendingIntentRecord{d7ea196 com.ceonandi.dottios broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+Broadcasting: Intent { act=plan flg=0x400000 cmp=com.ceonandi.dottios/.Ring$Wake }
+Broadcast completed: result=0
+    RTC_WAKEUP #4: Alarm{e507258 type 0 origWhen 1798831377000 whenElapsed 409709 com.ceonandi.dottios}
+      tag=*walarm*:ring
+      type=RTC_WAKEUP origWhen=2027-01-01 19:22:57.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+21s46ms app_standby=-2s49ms device_idle=-- battery_saver=--
+--
+        showIntent=PendingIntent{327afb1: PendingIntentRecord{3dcdf58 com.ceonandi.dottios startActivity}}
+      operation=PendingIntent{353ec96: PendingIntentRecord{d7ea196 com.ceonandi.dottios broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+Broadcasting: Intent { act=plan flg=0x400000 cmp=com.ceonandi.dottios/.Ring$Wake }
+Broadcast completed: result=0
+    RTC_WAKEUP #5: Alarm{4c4a34f type 0 origWhen 1798831412000 whenElapsed 444708 com.ceonandi.dottios}
+      tag=*walarm*:ring
+      type=RTC_WAKEUP origWhen=2027-01-01 19:23:32.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+20s935ms app_standby=-2s43ms device_idle=-2s43ms battery_saver=--
+--
+        showIntent=PendingIntent{f95cadc: PendingIntentRecord{3dcdf58 com.ceonandi.dottios startActivity}}
+      operation=PendingIntent{8be97e5: PendingIntentRecord{d7ea196 com.ceonandi.dottios broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+Broadcasting: Intent { act=plan flg=0x400000 cmp=com.ceonandi.dottios/.Ring$Wake }
+Broadcast completed: result=0
+    RTC_WAKEUP #9: Alarm{c3196f5 type 0 origWhen 1798831575000 whenElapsed 607708 com.ceonandi.dottios}
+      tag=*walarm*:ring
+      type=RTC_WAKEUP origWhen=2027-01-01 19:26:15.000 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x3
+      policyWhenElapsed: requester=+2m26s386ms app_standby=-2s118ms device_idle=-- battery_saver=--
+--
+        showIntent=PendingIntent{39a1c8a: PendingIntentRecord{3dcdf58 com.ceonandi.dottios startActivity}}
+      operation=PendingIntent{a0c62fb: PendingIntentRecord{d7ea196 com.ceonandi.dottios broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=2, android:broadcast.temporaryAppAllowlistReasonCode=301, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]

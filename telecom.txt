@@ -1,0 +1,13 @@
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****11, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****11, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    CallAudioModeStateMachine:
+      Looper (CallAudioModeStateMachine, tid 209) {30bdfe}
+        State: android.os.MessageQueue$StateNode@96804d3
+      Call Focus History:
+    Call TC@1: {
+    	[✅]: availableRoutesNeverUpdatedAfterSetSystemAudioState available_routes_never_updated_after_set_system_audio_state
+    	[✅]: earlyUpdateInternalCallAudioState                   early_update_internal_call_audio_state
+    	[✅]: fixUserRequestBaselineRouteVideoCall                fix_user_request_baseline_route_video_call
+    	[✅]: setMuteState                                        set_mute_state
+    	[✅]: transactionalVideoState                             transactional_video_state
+    	[✅]: useActualAddressToEnterConnectingState              use_actual_address_to_enter_connecting_state

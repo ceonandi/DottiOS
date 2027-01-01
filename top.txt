@@ -1,0 +1,6 @@
+    topResumedActivity=ActivityRecord{199452259 u0 com.android.settings/.spa.SpaActivity t8}
+    topResumedActivity=ActivityRecord{153558422 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t11}
+    topResumedActivity=ActivityRecord{50636447 u0 com.android.chrome/org.chromium.chrome.browser.firstrun.FirstRunActivity t12}
+    topResumedActivity=ActivityRecord{65196959 u0 com.ceonandi.dottios/.AlarmScreen t13}
+    topResumedActivity=ActivityRecord{193117978 u0 com.android.settings/.spa.SpaActivity t6}
+      topResumedActivity=ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}

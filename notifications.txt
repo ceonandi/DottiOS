@@ -1,0 +1,14 @@
+    NotificationRecord(0x08135fa8: pkg=com.android.shell user=UserHandle{0} id=0 tag=0|com.android.shell|g:Aggregate_AlertingSection importance=3 key=0|com.android.shell|0|0|com.android.shell|g:Aggregate_AlertingSection|2000|0|com.android.shell|g:Aggregate_AlertingSection: Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=LOCAL_ONLY|GROUP_SUMMARY|AUTOGROUP_SUMMARY color=0x00000000 groupKey=0|com.android.shell|g:Aggregate_AlertingSection vis=PRIVATE))
+    NotificationRecord(0x03a96266: pkg=com.android.shell user=UserHandle{0} id=2020 tag=t2 importance=3 key=0|com.android.shell|2020|t2|2000: Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=SILENT color=0x00000000 vis=PRIVATE))
+    NotificationRecord(0x0bfe29a7: pkg=com.android.shell user=UserHandle{0} id=2020 tag=you importance=3 key=0|com.android.shell|2020|you|2000: Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=SILENT color=0x00000000 vis=PRIVATE))
+    NotificationRecord(0x0dd7a1fd: pkg=android user=UserHandle{-1} id=55 tag=null importance=2 key=-1|android|55|null|1000: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null tick defaults=0 flags=ONGOING_EVENT|CAN_COLORIZE color=0x00000000 vis=PUBLIC))
+  Notification listeners:
+    Allowed notification listeners:
+      com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService:com.ceonandi.dottios/com.ceonandi.dottios.Notes:com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener (user: 0 isPrimary: true)
+      userId=0 value={com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationListenerService, com.ceonandi.dottios/com.ceonandi.dottios.Notes, com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener}
+    All notification listeners (3) enabled for current profiles:
+      ComponentInfo{com.ceonandi.dottios/com.ceonandi.dottios.Notes}
+    Live notification listeners (10):
+      ComponentInfo{com.ceonandi.dottios/com.ceonandi.dottios.Notes} (user 0): android.service.notification.INotificationListener$Stub$Proxy@ed217e1
+    Snoozed notification listeners (0):
+      userId=0 value={com.google.android.apps.diagnosticstool, com.google.android.as/com.google.android.apps.miphone.aiai.common.notification.service.AiAiNotificationAssistantService, com.google.android.apps.safetyhub, com.ceonandi.dottios/com.ceonandi.dottios.Notes, com.google.android.as, com.google.intelligence.sense, com.google.android.apps.wellbeing, com.google.android.dialer, com.google.android.gms, com.google.android.apps.nexuslauncher, com.google.android.settings.intelligence, com.google.android.GoogleCamera}

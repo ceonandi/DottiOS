@@ -1,0 +1,166 @@
+19:17:22 welcome
+19:17:38 why
+19:17:43 android-page
+19:17:46 media-question
+19:17:58 files-refused
+19:18:21 photos-only
+19:18:32 photos-only-pics
+19:18:49 home
+19:19:00 pics
+19:19:04 albums
+19:19:06 album
+19:19:09 photo
+19:19:23 new-photo
+19:19:32 files
+19:19:42 download
+19:19:43 selected
+19:19:44 asks
+19:19:46 deleted
+19:19:58 files-home
+19:20:00 bin
+19:20:03 restored
+19:20:15 videos
+19:20:21 video-playing
+19:20:23 video-controls
+19:20:39 music
+19:20:48 settings
+19:20:58 library
+19:21:00 library-your-apps
+19:21:05 find-android-app
+19:21:21 opened-chrome
+19:21:36 web-search
+19:21:53 alarm-tab
+19:21:54 alarm-new
+19:22:31 alarm-closed
+19:23:05 alarm-screen-off
+19:26:22 alarm-after-restart
+19:26:44 after-restart
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+19:26:53 notifications
+19:27:00 control-centre
+19:27:06 control-centre-edit
+19:27:16 control-centre-volume
+19:27:19 control-centre-brightness
+  * Task{b325510 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Task{e5fd307 #2 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+      topResumedActivity=ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+      * TaskFragment{b70c9dd mode=multi-window organizerUid=10181 organizerProc=com.google.android.apps.nexuslauncher}
+  * Task{2caec91 #3 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+    * Task{7916b8 #5 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+    * Task{da117f6 #4 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+  ResumedActivity: ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+      * Task{b325510 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * Task{e5fd307 #2 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+01-01 19:28:32.971  1109  1109 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.$r8$lambda$RvvSLXiEQaHFqTVuAHhQ_ke6Rzk(BatterySaverGoogleScreen.kt:0)
+01-01 19:28:32.971  1109  1109 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen$$ExternalSyntheticLambda0.invoke(R8$$SyntheticClass:0)
+01-01 19:28:32.971  1109  1109 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.getPreferenceHierarchy(BatterySaverGoogleScreen.kt:13)
+01-01 19:28:32.973  1109  1109 I BatterySaverModeDataStore: Flipendo aggressive=false, enabled=false
+01-01 19:28:32.992  1109  1109 E TransactionExecutor: tId:830484385     LaunchActivityItem{activityToken=android.os.BinderProxy@7d0027a,intent=Intent { act=android.settings.BATTERY_SAVER_SETTINGS xflg=0x4 cmp=com.android.settings/.Settings$
+01-01 19:28:32.992  1109  1109 E TransactionExecutor: tId:830484385     Target activity: com.android.settings.Settings$BatterySaverSettingsActivity
+01-01 19:28:32.992  1109  1109 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.settings/com.android.settings.Settings$BatterySaverSettingsActivity}: java.lang.SecurityException: Failed to fin
+01-01 19:28:32.992  1109  1109 E AndroidRuntime: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverModeDataStore.onFirstObserverAdded(BatterySaverModeDataStore.kt:72)
+01-01 19:28:33.017   563  1645 W ActivityTaskManager:   Force finishing activity com.android.settings/.Settings$BatterySaverSettingsActivity
+01-01 19:28:33.017   563  1645 W ActivityTaskManager:   Force finishing activity com.ceonandi.dottios/.Host
+01-01 19:28:33.307   563   652 V WindowManager: Sent Transition (#16) createdAt=01-01 19:28:32.846 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 effectiveUid=10216 displayId=0 isRunning=true baseI
+01-01 19:28:33.530   563   655 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{1224179 u0 com.android.settings/.Settings$BatterySaverSettingsActivity t-1 f}}
+  * Task{b325510 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+    * Task{e5fd307 #2 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+      topResumedActivity=ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+      * TaskFragment{b70c9dd mode=multi-window organizerUid=10181 organizerProc=com.google.android.apps.nexuslauncher}
+  * Task{2caec91 #3 type=undefined U=0 visible=false visibleRequested=false mode=fullscreen translucent=true sz=2}
+    * Task{7916b8 #5 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+    * Task{da117f6 #4 type=undefined U=0 rootTaskId=3 visible=false visibleRequested=false mode=multi-window translucent=true sz=0}
+  Resumed activities in task display areas (from top to bottom):
+    Resumed: ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+  ResumedActivity: ActivityRecord{196669970 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t2}
+      * Task{b325510 #1 type=home U=0 visible=true visibleRequested=true mode=fullscreen translucent=false sz=1}
+        * Task{e5fd307 #2 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity U=0 rootTaskId=1 visible=true visibleRequested=true mode=fullscreen translucent=false sz=2}
+01-01 19:28:46.922  4313  4313 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen$$ExternalSyntheticLambda0.invoke(R8$$SyntheticClass:0)
+01-01 19:28:46.922  4313  4313 E FlipendoUtils: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverGoogleScreen.getPreferenceHierarchy(BatterySaverGoogleScreen.kt:13)
+01-01 19:28:46.922  4313  4313 I BatterySaverModeDataStore: Flipendo aggressive=false, enabled=false
+01-01 19:28:46.951  4313  4313 E TransactionExecutor: tId:1286490697     LaunchActivityItem{activityToken=android.os.BinderProxy@73dae1c,intent=Intent { act=android.settings.BATTERY_SAVER_SETTINGS xflg=0x4 cmp=com.android.settings/.Settings
+01-01 19:28:46.951  4313  4313 E TransactionExecutor: tId:1286490697     Target activity: com.android.settings.Settings$BatterySaverSettingsActivity
+01-01 19:28:46.951  4313  4313 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{com.android.settings/com.android.settings.Settings$BatterySaverSettingsActivity}: java.lang.SecurityException: Failed to fin
+01-01 19:28:46.951  4313  4313 E AndroidRuntime: 	at com.google.android.settings.fuelgauge.batterysaver.BatterySaverModeDataStore.onFirstObserverAdded(BatterySaverModeDataStore.kt:72)
+01-01 19:28:46.952   563  1141 W ActivityTaskManager:   Force finishing activity com.android.settings/.Settings$BatterySaverSettingsActivity
+01-01 19:28:46.954   563  1141 W ActivityTaskManager:   Force finishing activity com.ceonandi.dottios/.Host
+01-01 19:28:46.965   877   930 V WindowManagerShell: Transition requested (#19): android.os.BinderProxy@503b868 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true bas
+01-01 19:28:47.076   563   652 V WindowManager: Sent Transition (#19) createdAt=01-01 19:28:46.952 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 effectiveUid=10216 displayId=0 isRunning=true base
+01-01 19:28:47.457   563   655 W ActivityTaskManager: Activity top resumed state loss timeout for ActivityRecord{221191287 u0 com.android.settings/.Settings$BatterySaverSettingsActivity t-1 f}}
+19:29:09 screenshot-made
+Screenshot_20270101_192903_DottiOS.png
+19:29:37 contacts
+19:29:40 contact
+19:29:52 messages
+19:29:54 message
+19:29:56 message-typing
+19:30:00 message-sent
+19:30:15 phone
+19:30:32 calling
+19:30:49 calendar
+19:31:05 camera
+19:31:12 camera-after
+19:31:22 filming
+19:31:34 shared
+19:31:47 this-phone
+19:31:49 this-phone2
+19:31:59 store
+19:32:11 store-found
+19:32:16 store-app
+19:32:36 weather
+19:32:55 music-controls
+once more: music
+19:34:19 notes-after-update
+19:34:29 as-home-screen
+19:34:36 home-screen-still-works
+19:34:44 android-home-again
+19:34:54 back-again
+19:35:05 music-still-there
+19:35:21 glass-home
+Pin set to '1111'
+19:35:32 finger-enroll
+19:36:03 finger-saved
+19:36:50 pin-new
+19:36:57 pin-set
+19:37:00 pin-home
+19:37:11 locked
+19:37:17 pin-asked
+19:37:26 pin-opened
+19:37:42 finger-waiting
+19:37:44 finger-wrong
+19:37:49 finger-opened
+19:38:13 finger-five
+19:38:41 shared-while-locked
+19:38:46 shared-after-pin
+01-01 19:38:11.681   830   837 D fingerprint-service.ranchu: 0x792c62e1d930:sensorListenerFuncImpl:527: onLockoutCleared
+01-01 19:38:11.682   563   826 E AidlResponseHandler: Client monitor is not an instance of com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintResetLockoutClient
+01-01 19:38:24.503   563   826 E FingerprintProvider/default: Task stack changed for client: null
+01-01 19:38:26.578   563   826 D BiometricScheduler: [Added] {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}, new queue size: 1
+01-01 19:38:26.579   563   826 D BiometricScheduler: [Polled] {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}, State: 0
+01-01 19:38:26.579   563   826 D BiometricScheduler: [Started] {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}
+01-01 19:38:26.579   563   826 D BiometricStateCallback: State updated from 0 to 4, client {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}
+01-01 19:38:26.579   877  1382 D BiometricStatusRepositoryImpl: authenticationState updated: Started(biometricSourceType=FINGERPRINT, requestReason=OtherAuthentication)
+01-01 19:38:26.580   830   835 D fingerprint-service.ranchu: 0x792c62e1d930:authenticate:229: AUTHENTICATING operationId=0
+01-01 19:38:26.582   563   826 V BiometricSchedulerOperation: started: {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}, State: 2
+01-01 19:38:43.969  7548  7548 D FingerprintManager: Cancel fingerprint authentication requested for: 6
+01-01 19:38:43.970   563   826 D BiometricScheduler: Cancelling auth/detect op: {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}, State: 2
+01-01 19:38:43.970   563   826 D BiometricSchedulerOperation: [Cancelling] Current client: {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}
+01-01 19:38:43.970   877  2372 D BiometricStatusRepositoryImpl: authenticationState updated: Stopped(biometricSourceType=FINGERPRINT, requestReason=NotRunning)
+01-01 19:38:43.970   830   835 D fingerprint-service.ranchu: 0x792c62e1d930:cancellAuthenticate:485: onError(CANCELED, 0)
+01-01 19:38:43.970   877  2372 D BiometricStatusRepositoryImpl: authenticationState updated: Error(biometricSourceType=FINGERPRINT, errString=Fingerprint operation canceled, errCode=5, requestReason=OtherAuthentication)
+01-01 19:38:43.971   563   826 D BiometricStateCallback: Client finished, state updated to 0, client {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}
+01-01 19:38:43.971   563   826 D BiometricSchedulerOperation: [Finished / destroy]: {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}
+01-01 19:38:43.972   563   826 D BiometricScheduler: [Finishing] {[14] com.android.server.biometrics.sensors.fingerprint.aidl.FingerprintAuthenticationClient, proto=3, owner=com.ceonandi.dottios, cookie=0, requestId=6, userId=0}, success: false
+01-01 19:38:43.972   877  2372 D BiometricStatusRepositoryImpl: authenticationState updated: Stopped(biometricSourceType=FINGERPRINT, requestReason=NotRunning)
+19:39:59 dock-settings
+19:40:16 dock-floating
+19:40:53 dock-off
+19:41:33 dock-two-rows
+19:41:47 emoji-page
+19:41:49 emoji-typed
+Lock credential cleared

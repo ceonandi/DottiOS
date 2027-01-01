@@ -1,0 +1,73 @@
+ok    sample files copied
+ok    installs
+ok    Allow access opens Android's settings page
+ok    nothing is deleted before the yes
+ok    deleted file is in the bin
+ok    and can be put back
+21
+ok    opens an Android app from Find
+ok    a web search opens in the default browser
+ok    an alarm made in DottiClock reaches Android
+ok    DottiOS is really closed before the alarm
+ok    alarm rings while DottiOS is closed
+ok    alarm rings with the screen off
+ok    and turns the screen on
+ok    and shows the alarm screen
+ok    alarm rings with battery saver and deep sleep on
+restarted, 120 seconds before the alarm
+ok    alarm rings after a restart, before DottiOS was opened
+ok    the notification centre shows notifications of other apps
+ok    the control centre opens at the right corner
+      volume: streamVolume:5 -> streamVolume:13
+ok    the volume slider changes the phone's volume
+ok    without a permission the brightness slider works in DottiOS
+ok    and Android's page for the permission opens
+      brightness: 200 -> 5
+ok    with the permission it sets the phone's brightness
+ok    No disturbance turns Android's own on
+ok    and off again
+FAIL  the battery saver tile opens Android's page for it
+ok    a screenshot is a real picture on the phone
+ok    a text message is sent and stored
+ok    places a call
+ok    takes a photo
+ok    films a video
+ok    music goes on in the background
+ok    installs over the old version
+ok    a new note is still there after the update
+  Native Heap    44136    44128        0       32    45092    71412    34354    33471
+        TOTAL   102985    96100      824      280   213768    77456    37376    36493
+         Native Heap:    44128                          45092
+        name=android.app.role.HOME
+        fallback_enabled=true
+        holders=com.google.android.apps.nexuslauncher
+ok    works as the home screen
+01-01 19:26:32.768  1599  3575 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:26:35.158  1599  3575 I DottiOS : glass: 471 ms a frame, too slow here
+01-01 19:27:49.389  4012  4044 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:27:52.075  4012  4044 I DottiOS : glass: 478 ms a frame, too slow here
+01-01 19:29:22.391  4710  4745 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:29:25.105  4710  4745 I DottiOS : glass: 652 ms a frame, too slow here
+01-01 19:33:28.008  5914  5945 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:33:31.110  5914  5945 I DottiOS : glass: 515 ms a frame, too slow here
+01-01 19:34:01.282  6066  6111 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:34:04.103  6066  6111 I DottiOS : glass: 513 ms a frame, too slow here
+ok    the screen can be read
+      saved fingers: "count":1
+ok    starts locked
+ok    the emergency call button is on the PIN page
+ok    a wrong PIN does not open
+ok    the PIN opens
+ok    the lock screen listens to the reader without a button
+ok    a wrong finger does not open
+ok    the right finger opens
+ok    after five wrong fingers the right one is not enough
+ok    but the PIN is
+ok    a shared text does not get around the PIN
+ok    and it is there after the PIN
+ok    the floating dock shows its apps
+ok    without a dock the apps are on the page
+ok    all of them
+ok    and they come back with the dock
+ok    no crash in the whole run
+ok    still running at the end
