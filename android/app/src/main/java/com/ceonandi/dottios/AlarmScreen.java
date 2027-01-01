@@ -14,7 +14,7 @@ public final class AlarmScreen extends Activity {
         it = this;
         final boolean timer = Ring.kind.equals("R");
         final LinearLayout l = Look.screen(this);
-        Look.text(l, android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()), 72, true);
+        Look.text(l, T.clock(this), 72, true);
         Look.text(l, timer ? T.t(this, "Time’s up") : Ring.label.isEmpty() ? T.t(this, "Alarm") : Ring.label, 24, false);
         Look.space(l);
         if (!timer) Look.pill(l, T.t(this, "Snooze 9 minutes"), Look.ORANGE, 0xff2b1600, 1, () -> send("snooze"));

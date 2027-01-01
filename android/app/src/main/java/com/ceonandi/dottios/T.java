@@ -13,7 +13,9 @@ final class T {
     private static Map<String, String> words;
     private static int have = -1;
 
-    static void lang(int l) { final int old = of(App.it); Ring.box(App.it).edit().putInt("lang", l).apply(); if (old != l) synchronized (T.class) { words = null; } }
+    static void lang(int l, int h24) { Ring.box(App.it).edit().putBoolean("h24", h24 != 0).apply(); final int old = of(App.it); Ring.box(App.it).edit().putInt("lang", l).apply(); if (old != l) synchronized (T.class) { words = null; } }
+    /** the time the way DottiOS shows it */
+    static String clock(Context c) { return new java.text.SimpleDateFormat(Ring.box(c).getBoolean("h24", true) ? "H:mm" : "h:mm", java.util.Locale.ROOT).format(new java.util.Date()); }
     static int of(Context c) { try { return Ring.box(c).getInt("lang", 0); } catch (Exception e) { return 0; } }
     static synchronized String t(Context c, String s) {
         final int l = of(c);

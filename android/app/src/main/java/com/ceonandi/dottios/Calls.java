@@ -30,11 +30,12 @@ public final class Calls extends InCallService {
     private int noted = -1;
     /** the notification changes with the call: while it rings it can be answered or declined, later only ended */
     private void note() {
-        final Call c = now(); if (c == null) return; final boolean in = c.getState() == Call.STATE_RINGING; final int k = (in ? 1 : 0) + all.indexOf(c) * 2 + who(c).hashCode() * 64; if (k == noted) return; noted = k;
+        final Call c = now(); if (c == null) return; final boolean in = c.getState() == Call.STATE_RINGING, quiet = !in || Core.visible || CallScreen.front; final int k = (in ? 1 : 0) + (quiet ? 2 : 0) + all.indexOf(c) * 4 + who(c).hashCode() * 64; if (k == noted) return; noted = k;
         final Intent i = new Intent(this, CallScreen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         final PendingIntent go = PendingIntent.getActivity(this, 11, i, PendingIntent.FLAG_IMMUTABLE), yes = PendingIntent.getActivity(this, 12, new Intent(i).setAction("answer"), PendingIntent.FLAG_IMMUTABLE), no = PendingIntent.getBroadcast(this, 13, new Intent(this, End.class), PendingIntent.FLAG_IMMUTABLE);
-        App.channel(this, "call", T.t("Calls"), NotificationManager.IMPORTANCE_HIGH);
-        final Notification.Builder b = new Notification.Builder(this, "call").setSmallIcon(R.drawable.ic_dot).setContentTitle(who(c)).setContentText(T.t(in ? "Incoming call" : "Call")).setCategory(Notification.CATEGORY_CALL).setOngoing(true).setOnlyAlertOnce(!in).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(go).setFullScreenIntent(in ? go : null, in)
+        App.channel(this, "call", T.t("Incoming call"), NotificationManager.IMPORTANCE_HIGH); App.channel(this, "calling", T.t("Calls"), NotificationManager.IMPORTANCE_LOW);
+        // once the call page is on the screen, nothing may pop up over it
+        final Notification.Builder b = new Notification.Builder(this, quiet ? "calling" : "call").setSmallIcon(R.drawable.ic_dot).setContentTitle(who(c)).setContentText(T.t(in ? "Incoming call" : "Call")).setCategory(Notification.CATEGORY_CALL).setOngoing(true).setOnlyAlertOnce(!in).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(go).setFullScreenIntent(quiet ? null : go, !quiet)
             .addAction(new Notification.Action.Builder(null, T.t(in ? "Decline" : "End call"), no).build());
         if (in) b.addAction(new Notification.Action.Builder(null, T.t("Answer"), yes).build());
         getSystemService(NotificationManager.class).notify(9, b.build());
@@ -45,7 +46,7 @@ public final class Calls extends InCallService {
     @Override public void onCallAudioStateChanged(CallAudioState s) { tell(); }
     static boolean canHold(Call c) { final Call.Details d = c.getDetails(); return c.getState() == Call.STATE_ACTIVE && d != null && d.can(Call.Details.CAPABILITY_HOLD); }
     static Call other(Call c) { for (Call o : all) if (o != c && o.getState() == Call.STATE_HOLDING) return o; return null; }
-    private static void tell() { App.main.post(() -> { final Calls s = it; if (s != null) s.note(); CallScreen.fresh(); }); }
+    static void tell() { App.main.post(() -> { final Calls s = it; if (s != null) s.note(); CallScreen.fresh(); }); }
 
     static Call now() { for (Call c : all) if (c.getState() == Call.STATE_RINGING) return c; for (Call c : all) if (c.getState() == Call.STATE_ACTIVE || c.getState() == Call.STATE_DIALING || c.getState() == Call.STATE_CONNECTING) return c; return all.isEmpty() ? null : all.get(0); }
     static String number(Call c) { final Uri u = c.getDetails().getHandle(); return u == null ? "" : u.getSchemeSpecificPart(); }

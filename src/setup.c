@@ -12,7 +12,7 @@ static void step(int d){ blur(); stp+=d; if(stp==ST_GEST&&sv.x.nav) stp+=d; stDi
 static const char *HW[8]={"Hello","Szia","Hallo","Hola","Bonjour","Ciao","Olá","Cześć"};
 static void bubbles(void){ blit(&wal[1],0,0,W,H,0); ALPHA=.16f; rect(0,0,W,H,0); ALPHA=1; }
 static void hello(void){
-  bubbles(); static u32 t0; if(!t0||now-t0>60000) t0=now; u32 t=(now-t0)%2200; int i=(now-t0)/2200%8; float in=smooth(clampf(t/420.f,0,1)),out=smooth(clampf((t-1850)/350.f,0,1)); if(sv.x.rm) in=1,out=0;
+  bubbles(); static u32 t0; if(!t0||now-t0>60000) t0=now; u32 t=(now-t0)%2200; int i=(now-t0)/2200%8; float in=smooth(clampf(t/420.f,0,1)),out=smooth(clampf(((int)t-1850)/350.f,0,1)); if(sv.x.rm) in=1,out=0;
   ALPHA=in*(1-out); utext(180,H*.40f+(1-in)*26-out*26,64,1,0xffffff,1,HW[i]); ALPHA=1;
   utext(180,H-62,15,0,0xffffff,1,"DottiOS " VER); float y=H-156; panel(40,y,280,58,29,0xffffff); int lang_=LANG; tfit(180,y+36,18,1,glassOn?cFg:0x16181d,1,240,"Get started"); (void)lang_; if(tap(40,y,280,58)) step(1); anim=1;
 }

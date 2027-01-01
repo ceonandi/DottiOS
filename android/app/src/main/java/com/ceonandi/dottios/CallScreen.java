@@ -15,7 +15,8 @@ public final class CallScreen extends Activity {
     private String shown = "";
     private TextView time;
     private Look.Round mute, loud;
-    private boolean keys, front;
+    static boolean front;
+    private boolean keys;
     private PowerManager.WakeLock ear;
     private final Runnable tick = new Runnable() { public void run() { final Call c = Calls.now(); if (time != null && c != null && c.getState() == Call.STATE_ACTIVE) { final long s = Math.max(0, (System.currentTimeMillis() - c.getDetails().getConnectTimeMillis()) / 1000); time.setText(s < 3600 ? String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60) : String.format(java.util.Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)); } App.main.postDelayed(this, 500); } };
 
@@ -23,7 +24,7 @@ public final class CallScreen extends Activity {
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); answer(i); fresh(); }
     /** the "Answer" button of the notification opens this page too */
     private void answer(Intent i) { if (i != null && "answer".equals(i.getAction())) { i.setAction(null); Calls.answer(); } }
-    @Override protected void onStart() { super.onStart(); front = true; App.main.removeCallbacks(tick); App.main.post(tick); near(); }
+    @Override protected void onStart() { super.onStart(); front = true; App.main.removeCallbacks(tick); App.main.post(tick); near(); Calls.tell(); }
     @Override protected void onStop() { front = false; App.main.removeCallbacks(tick); near(); super.onStop(); }
     @Override protected void onDestroy() { App.main.removeCallbacks(tick); front = false; near(); if (it == this) it = null; super.onDestroy(); }
     @Override public void onBackPressed() { final Call c = Calls.now(); if (c == null || c.getState() != Call.STATE_RINGING) super.onBackPressed(); }

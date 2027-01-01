@@ -1193,7 +1193,7 @@ static const char *const LS[NLANG][3]={
 {"1,906 emoji, 1,002 of them drawn by Nandi","1906 emoji, ebből 1002 Nandi rajza","1906 Emojis, 1002 davon von Nandi gezeichnet"},
 {"Quick buttons","Gyorsgombok","Schnelltasten"},
 {"Widgets under the clock","Widgetek az óra alatt","Widgets unter der Uhr"},
-{"Up to four. One shows only when it has something to say.","Legfeljebb négy. Csak akkor látszik, ha van mit mutatnia.","Bis zu vier. Nur sichtbar, wenn es etwas zu zeigen gibt."},
+{"Up to four, shown when they have something to say.","Legfeljebb négy, és csak ha van mit mutatni.","Bis zu vier, nur wenn es etwas zu zeigen gibt."},
 {"Clock font","Az óra betűtípusa","Schrift der Uhr"},
 {"Roboto","Roboto","Roboto"},
 {"Comic","Comic","Comic"},

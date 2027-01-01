@@ -263,6 +263,8 @@ static void typecp(int cp){
 }
 /* a line that starts with [ ] or [x] is a checklist line in Notes */
 /* Word-wrapped text. First line can be a bigger title. Returns height. hit: byte index nearest to (tx,ty). */
+static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl,u32 c,int caret,float tx,float ty,int *hit,float *caretY);
+static int two(const char *s,float z,float w){ return utextw(z,0,s)*.86f>w; }
 static float flow(const char *s,float x,float y,float w,float z,float lh,int ttl,u32 c,int caret,float tx,float ty,int *hit,float *caretY){
   const char *p=s; float px=0,py=0; int first=ttl; z=fz(z); if(z>1) lh*=FS>1?FS:1; float bd=1e9f; float zz=first?z*1.45f:z,ll=first?lh*1.3f:lh; int f=first==1?1:0; if(ttl==2){ f=2; zz=z; ll=lh; first=0; }
   u32 c0=c; if(hit) chkHit=-1;

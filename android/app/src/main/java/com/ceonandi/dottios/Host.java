@@ -277,7 +277,7 @@ public final class Host extends Activity {
             case 271: Finger.pinned(); break;
             case 272: main.post(() -> go(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")), true)); break;
             case 290: Apps.volume(a); break;
-            case 291: T.lang(a); break;
+            case 291: T.lang(a, b); break;
             case 292: App.run(App.bg, Apps::stats); break;
             case 260: main.post(() -> { if (a == 0) { if (!has(Manifest.permission.CAMERA)) { Core.tell(10, "3\t0\t"); return; } if (cam != null) cam.close(); camMode = b; cam = new Cam(this, movie, b); } else if (a == 1) { if (cam != null) cam.close(); cam = null; camPaused = false; } else { if (a == 5) camMode = b; if (cam != null) cam.op(a, b); } }); break;
             case 261: main.post(() -> { if (a == 0) ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("QR", s)); else if (s.matches("(?i)https?://.*")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true); else Apps.search(this, s); }); break;
