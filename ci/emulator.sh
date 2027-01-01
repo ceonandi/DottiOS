@@ -17,9 +17,10 @@ adb shell settings put global dottios_reader 1       # DottiOS then tells the wo
 where(){ adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
 import re,sys
 t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
-for n in re.findall(r'<node[^>]*>',t):
-    if re.search(r'(text|content-desc)="[^"]*'+re.escape(sys.argv[1]),n,re.I):
-        a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+for q in (re.escape(sys.argv[1])+'"', '[^"]*'+re.escape(sys.argv[1])):          # the whole text first, then a part of it
+    for n in re.findall(r'<node[^>]*>',t):
+        if re.search(r'(text|content-desc)="'+q,n,re.I):
+            a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); sys.exit()
 PY
 }
 press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
