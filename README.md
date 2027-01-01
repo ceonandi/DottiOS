@@ -1,15 +1,19 @@
 # DottiOS
 
-A small everyday touch system with its own look: bold flat circles on deep teal. Every pixel is drawn by its own code, in C, without a graphics library.
+A small everyday touch system with its own look: soft smooth-cornered icons, folded light and real glass. Every pixel is drawn by its own code, in C, without a graphics library.
 
 The same source runs in three places:
 
 | Where | What it is | State |
 |---|---|---|
-| **Android app** (`android/`) | DottiOS as an app, with your real files and photos. Can also be the home screen | 0.5 |
+| **Android app** (`android/`) | DottiOS as an app, with your real files and photos. Can also be the home screen | 0.7 |
 | Browser (`web/`) | A preview without access to your storage | Works |
 | Samsung Galaxy A13, SM-A135F ([`a13/`](a13/README.md)) | Open-source Android with DottiOS as its home and system app | Never tested on a real phone |
 
+
+## New in 0.7
+
+A new design in every app, with icons, wallpapers and signs drawn for DottiOS. A control centre whose tiles can be moved, resized, added and removed. Notifications in groups, a lock screen with widgets, several clock fonts and two quick buttons, and a home screen that is edited in place. 1,906 emoji, 1,002 of them drawn by Nandi. Call and alarm pages in English, Hungarian and German, the proximity sensor during calls, and backups that never hold your PIN. Done, open and untested: [PLAN-0.7.md](PLAN-0.7.md).
 
 ## New in 0.6
 
@@ -32,7 +36,7 @@ Needs Android 11 or newer. A newer APK installs over the old one and keeps your 
 
 ## How it is built
 
-`.github/workflows/android.yml` runs after every change: it builds the APK, starts it in an Android emulator with made-up photos, checks that it works, and publishes it under Releases. The signing key is in the repository secret `DOTTI_KEY` and is never in the code. The emulator's screenshots and logs are on the branch `test-results`.
+`.github/workflows/android.yml` runs after every change: it builds the APK, starts it in an Android emulator with made-up photos, checks that it works, and publishes it under Releases. The signing key is in the repository secret `DOTTI_KEY` and is never in the code. It is tried on Android 14, on Android 16, and as a 32-bit app on Android 11. Screenshots and logs are on the branches `test-results`, `test-results-36` and `test-results-32`. The version is written in `src/version.h` and nowhere else.
 
 | Path | What |
 |---|---|
@@ -54,4 +58,4 @@ GNU General Public License, version 2: see [LICENSE](LICENSE). Versions 0.4.10 a
 
 ## Credits
 
-Fonts: Poppins, Anonymous Pro, Lora, Roboto and Comic Relief (SIL Open Font License). Pictures: stb_image and stb_image_write by Sean Barrett (public domain). Map: Natural Earth (public domain). QR codes: ZXing (Apache License 2.0). Word lists: wordfreq by Robyn Speer (CC BY-SA 4.0). Weather: Open-Meteo.com (CC BY 4.0). Not affiliated with Google or Samsung.
+Fonts: Inter, Anonymous Pro, Lora, Roboto and Comic Relief (SIL Open Font License). Pictures: stb_image and stb_image_write by Sean Barrett (public domain). Map: Natural Earth (public domain). QR codes: ZXing (Apache License 2.0). Word lists: wordfreq by Robyn Speer (CC BY-SA 4.0). Weather: Open-Meteo.com (CC BY 4.0). Not affiliated with Google or Samsung.
