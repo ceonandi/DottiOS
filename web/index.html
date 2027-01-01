@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>DottiOS</title>
-<meta name="claude:search" content="DottiOS 0.5 preview, a small touch operating system you can try in the browser without installing or flashing anything. It opens with a welcome screen in English, Hungarian or German, then a home screen with folders, widgets, recent apps, notifications, search, a PIN lock and 29 apps, with real files, photos, music, video, web search, weather and an offline world map. Icons, colours, wallpapers and clocks can all be changed. Bold flat circles on deep teal. A phone OS simulator, demo or emulator.">
+<meta name="claude:search" content="DottiOS 0.7 preview, a small touch operating system you can try in the browser without installing or flashing anything. It opens with a welcome screen in English, Hungarian or German, then a home screen with folders, widgets, recent apps, notifications, search, a PIN lock and 29 apps, with real files, photos, music, video, web search, weather and an offline world map. Icons, colours, wallpapers and clocks can all be changed. Bold flat circles on deep teal. A phone OS simulator, demo or emulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#062f2e;color:#fff;font:16px/1.5 Poppins,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#0b0d12;color:#fff;font:16px/1.5 system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{display:flex;align-items:center;justify-content:center;gap:64px}
 #phone{position:relative;touch-action:none}
 canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;-webkit-tap-highlight-color:transparent}
@@ -15,21 +15,21 @@ aside{display:none;max-width:300px}
 h1{font-size:44px;line-height:1.05;margin:0 0 20px;font-weight:700}
 p{margin:0 0 12px;color:#cfe5e2}
 b{color:#fff}
-#err{position:absolute;inset:0;display:none;padding:32px;background:#0b5351;align-content:center}
+#err{position:absolute;inset:0;display:none;padding:32px;background:#14161b;align-content:center}
 @media (min-width:820px) and (min-height:560px){
   aside{display:block}
-  #phone{border-radius:52px;overflow:hidden;box-shadow:0 0 0 10px #021918,0 30px 80px #0008}
+  #phone{border-radius:52px;overflow:hidden;box-shadow:0 0 0 10px #05060a,0 30px 80px #0008}
 }
 </style>
 </head>
 <body>
 <div id="phone"><canvas id="c" tabindex="0" role="application" aria-label="DottiOS screen"></canvas><div id="err"></div></div>
 <aside>
-  <h1>DottiOS 0.5 preview</h1>
+  <h1>DottiOS 0.7 preview</h1>
   <p><b>Swipe up</b> on the lock screen to open it.</p>
   <p><b>Swipe up from the bottom edge</b>, or click the bar there, to go home. Hold at the end for recent apps.</p>
-  <p><b>Swipe down from the top edge</b> for quick settings and notifications. Swipe down on the home screen to search.</p>
-  <p><b>Hold an icon</b> to move it, or an empty spot to add widgets. Your own keyboard works too.</p>
+  <p><b>Swipe down from the top right corner</b> for the control centre, from anywhere else at the top for notifications. Swipe down on the home screen to search.</p>
+  <p><b>Hold an icon</b> to move it, or an empty spot to edit the home screen. Your own keyboard works too.</p>
 </aside>
 <script>
 {

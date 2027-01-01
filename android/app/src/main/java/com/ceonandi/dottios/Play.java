@@ -37,7 +37,7 @@ public final class Play extends Service {
         if (!up || last != st) { last = st; up = true; try { App.it.startForegroundService(new Intent(App.it, Play.class)); } catch (Exception e) { up = false; } }
     }
     private static int last;
-    static void song(String t, String a) { title = t == null || t.isEmpty() ? "Music" : t; artist = a == null ? "" : a; last = 0; }
+    static void song(String t, String a) { title = t == null || t.isEmpty() ? T.t("Music") : t; artist = a == null ? "" : a; last = 0; }
 
     private Notification.Action act(int icon, String t, String a) { return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, icon), t, PendingIntent.getService(this, a.hashCode(), new Intent(this, Play.class).setAction(a), PendingIntent.FLAG_IMMUTABLE)).build(); }
     @Override public int onStartCommand(Intent i, int f, int id) {
@@ -45,9 +45,9 @@ public final class Play extends Service {
         if ("toggle".equals(a)) Media.play(Host.it, last != 2);
         if ("next".equals(a)) Core.tell(11, "1");
         if ("prev".equals(a)) Core.tell(11, "2");
-        App.channel(this, "music", "Music", NotificationManager.IMPORTANCE_LOW);
+        App.channel(this, "music", T.t("Music"), NotificationManager.IMPORTANCE_LOW);
         final Notification n = new Notification.Builder(this, "music").setSmallIcon(R.drawable.ic_dot).setContentTitle(title).setContentText(artist).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(last == 2).setContentIntent(PendingIntent.getActivity(this, 9, new Intent(this, Host.class), PendingIntent.FLAG_IMMUTABLE))
-            .addAction(act(android.R.drawable.ic_media_previous, "Previous", "prev")).addAction(act(last == 2 ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, last == 2 ? "Pause" : "Play", "toggle")).addAction(act(android.R.drawable.ic_media_next, "Next", "next"))
+            .addAction(act(android.R.drawable.ic_media_previous, T.t("Previous"), "prev")).addAction(act(last == 2 ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, T.t(last == 2 ? "Pause" : "Play"), "toggle")).addAction(act(android.R.drawable.ic_media_next, T.t("Next"), "next"))
             .setStyle(ses == null ? new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2) : new Notification.MediaStyle().setMediaSession(ses.getSessionToken()).setShowActionsInCompactView(0, 1, 2)).build();
         startForeground(8, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         return START_NOT_STICKY;

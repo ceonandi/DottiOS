@@ -37,6 +37,7 @@ final class Media {
         if (path.isEmpty()) { st = 5; tell(); st = 0; return; }
         st = 1;
         final MediaPlayer m = p = new MediaPlayer();
+        m.setWakeMode(App.it, android.os.PowerManager.PARTIAL_WAKE_LOCK);
         m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(video ? AudioAttributes.CONTENT_TYPE_MOVIE : AudioAttributes.CONTENT_TYPE_MUSIC).build());
         m.setOnPreparedListener(q -> { if (p != m) return; focus(h, true); m.start(); st = 2; main.removeCallbacks(tick); tick.run(); });
         m.setOnCompletionListener(q -> { if (p != m || st == 5) return; st = 4; tell(); });
@@ -62,7 +63,7 @@ final class Media {
 
     static void play(Host h, boolean on) {
         if (p == null || st < 2 || st > 4) return;
-        if (on) { focus(h, true); p.start(); st = 2; main.removeCallbacks(tick); tick.run(); } else { if (p.isPlaying()) p.pause(); st = 3; tell(); }
+        if (on) { focus(h, true); p.start(); st = 2; main.removeCallbacks(tick); tick.run(); } else { resume = false; if (p.isPlaying()) p.pause(); st = 3; tell(); }
     }
     static void seek(int ms) { if (p != null && st >= 2 && st <= 4) { p.seekTo(ms, MediaPlayer.SEEK_CLOSEST); if (st == 4) st = 3; tell(); } }
     static void mute(boolean on) { if (p != null) p.setVolume(on ? 0 : 1, on ? 0 : 1); }
@@ -71,9 +72,14 @@ final class Media {
     static void hidden(Host h) { if (vid) play(h, false); }
     static void close() { main.removeCallbacks(tick); if (p != null) { p.release(); p = null; } st = 0; vw = vh = 0; if (!vid) Play.now(0, 0, 0, false); if (focus != null) { App.it.getSystemService(AudioManager.class).abandonAudioFocusRequest(focus); focus = null; } }
 
+    private static boolean resume, listens;              // music that a call stopped goes on afterwards
+    /** headphones pulled out: the music stops instead of going on aloud */
+    private static final android.content.BroadcastReceiver noisy = new android.content.BroadcastReceiver() { @Override public void onReceive(android.content.Context c, android.content.Intent i) { play(null, false); } };
     private static void focus(Host h, boolean on) {
+        resume = false;
+        if (!listens) { listens = true; App.it.registerReceiver(noisy, new android.content.IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)); }
         if (focus != null) return;
-        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) play(h, false); }, main).build();
+        focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN).setOnAudioFocusChangeListener(c -> { if (c == AudioManager.AUDIOFOCUS_LOSS || c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { resume = c == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT && st == 2; final boolean r = resume; play(h, false); resume = r; if (c == AudioManager.AUDIOFOCUS_LOSS) focus = null; } else if (c == AudioManager.AUDIOFOCUS_GAIN && resume) play(h, true); }, main).build();
         App.it.getSystemService(AudioManager.class).requestAudioFocus(focus);
     }
 }

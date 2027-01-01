@@ -37,9 +37,10 @@ final class Widgets {
     }
     void listen(boolean on) { try { if (on) host.startListening(); else host.stopListening(); } catch (Exception ignored) { } }
 
-    void add(int slot) { this.slot = slot; try { a.startActivityForResult(new Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, host.allocateAppWidgetId()), Host.WIDGET); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); } }
+    private int asked = -1;
+    void add(int slot) { this.slot = slot; try { asked = host.allocateAppWidgetId(); a.startActivityForResult(new Intent(AppWidgetManager.ACTION_APPWIDGET_PICK).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, asked), Host.WIDGET); } catch (Exception e) { Core.post(() -> Core.say(6, 0)); } }
     void result(int req, int res, Intent d) {
-        final int id = d == null ? -1 : d.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+        final int id = d == null ? -1 : d.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1); if (id < 0 && asked >= 0) host.deleteAppWidgetId(asked); asked = -1;
         if (res != Activity.RESULT_OK || id < 0) { if (id >= 0) host.deleteAppWidgetId(id); return; }
         final AppWidgetProviderInfo i = man.getAppWidgetInfo(id);
         if (i == null) return;

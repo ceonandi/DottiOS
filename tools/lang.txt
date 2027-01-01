@@ -177,7 +177,7 @@ Lock by itself|Automatikus zárolás|Automatisch sperren
 Never|Soha|Nie
 1 minute|1 perc|1 Minute
 5 minutes|5 perc|5 Minuten
-The PIN locks the screen. It does not encrypt files.|A PIN a képernyőt zárolja, a fájlokat nem titkosítja.|Die PIN sperrt den Bildschirm, sie verschlüsselt keine Dateien.
+The PIN locks the screen. It does not encrypt files.|A PIN a képernyőt zárolja, a fájlokat nem titkosítja.|Die PIN sperrt nur, sie verschlüsselt nichts.
 Text size preview|Betűméret előnézete|Vorschau Textgröße
 This is how small text will look.|Így néz ki az apró szöveg.|So sieht kleiner Text aus.
 Text size|Betűméret|Textgröße
@@ -192,7 +192,7 @@ Calm|Nyugodt|Ruhig
 Brightness|Fényerő|Helligkeit
 Taps, beats and timers|Koppintás, ütem, időzítő|Tippen, Beats und Timer
 Quiet mode|Csendes mód|Ruhemodus
-Notifications arrive without sound or pop-up|Az értesítések hang és felugró nélkül jönnek|Mitteilungen ohne Ton und Einblendung
+No sound and no pop-up|Nincs hang, nincs felugró|Mitteilungen ohne Ton und Einblendung
 Time zone|Időzóna|Zeitzone
 of|/|von
 Text|Szöveg|Text
@@ -583,7 +583,7 @@ Add files|Fájlok hozzáadása|Dateien hinzufügen
 Add, hide and remove apps|Appok hozzáadása, elrejtése, eltávolítása|Apps hinzufügen, ausblenden, entfernen
 Alarms and timers always ring.|Az ébresztő és az időzítő mindig csörög.|Wecker und Timer klingeln immer.
 Albums|Albumok|Alben
-All apps are part of DottiOS. Off means they do not look.|Minden app a DottiOS része. Kikapcsolva nem nézik meg őket.|Alle Apps gehören zu DottiOS. Aus heißt, sie schauen nicht nach.
+All apps are part of DottiOS. Off means they do not look.|Kikapcsolva az app nem nézi meg a fájljaidat.|Aus heißt: Die App sieht deine Dateien nicht.
 All files are in place|Minden fájl a helyén van|Alle Dateien sind da
 All songs|Összes dal|Alle Lieder
 All your files in one place|Minden fájlod egy helyen|Alle deine Dateien an einem Ort
@@ -616,7 +616,7 @@ Copy text|Szöveg másolása|Text kopieren
 Copying|Másolás|Kopiere
 Country|Ország|Land
 Crop|Vágás|Zuschnitt
-Dark mode, lower brightness and calm screens use less.|A sötét mód, a kisebb fényerő és a nyugodt képernyő kevesebbet fogyaszt.|Dunkel, weniger Helligkeit und ruhige Bilder sparen Strom.
+Dark mode, lower brightness and calm screens use less.|Sötét mód és kisebb fényerő: kevesebb fogyasztás.|Dunkel, weniger Helligkeit und ruhige Bilder sparen Strom.
 Days and events|Napok és események|Tage und Termine
 Default apps|Alapértelmezett appok|Standard-Apps
 Delete for good|Végleges törlés|Endgültig löschen
@@ -869,7 +869,7 @@ Web pages|Weboldalak|Webseiten
 Web search is off|A webes keresés ki van kapcsolva|Die Websuche ist aus
 Web search with Claude|Webes keresés Claude-dal|Websuche mit Claude
 Web search, tabs and bookmarks|Webes keresés, lapok, könyvjelzők|Websuche, Tabs und Lesezeichen
-What opens pictures, text and pages|Mi nyissa meg a képeket, szöveget, oldalakat|Was Bilder, Text und Seiten öffnet
+What opens pictures, text and pages|Mi nyissa meg a képet, szöveget|Was Bilder, Text und Seiten öffnet
 When a new version is ready, close this page and open it again. Notes, files and settings carry over.|Ha új verzió készül, zárd be ezt az oldalt, és nyisd meg újra. A jegyzetek, fájlok és beállítások megmaradnak.|Wenn eine neue Version bereit ist, schließe diese Seite und öffne sie neu. Notizen, Dateien und Einstellungen bleiben.
 Where|Hol|Wo
 Which apps may notify you|Mely appok értesíthetnek|Welche Apps dich benachrichtigen dürfen
@@ -1077,8 +1077,8 @@ Uninstall|Eltávolítás|Deinstallieren
 Widgets from your apps|Appjaid widgetjei|Widgets deiner Apps
 Show my calendar|Naptáram mutatása|Meinen Kalender zeigen
 Phone calendar|Telefon naptára|Telefonkalender
-Your Android apps are in the App Library and in Find.|Az Android-appjaid az Alkalmazástárban és a Keresőben vannak.|Deine Android-Apps sind in der App-Bibliothek und in der Suche.
-Updates, calls, alarms, locks, backups|Frissítés, hívás, ébresztő, zár, mentés|Updates, Anrufe, Wecker, Sperren, Sicherung
+Your Android apps are in the App Library and in Find.|Az Android-appjaid az App-könyvtárban vannak.|Deine Android-Apps sind in der App-Bibliothek.
+Updates, calls, alarms, locks, backups|Frissítés, hívás, ébresztő, zár, mentés|Updates, Anrufe, Wecker, Backup
 Eight app widgets are the most|Legfeljebb nyolc appwidget lehet|Höchstens acht App-Widgets
 Remove one first|Előbb vegyél le egyet|Entferne zuerst eins
 All of DottiOS on GitHub|A teljes DottiOS a GitHubon|Ganz DottiOS auf GitHub
@@ -1147,15 +1147,98 @@ Choose an emoji for the icon|Válassz emojit az ikonnak|Wähle ein Emoji für da
 Emoji pattern|Emojiminta|Emoji-Muster
 Choose up to 8 emoji|Válassz legfeljebb 8 emojit|Wähle bis zu 8 Emojis
 Lock the layout|Elrendezés zárolása|Anordnung sperren
-Icons cannot be moved by accident|Az ikonok véletlenül nem mozdulnak el|Symbole lassen sich nicht versehentlich verschieben
+Icons cannot be moved by accident|Az ikonok véletlenül nem mozdulnak el|Symbole bleiben, wo sie sind
 Double tap to lock|Dupla koppintásra zárol|Doppeltippen zum Sperren
 On an empty spot of the home screen|A főképernyő üres helyén|Auf einer freien Stelle des Startbildschirms
 Glass icons|Üveg ikonok|Glas-Symbole
-On the home screen, for DottiOS's own apps|A főképernyőn, a DottiOS saját appjainál|Auf dem Startbildschirm, für eigene DottiOS-Apps
+On the home screen, DottiOS apps only|A főképernyőn, a DottiOS saját appjainál|Auf dem Startbildschirm, nur DottiOS
 Order of the pages|Oldalak sorrendje|Reihenfolge der Seiten
 Move left|Balra|Nach links
 Move right|Jobbra|Nach rechts
 Edge panel|Élpanel|Seitenleiste
-Pull the handle at the right edge: your 8 most used apps|Húzd be a jobb szélen lévő fogót: a 8 leggyakoribb appod|Zieh den Griff am rechten Rand: deine 8 meistgenutzten Apps
+Pull the handle on the right edge|Húzd be a fogót a jobb szélről|Zieh den Griff am rechten Rand
 Playing|Szól|Läuft
 Paused|Szünetel|Pausiert
+Get started|Kezdjük|Los geht’s
+DottiOS is up to date|A DottiOS frissült|DottiOS ist aktuell
+Edit home screen|Kezdőképernyő szerkesztése|Startbildschirm bearbeiten
+Mobile data|Mobilnet|Mobile Daten
+Battery saver|Energiatakarékos|Energiesparen
+No disturbance|Ne zavarjanak|Nicht stören
+Not playing|Nem szól semmi|Keine Wiedergabe
+On|Be|Ein
+Add a control|Vezérlő hozzáadása|Steuerung hinzufügen
+Every control is already there|Már minden vezérlő kint van|Alle sind schon da
+new notification|új értesítés|neue Mitteilung
+new notifications|új értesítés|neue Mitteilungen
+Show less|Kevesebb|Weniger
+Next alarm|Következő ébresztő|Nächster Wecker
+Next event|Következő esemény|Nächster Termin
+Edit the control centre|A vezérlőközpont szerkesztése|Kontrollzentrum bearbeiten
+Move, resize, add or take away its tiles|Mozgatás, méret, hozzáadás, törlés|Kacheln bewegen, hinzufügen, löschen
+Put the first tiles back|Eredeti csempék visszaállítása|Erste Kacheln wiederherstellen
+Swipe down at the top right corner to open it.|A jobb felső saroknál lehúzva nyílik.|Oben rechts nach unten wischen öffnet es.
+Anywhere else at the top opens the notifications.|Fent máshol lehúzva az értesítések nyílnak.|Sonst oben öffnen sich die Mitteilungen.
+Group notifications by app|Csoportosítás appok szerint|Mitteilungen nach App gruppieren
+Control centre|Vezérlőközpont|Kontrollzentrum
+Tiles, sizes and order|Csempék, méretek, sorrend|Kacheln, Größen, Reihenfolge
+What is new|Újdonságok|Was ist neu
+A new look with its own icons and wallpapers|Új külső, saját ikonokkal és háttérképekkel|Neues Aussehen, eigene Symbole und Bilder
+Control centre with tiles you can move and resize|Vezérlőközpont mozgatható csempékkel|Kontrollzentrum mit beweglichen Kacheln
+Notifications in groups, widgets on the lock screen|Csoportos értesítések, widgetek a zárolón|Gruppierte Mitteilungen, Widgets beim Sperren
+Edit the home screen by holding an empty place|Nyomj hosszan üres helyre a szerkesztéshez|Leere Stelle halten, um die Startseite zu bearbeiten
+1,906 emoji, 1,002 of them drawn by Nandi|1906 emoji, ebből 1002 Nandi rajza|1906 Emojis, 1002 davon von Nandi gezeichnet
+Quick buttons|Gyorsgombok|Schnelltasten
+Widgets under the clock|Widgetek az óra alatt|Widgets unter der Uhr
+Up to four. One shows only when it has something to say.|Legfeljebb négy. Csak akkor látszik, ha van mit mutatnia.|Bis zu vier. Nur sichtbar, wenn es etwas zu zeigen gibt.
+Clock font|Az óra betűtípusa|Schrift der Uhr
+Roboto|Roboto|Roboto
+Comic|Comic|Comic
+Hide what notifications say|Értesítések szövegének elrejtése|Inhalt der Mitteilungen verbergen
+While the screen is locked with a PIN|Amíg a képernyő PIN-nel zárolva van|Solange der Bildschirm mit PIN gesperrt ist
+Inter|Inter|Inter
+Aurora|Sarki fény|Polarlicht
+Citrus|Citrus|Zitrus
+Graphite|Grafit|Graphit
+Fern|Páfrány|Farn
+Sky|Égbolt|Himmel
+Tinted|Színezett|Getönt
+Smooth|Lágy|Weich
+Incoming call|Bejövő hívás|Eingehender Anruf
+Calling|Hívás folyamatban|Wird angerufen
+On hold|Tartásban|Gehalten
+Call ended|A hívás véget ért|Anruf beendet
+Connected|Kapcsolódva|Verbunden
+Decline|Elutasítás|Ablehnen
+Answer|Fogadás|Annehmen
+Mute|Némítás|Stumm
+Keypad|Billentyűzet|Tastenfeld
+Speaker|Hangszóró|Lautsprecher
+Bluetooth|Bluetooth|Bluetooth
+Go on|Folytatás|Fortsetzen
+Hold|Tartás|Halten
+End call|Hívás vége|Auflegen
+Private number|Rejtett szám|Unterdrückte Nummer
+Snooze 9 minutes|Szundi 9 percre|9 Minuten schlummern
+Reminders|Emlékeztetők|Erinnerungen
+Previous|Előző|Zurück
+Test alarm|Próbaébresztő|Testwecker
+Open %|% megnyitása|% öffnen
+Lock this app|App zárolása|Diese App sperren
+Remove the lock|Zárolás levétele|Sperre aufheben
+% is locked now|%: mostantól zárolva|% ist jetzt gesperrt
+% is no longer locked|%: már nincs zárolva|% ist nicht mehr gesperrt
+The app is locked now|Az app mostantól zárolva|Die App ist jetzt gesperrt
+The lock is off|A zárolás kikapcsolva|Die Sperre ist aus
+You have DottiOS %.|A telefonon a DottiOS % fut.|Du hast DottiOS %.
+Build % is ready|Elkészült a(z) % számú kiadás|Build % ist bereit
+Everything in DottiOS now is replaced by %. Your photos and other files stay as they are.|A DottiOS mostani adatai helyére ez kerül: %. A fotóid és a többi fájlod nem változik.|Alles in DottiOS wird durch % ersetzt. Deine Fotos und anderen Dateien bleiben.
+DottiOS stopped on %. The report says where, with your phone’s model and Android version. It stays on this phone until you share it.|A DottiOS leállt: %. A jelentésben az áll, hol, és a telefonod típusa meg az Android-verzió. A telefonon marad, amíg meg nem osztod.|DottiOS wurde am % beendet. Der Bericht sagt wo, mit Modell und Android-Version. Er bleibt auf dem Telefon, bis du ihn teilst.
+% used|% foglalt|% belegt
+% free|% szabad|% frei
+Downloading %|Letöltés: %|Lädt: %
+Android did not install it|Az Android nem telepítette|Android hat es nicht installiert
+A backup is not encrypted. It holds DottiOS’s notes, settings and own files, not your photos and never your PIN.|A mentés nincs titkosítva. A DottiOS jegyzetei, beállításai és saját fájljai vannak benne, a fotóid nem, a PIN-ed soha.|Ein Backup ist nicht verschlüsselt. Es enthält Notizen, Einstellungen und eigene Dateien, nicht deine Fotos und nie deine PIN.
+The backup could not be written|A mentést nem sikerült elkészíteni|Das Backup konnte nicht gespeichert werden
+The backup could not be put back. Nothing was changed|A mentést nem sikerült visszatenni. Semmi nem változott|Das Backup konnte nicht zurückgespielt werden. Nichts wurde geändert
+Docs|Doksik|Dokumente

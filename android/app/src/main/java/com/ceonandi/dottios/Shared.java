@@ -16,7 +16,7 @@ import java.util.Locale;
 /** Hands one file to another app, read only, and only a file the person chose to share or open. */
 public final class Shared extends ContentProvider {
     private static final ArrayList<File> list = new ArrayList<>();
-    static synchronized Uri give(File f) { list.add(f); return new Uri.Builder().scheme("content").authority("com.ceonandi.dottios.files").appendPath("" + (list.size() - 1)).appendPath(f.getName()).build(); }
+    static synchronized Uri give(File f) { int k = list.indexOf(f); if (k < 0) { list.add(f); k = list.size() - 1; } return new Uri.Builder().scheme("content").authority("com.ceonandi.dottios.files").appendPath("" + k).appendPath(f.getName()).build(); }
     private static synchronized File of(Uri u) { try { return list.get(Integer.parseInt(u.getPathSegments().get(0))); } catch (Exception e) { return null; } }
     static String type(String name) {
         final int d = name.lastIndexOf('.');

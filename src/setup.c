@@ -2,28 +2,19 @@
 enum { ST_HELLO, ST_LANG, ST_MODE, ST_ACC, ST_WALL, ST_NAME, ST_PIN, ST_GEST, ST_DONE };
 static int stp,stDir=1; static float stX; static int gx,gOk; static u32 gT; static char sPin[8]; static int sPinSt;
 /* the Android app cannot see any files until the person allows it: say why first, then open Android's own page */
-static void access_page(void){ rect(0,0,W,H,cBg); disc(150,H*.17f,40,0x2b8fe0); sym(Y_FILES,150,H*.17f,1.15f,0xffffff,0xffffff,0x2b8fe0); disc(214,H*.17f+12,34,0x8a5bd6); sym(Y_GALLERY,214,H*.17f+12,1,0xffffff,0xffffff,0x8a5bd6); tfit(180,H*.17f+92,28,1,cFg,1,320,"Your files and photos"); float y=H*.17f+116; rrect(20,y,320,fmn(H-y-150,LANG==0?268:310),28,cCard);
-  static const char *T[3]={"DottiFiles shows your folders and DottiPics shows your photos and videos. For that, Android has to let DottiOS see them.","Android now opens a settings page. Turn on access for DottiOS there, then come back.","DottiOS never sends your files anywhere. They are only changed when you do it, and deleting always asks first."}; y+=14; for(int i=0;i<3;i++){ disc(44,y+13,5,i==0?0x2b8fe0:i==1?0xff6b4a:0x2bb673); y+=flow(tr(T[i]),62,y,258,15,21,0,cFg,-1,0,0,0,0)+12; }
+static void access_page(void){ rect(0,0,W,H,cBg); chip(150,H*.17f,38,0x2b8fe0); sym(Y_FILES,150,H*.17f,1.15f,0xffffff,0xffffff,0x2b8fe0); chip(214,H*.17f+12,33,0x8a5bd6); sym(Y_GALLERY,214,H*.17f+12,1,0xffffff,0xffffff,0x8a5bd6); tfit(180,H*.17f+92,28,1,cFg,1,320,"Your files and photos"); float y=H*.17f+116; rrect(20,y,320,fmn(H-y-150,LANG==0?268:310),28,cCard);
+  static const char *T[3]={"DottiFiles shows your folders and DottiPics shows your photos and videos. For that, Android has to let DottiOS see them.","Android now opens a settings page. Turn on access for DottiOS there, then come back.","DottiOS never sends your files anywhere. They are only changed when you do it, and deleting always asks first."}; y+=14; for(int i=0;i<3;i++){ disc(44,y+12,4,cAcc); y+=flow(tr(T[i]),62,y,258,15,21,0,cFg,-1,0,0,0,0)+12; }
   if(button(24,H-132,312,56,"Allow access",1)){ sv.x.askd=1; changed(); hal_x(XPERM,0,0,0,0); } if(button(24,H-68,312,48,"Not now",0)){ sv.x.askd=1; changed(); } statusbar(cFg); }
 static void setup_start(void){ if(app>=0){ app_leave(); app=-1; apSt=0; } blur(); kbA=0; setupOn=1; stp=0; stX=0; gx=0; gOk=0; sPinSt=0; pinN=0; pinB[0]=0; pk.on=0; dirty=1; }
 static void step(int d){ blur(); stp+=d; if(stp==ST_GEST&&sv.x.nav) stp+=d; stDir=d; stX=1; pinN=0; pinB[0]=0; sPinSt=0; gx=gOk=0; click(); changed(); }
 
-/* The hello word is made of dots that fly from one language to the next */
-#define ND 620
-static float hx[ND],hy[ND],hr[ND],tx_[ND],ty_[ND],trr[ND]; static int hw=-1; static u32 hT;
-static void hello_word(int i){
-  const short *o=HELLO_ops+HELLO_start[i],*e=HELLO_ops+HELLO_start[i+1]; float w=HELLO_w[i],k=fmn(316.f/w,.128f); int first=hw<0; hw=i; hT=now; aw=(int)(w*k)+8; ah=(int)(1300*k)+6; memset(acc,0,sizeof(float)*(aw*ah+4)); float sx=0,sy=0,cx_=0,cy=0,by=1000*k;
-  for(const short *p=o;p<e;){ int op=*p++; if(op==0){ sx=cx_=p[0]*k+2; sy=cy=by-p[1]*k; p+=2; } else if(op==1){ float x=p[0]*k+2,y=by-p[1]*k; p+=2; edge(cx_,cy,x,y); cx_=x;cy=y; } else if(op==2){ float ax=p[0]*k+2,ay=by-p[1]*k,x=p[2]*k+2,y=by-p[3]*k; p+=4; float lx=cx_,ly=cy; for(int q=1;q<=6;q++){ float t=q/6.f,u=1-t,X=u*u*cx_+2*u*t*ax+t*t*x,Y=u*u*cy+2*u*t*ay+t*t*y; edge(lx,ly,X,Y); lx=X;ly=Y; } cx_=x;cy=y; } else { edge(cx_,cy,sx,sy); cx_=sx;cy=sy; } }
-  for(int y=0;y<ah;y++){ float t=0; for(int x=0;x<aw;x++){ t+=acc[y*aw+x]; acc[y*aw+x]=fab(t); } }
-  int n=0; float g=5.1f; for(float x=1;x<aw-2&&n<ND;x+=g) for(float y=1;y<ah-2&&n<ND;y+=g){ float v=acc[(int)y*aw+(int)x]; if(v>.45f){ tx_[n]=180-aw*.5f+x; ty_[n]=H*.36f-by*.62f+y; trr[n]=2.15f; n++; } }
-  for(int j=n;j<ND;j++){ tx_[j]=rnd()%360; ty_[j]=H*.36f+(int)(rnd()%260)-130; trr[j]=0; }
-  if(first) for(int j=0;j<ND;j++){ hx[j]=rnd()%360; hy[j]=rnd()%(int)H; hr[j]=0; }
-}
-static void bubbles(void){ float t=now*.0004f; u32 b=0x0b5351; rect(0,0,W,H,b); disc(336+fsin(t)*10,H*.05f+fcos(t*1.3f)*8,132,0xff6b4a); disc(336+fsin(t)*10,H*.05f+fcos(t*1.3f)*8,52,0xfff1dc); disc(14+fcos(t)*9,H*.80f+fsin(t*.9f)*10,104,0xffd166); disc(14+fcos(t)*9,H*.80f+fsin(t*.9f)*10,42,b); disc(318+fsin(t*1.4f)*8,H*.70f+fcos(t)*9,26,0xffb3c7); disc(300,H*1.02f,120,0x0e6b64); }
+/* The hello words rise one after the other */
+static const char *HW[8]={"Hello","Szia","Hallo","Hola","Bonjour","Ciao","Olá","Cześć"};
+static void bubbles(void){ blit(&wal[1],0,0,W,H,0); ALPHA=.16f; rect(0,0,W,H,0); ALPHA=1; }
 static void hello(void){
-  bubbles(); if(hw<0||now-hT>2100) hello_word(hw<0?0:(hw+1)%NHELLO); static const u32 C[8]={0xffffff,0xffffff,0xffffff,0xffffff,0xffffff,0xffd166,0xffb3c7,0xff8f76};
-  for(int j=0;j<ND;j++){ float k=1-fexp_neg((3.4f+(j*37%50)*.09f)*fdt); hx[j]+=(tx_[j]-hx[j])*k; hy[j]+=(ty_[j]-hy[j])*k; hr[j]+=(trr[j]-hr[j])*k; if(hr[j]>.25f) disc(hx[j],hy[j],hr[j],C[(j*7+j/9)%8]); }
-  float y=H-128,p=(now%1800)/1800.f; ALPHA=(1-p)*.5f; disc(180,y,40+p*34,0xffffff); ALPHA=1; disc(180,y,held(130,y-50,100,100)?37:40,0xffffff); line(168,y,191,y,5,0x0b5351); line(183,y-9,192,y,5,0x0b5351); line(183,y+9,192,y,5,0x0b5351); utext(180,H-46,14,0,0xcfe5e2,1,"DottiOS 0.6"); if(tap(110,y-60,140,130)) step(1); anim=1;
+  bubbles(); static u32 t0; if(!t0||now-t0>60000) t0=now; u32 t=(now-t0)%2200; int i=(now-t0)/2200%8; float in=smooth(clampf(t/420.f,0,1)),out=smooth(clampf((t-1850)/350.f,0,1)); if(sv.x.rm) in=1,out=0;
+  ALPHA=in*(1-out); utext(180,H*.40f+(1-in)*26-out*26,64,1,0xffffff,1,HW[i]); ALPHA=1;
+  utext(180,H-62,15,0,0xffffff,1,"DottiOS " VER); float y=H-156; panel(40,y,280,58,29,0xffffff); int lang_=LANG; tfit(180,y+36,18,1,glassOn?cFg:0x16181d,1,240,"Get started"); (void)lang_; if(tap(40,y,280,58)) step(1); anim=1;
 }
 static int nextb(const char *s){ return button(24,H-80,312,56,s,1); }
 static void sample(float y){ rrect(20,y,320,104,24,cCard); rrect(38,y+18,116,38,19,cAcc); tfit(96,y+42.5f,15,1,cOn,1,100,"Button"); toggle(170,y+23,1); disc(250,y+37,15,cAcc); check(250,y+37,13,cOn); ring(296,y+37,14,3,cAcc); rrect(38,y+74,284,12,6,cSoft); rrect(38,y+74,180,12,6,cAcc); disc(218,y+80,11,cAcc); }
@@ -44,9 +35,8 @@ static void gesture(float y0){
   anim=1;
 }
 static void done(void){
-  bubbles(); for(int i=0;i<46;i++){ static const u32 C[5]={0xffffff,0xffd166,0xff6b4a,0xffb3c7,0x8fe3ff}; float s=.05f+(i*29%17)*.004f,y=(now*s+i*137)-ifl((now*s+i*137)/(H+40))*(H+40)-20; if(fab(y-H*.40f-104)>44) disc((i*83%360)+fsin(now*.002f+i)*12,y,3+(i*7%5),C[i%5]); }
-  logo(172,H*.40f,1.15f,0xffffff,0xff6b4a,0x0b5351,clampf((1-stX)*1.2f,0,1)); char b[60]={0}; cat(b,tr("All set")); if(sv.name[0]){ cat(b,", "); cat(b,sv.name); } cat(b,"!"); ufit(180,H*.40f+96,32,1,0xffffff,1,320,b); text(180,H*.40f+126,16,0,0xcfe5e2,1,"You can change all of this in Settings.");
-  rrect(40,H-104,280,60,30,held(40,H-104,280,60)?0xdfeeec:0xffffff); tfit(180,H-67,18,1,0x0b5351,1,240,"Open DottiOS"); if(tap(40,H-104,280,60)){ setupOn=0; sv.setup=1; unlocked=1; lockA=1; page=pageT=0; changed(); layout_fix(); click(); } anim=1;
+  bubbles(); float k=clampf((1-stX)*1.2f,0,1),y=H*.36f; logo(180,y,1.1f*(.8f+.2f*k),k); char b[60]={0}; cat(b,tr("All set")); if(sv.name[0]){ cat(b,", "); cat(b,sv.name); } cat(b,"!"); ufit(180,y+112,32,1,0xffffff,1,320,b); tfit(180,y+140,16,0,0xffffff,1,320,"You can change all of this in Settings.");
+  panel(40,H-104,280,58,29,0xffffff); tfit(180,H-68,18,1,glassOn?cFg:0x16181d,1,240,"Open DottiOS"); if(tap(40,H-104,280,58)){ setupOn=0; sv.setup=1; unlocked=1; lockA=1; page=pageT=0; changed(); layout_fix(); click(); } anim=1;
 }
 static void setup_draw(void){
   if(In.press&&fBuf&&In.sy>=kbTop()){ In.own=O_KB; kKey=-1; In.press=0; } ease(&stX,0,12);

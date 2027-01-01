@@ -128,15 +128,18 @@ public final class Host extends Activity {
         reader = new Reader(view);
         setContentView(box);
         incoming(getIntent());
-        App.main.postDelayed(() -> { Installer.daily(); Backups.daily(); }, 8000);
+        App.main.postDelayed(() -> { Installer.daily(); Backups.scrub(); Backups.daily(); }, 8000);
         try { final CameraManager c = (CameraManager) getSystemService(CAMERA_SERVICE); for (String id : c.getCameraIdList()) if (Boolean.TRUE.equals(c.getCameraCharacteristics(id).get(CameraCharacteristics.FLASH_INFO_AVAILABLE))) { torch = id; break; } } catch (Exception ignored) { }
         registerReceiver(power, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        registerReceiver(dark, new IntentFilter(Intent.ACTION_SCREEN_OFF));
+        try { ((CameraManager) getSystemService(CAMERA_SERVICE)).registerTorchCallback(lamp, main); } catch (Exception ignored) { }
         getContentResolver().registerContentObserver(MediaStore.Files.getContentUri("external"), true, watch);
         try { ((StorageManager) getSystemService(STORAGE_SERVICE)).registerStorageVolumeCallback(getMainExecutor(), disks); } catch (Exception ignored) { }
     }
 
     @Override protected void onDestroy() {
-        unregisterReceiver(power);
+        unregisterReceiver(power); unregisterReceiver(dark);
+        try { ((CameraManager) getSystemService(CAMERA_SERVICE)).unregisterTorchCallback(lamp); } catch (Exception ignored) { }
         getContentResolver().unregisterContentObserver(watch);
         try { ((StorageManager) getSystemService(STORAGE_SERVICE)).unregisterStorageVolumeCallback(disks); } catch (Exception ignored) { }
         if (it == this) { Media.close(); it = null; }
@@ -149,8 +152,19 @@ public final class Host extends Activity {
     /** Android's Home button, when DottiOS is the home screen */
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); if (i.hasCategory(Intent.CATEGORY_HOME)) Core.post(() -> Core.button(6)); else { setIntent(i); incoming(i); } }
 
+    private final CameraManager.TorchCallback lamp = new CameraManager.TorchCallback() { @Override public void onTorchModeChanged(String id, boolean on) { if (id.equals(torch)) Core.tell(24, on ? "1" : "0"); } };
+    private boolean secure() { return getSystemService(android.app.KeyguardManager.class).isDeviceSecure(); }
+    /** never two lock screens in a row. When Android has its own PIN or pattern, that one is enough; when it has none, DottiOS's lock screen is the only one and stands in front right away */
+    private void locks() { final boolean s = secure(); setShowWhenLocked(!s); Core.tell(25, s ? "1" : "0"); if (!s) { final android.app.KeyguardManager k = getSystemService(android.app.KeyguardManager.class); if (k.isKeyguardLocked()) k.requestDismissKeyguard(this, null); } }
+    private final BroadcastReceiver dark = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) {
+        if (secure() || Calls.now() != null) return;
+        Core.tell(26, "");
+        final RoleManager r = (RoleManager) getSystemService(ROLE_SERVICE);
+        if (!Core.visible && Ring.on == null && r != null && r.isRoleHeld(RoleManager.ROLE_HOME)) try { startActivity(new Intent(Host.this, Host.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)); } catch (Exception ignored) { }
+    } };
+
     @Override protected void onStart() {
-        super.onStart(); Core.visible = true; Finger.front(true); Core.post(() -> { }); widgets.listen(true);
+        super.onStart(); locks(); Core.visible = true; Finger.front(true); Core.post(() -> { }); widgets.listen(true);
         Apps.start(); Notes.again(); Dates.send(); Texts.watch(); Ring.report(this); Core.tell(17, "");
         if (camPaused) { camPaused = false; op(260, 0, camMode, ""); }
     }
@@ -208,7 +222,8 @@ public final class Host extends Activity {
     private final StorageManager.StorageVolumeCallback disks = new StorageManager.StorageVolumeCallback() { @Override public void onStateChanged(StorageVolume v) { main.removeCallbacks(again); main.postDelayed(again, 700); } };
 
     /* ---------- what DottiOS asks for ---------- */
-    void op(int op, int a, int b, String s) {
+    void op(int op, int a, int b, String s) { try { ask(op, a, b, s); } catch (java.util.concurrent.RejectedExecutionException e) { Log.i("DottiOS", "this screen is closing"); } }
+    private void ask(int op, int a, int b, String s) {
         switch (op) {
             case 3: work.execute(() -> copy(b, s)); break;
             case 4: pics.execute(() -> { int[] p = null; try { p = Pictures.decode(s, b, 720 * 1700); } catch (Throwable e) { Log.i("DottiOS", "no picture from a file: " + e.getClass().getSimpleName()); } final int[] q = p; Core.post(() -> Core.pic(a, b, q)); }); break;
@@ -239,7 +254,7 @@ public final class Host extends Activity {
             case 207: main.post(() -> Dates.add(this, a)); break;
             case 210: Apps.icon(a, s); break;
             case 211: Apps.again(); break;
-            case 212: main.post(() -> { if (b != 0) check("Open " + s, () -> Apps.open(a)); else Apps.open(a); }); break;
+            case 212: main.post(() -> { if (b != 0) check(T.f("Open %", s), () -> Apps.open(a)); else Apps.open(a); }); break;
             case 213: main.post(() -> Apps.remove(this, a)); break;
             case 214: main.post(() -> Apps.info(a)); break;
             case 215: main.post(() -> Apps.search(this, s)); break;
@@ -261,6 +276,9 @@ public final class Host extends Activity {
             case 270: main.post(() -> Finger.want(a != 0)); break;
             case 271: Finger.pinned(); break;
             case 272: main.post(() -> go(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:112")), true)); break;
+            case 290: Apps.volume(a); break;
+            case 291: T.lang(a); break;
+            case 292: App.run(App.bg, Apps::stats); break;
             case 260: main.post(() -> { if (a == 0) { if (!has(Manifest.permission.CAMERA)) { Core.tell(10, "3\t0\t"); return; } if (cam != null) cam.close(); camMode = b; cam = new Cam(this, movie, b); } else if (a == 1) { if (cam != null) cam.close(); cam = null; camPaused = false; } else { if (a == 5) camMode = b; if (cam != null) cam.op(a, b); } }); break;
             case 261: main.post(() -> { if (a == 0) ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(android.content.ClipData.newPlainText("QR", s)); else if (s.matches("(?i)https?://.*")) go(new Intent(Intent.ACTION_VIEW, Uri.parse(s)), true); else Apps.search(this, s); }); break;
             default: Log.w("DottiOS", "unknown request " + op);
@@ -278,14 +296,14 @@ public final class Host extends Activity {
     /** the fingerprint, or the phone's own PIN */
     private void check(String what, Runnable ok) {
         try {
-            new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle(what).setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new android.os.CancellationSignal(), getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+            new android.hardware.biometrics.BiometricPrompt.Builder(this).setTitle(T.t(what)).setAllowedAuthenticators(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL).build().authenticate(new android.os.CancellationSignal(), getMainExecutor(), new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
                 @Override public void onAuthenticationSucceeded(android.hardware.biometrics.BiometricPrompt.AuthenticationResult r) { ok.run(); }
                 @Override public void onAuthenticationError(int code, CharSequence s) { if (code == android.hardware.biometrics.BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL) Core.tell(21, "7\tSet a PIN in Android first"); }
             });
         } catch (Exception e) { Core.tell(21, "7\tSet a PIN in Android first"); }
     }
     /** locking needs the same check as unlocking, so nobody can lock the owner out or in */
-    void lock(int id, String name) { final boolean on = App.prefs().getBoolean("lock" + id, false); main.post(() -> check(on ? "Remove the lock" : "Lock this app", () -> { App.prefs().edit().putBoolean("lock" + id, !on).apply(); Core.tell(14, id + "\t" + (on ? 0 : 1)); Core.tell(21, "7\t" + P.clean(name) + (on ? " is no longer locked" : " is locked now")); })); }
+    void lock(int id, String name) { final boolean on = App.prefs().getBoolean("lock" + id, false); main.post(() -> check(on ? "Remove the lock" : "Lock this app", () -> { App.prefs().edit().putBoolean("lock" + id, !on).apply(); Core.tell(14, id + "\t" + (on ? 0 : 1)); Core.tell(21, "7\t" + (name.isEmpty() ? T.t(on ? "The lock is off" : "The app is locked now") : T.f(on ? "% is no longer locked" : "% is locked now", P.clean(name)))); })); }
 
     void go(Intent i, boolean tell) { if (Looper.myLooper() != Looper.getMainLooper()) { main.post(() -> go(i, tell)); return; } try { startActivity(i); } catch (Exception e) { if (tell) Core.post(() -> Core.say(6, 0)); } }
 

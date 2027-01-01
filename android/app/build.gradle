@@ -1,5 +1,6 @@
 plugins { id 'com.android.application' }
 def run = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+def ver = (file('../../src/version.h').text =~ /VER "([^"]+)"/)[0][1]              // the version is written in src/version.h and nowhere else
 def key = System.getenv('DOTTI_KEY_FILE')
 android {
     namespace 'com.ceonandi.dottios'
@@ -9,7 +10,7 @@ android {
         minSdk 30
         targetSdk 35
         versionCode run
-        versionName "0.6.$run"
+        versionName "$ver.$run"
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
     }
     // the same key for every build, from GitHub Secrets, so a new version installs over the old one

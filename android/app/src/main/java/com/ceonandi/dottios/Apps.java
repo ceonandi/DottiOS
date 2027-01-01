@@ -129,7 +129,7 @@ final class Apps {
         final android.bluetooth.BluetoothManager bm = c.getSystemService(android.bluetooth.BluetoothManager.class);
         final int bt = android.provider.Settings.Global.getInt(c.getContentResolver(), "bluetooth_on", 0) != 0 && bm != null ? 1 : 0;
         final android.media.AudioManager a = c.getSystemService(android.media.AudioManager.class);
-        final int vol = a.getRingerMode() == android.media.AudioManager.RINGER_MODE_NORMAL ? 1 : 0;
+        final int vol = Math.round(a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100f / Math.max(1, a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)));
         final int save = c.getSystemService(android.os.PowerManager.class).isPowerSaveMode() ? 1 : 0;
         final int dnd = c.getSystemService(android.app.NotificationManager.class).getCurrentInterruptionFilter() > 1 ? 1 : 0;
         final String b = browser(), k = b == null ? null : keyOf(b);
@@ -137,6 +137,7 @@ final class Apps {
     }
 
     /** the switches Android lets an app flip are flipped here, the others open Android's own panel */
+    static void volume(int p) { final android.media.AudioManager a = App.it.getSystemService(android.media.AudioManager.class); final int m = a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC), v = Math.round(p * m / 100f); if (v != a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)) try { a.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, v, 0); } catch (SecurityException ignored) { } }
     static void flip(Host h, int k, int on) {
         final android.app.NotificationManager nm = h.getSystemService(android.app.NotificationManager.class);
         switch (k) {

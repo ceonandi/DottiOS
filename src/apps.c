@@ -217,7 +217,7 @@ static void app_snake(void){
       else { int eat=hx==sFx&&hy==sFy; if(eat&&sL<SW*sH-1) sL++; for(int i=sL-1;i>0;i--) sB[i]=sB[i-1]; sB[0]=p; if(eat){ sScore++; tone(1,520+sScore%8*60,70); snake_food(); } } } anim=1; }
   if(sState){ disc(x0+sFx*22+11,y0+sFy*22+11,8.5f+fsin(now*.006f),0xff5b45); static const u32 G=0x2bb673;
     for(int i=sL-1;i>=0;i--){ float x=x0+sB[i]%SW*22+11,y=y0+sB[i]/SW*22+11; disc(x,y,i?10-fmn(4,i*.12f):11,mix(G,cAcc,i&&i%4==0?.45f:0)); if(!i){ float ex=sDir&1?4.5f:2,ey=sDir&1?2:4.5f; (void)ey; float fx=(sDir==0)-(sDir==2),fy=(sDir==1)-(sDir==3); disc(x+fx*3-fy*4.5f,y+fy*3-fx*4.5f,2.8f,0xffffff); disc(x+fx*3+fy*4.5f,y+fy*3+fx*4.5f,2.8f,0xffffff); (void)ex; } } }
-  if(sState!=1){ float cy=y0+bh/2; rrect(60,cy-62,240,124,28,cBg); text(180,cy-10,24,1,cFg,1,sState?"Ouch!":"Swipe to steer"); b[0]=0; if(sState){ cat(b,tr("Dots eaten:")); cat(b," "); cati(b,sScore); } text(180,cy+22,16,0,cSub,1,sState?b:"Tap to start"); if(sState) text(180,cy+46,14,0,cSub,1,"Tap to try again"); }
+  if(sState!=1){ float cy=y0+bh/2; rrect(60,cy-62,240,124,28,cBg); tfit(180,cy-10,24,1,cFg,1,224,sState?"Ouch!":"Swipe to steer"); b[0]=0; if(sState){ cat(b,tr("Dots eaten:")); cat(b," "); cati(b,sScore); } text(180,cy+22,16,0,cSub,1,sState?b:"Tap to start"); if(sState) text(180,cy+46,14,0,cSub,1,"Tap to try again"); }
 }
 
 /* ================= Beats ================= */

@@ -61,13 +61,14 @@
         <activity android:name=".CallScreen" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true" android:excludeFromRecents="true" android:launchMode="singleInstance" android:screenOrientation="portrait" android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <service android:name=".Ring" android:exported="false" android:directBootAware="true" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".Play" android:exported="false" android:foregroundServiceType="mediaPlayback" />
-        <receiver android:name=".Ring$Wake" android:exported="true" android:directBootAware="true">
+        <receiver android:name=".Ring$Wake" android:exported="false" android:directBootAware="true">
             <intent-filter>
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" /><action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
             </intent-filter>
         </receiver>
+        <receiver android:name=".Calls$End" android:exported="false" />
         <receiver android:name=".Installer" android:exported="false" />
         <service android:name=".Notes" android:exported="true" android:label="DottiOS" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter></service>
         <service android:name=".Calls" android:exported="true" android:permission="android.permission.BIND_INCALL_SERVICE"><meta-data android:name="android.telecom.IN_CALL_SERVICE_UI" android:value="true" /><intent-filter><action android:name="android.telecom.InCallService" /></intent-filter></service>

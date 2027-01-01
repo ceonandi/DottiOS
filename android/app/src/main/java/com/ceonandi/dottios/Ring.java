@@ -110,8 +110,8 @@ public final class Ring extends Service {
             done(c, line);
             final String[] f = line.split("\t", -1);
             if (f[0].equals("T")) {
-                App.channel(c, "reminder", "Reminders", NotificationManager.IMPORTANCE_HIGH);
-                c.getSystemService(NotificationManager.class).notify("t" + f[1], 5, new Notification.Builder(c, "reminder").setSmallIcon(R.drawable.ic_dot).setContentTitle(f[4]).setContentText("Reminder").setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).setContentIntent(PendingIntent.getActivity(c, 3, new Intent(c, Host.class), PendingIntent.FLAG_IMMUTABLE)).build());
+                App.channel(c, "reminder", T.t(c, "Reminders"), NotificationManager.IMPORTANCE_HIGH);
+                c.getSystemService(NotificationManager.class).notify("t" + f[1], 5, new Notification.Builder(c, "reminder").setSmallIcon(R.drawable.ic_dot).setContentTitle(f[4]).setContentText(T.t(c, "Reminder")).setAutoCancel(true).setCategory(Notification.CATEGORY_REMINDER).setContentIntent(PendingIntent.getActivity(c, 3, new Intent(c, Host.class), PendingIntent.FLAG_IMMUTABLE)).build());
             } else c.startForegroundService(new Intent(c, Ring.class).putExtra(LINE, line));
             plan(c);
             if (Core.running()) report(c);
@@ -125,11 +125,11 @@ public final class Ring extends Service {
         if ("stop".equals(a) || "snooze".equals(a)) { if ("snooze".equals(a)) snooze(this); end(); return START_NOT_STICKY; }
         final String[] f = i.getStringExtra(LINE).split("\t", -1);
         kind = f[0].equals("Z") ? "A" : f[0]; id = f[1]; label = f[4];
-        final String title = kind.equals("R") ? "Timer" : label.isEmpty() ? "Alarm" : label;
-        App.channel(this, "alarm", "Alarms", NotificationManager.IMPORTANCE_HIGH);
+        final String title = kind.equals("R") ? T.t(this, "Timer") : label.isEmpty() ? T.t(this, "Alarm") : label;
+        App.channel(this, "alarm", T.t(this, "Alarms"), NotificationManager.IMPORTANCE_HIGH);
         final PendingIntent screen = PendingIntent.getActivity(this, 4, new Intent(this, AlarmScreen.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        final Notification.Builder b = new Notification.Builder(this, "alarm").setSmallIcon(R.drawable.ic_dot).setContentTitle(title).setContentText(kind.equals("R") ? "Time’s up" : "DottiClock").setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(screen).setFullScreenIntent(screen, true).addAction(new Notification.Action.Builder(null, "Stop", act(this, "stop")).build());
-        if (!kind.equals("R")) b.addAction(new Notification.Action.Builder(null, "Snooze", act(this, "snooze")).build());
+        final Notification.Builder b = new Notification.Builder(this, "alarm").setSmallIcon(R.drawable.ic_dot).setContentTitle(title).setContentText(kind.equals("R") ? T.t(this, "Time’s up") : "DottiClock").setCategory(Notification.CATEGORY_ALARM).setOngoing(true).setVisibility(Notification.VISIBILITY_PUBLIC).setContentIntent(screen).setFullScreenIntent(screen, true).addAction(new Notification.Action.Builder(null, T.t(this, "Stop"), act(this, "stop")).build());
+        if (!kind.equals("R")) b.addAction(new Notification.Action.Builder(null, T.t(this, "Snooze 9 minutes"), act(this, "snooze")).build());
         startForeground(7, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         on = this;
         begin();

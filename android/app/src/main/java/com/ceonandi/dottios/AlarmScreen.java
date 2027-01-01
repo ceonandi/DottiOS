@@ -13,13 +13,14 @@ public final class AlarmScreen extends Activity {
         if (Ring.on == null) { finish(); return; }
         it = this;
         final boolean timer = Ring.kind.equals("R");
-        final LinearLayout l = Look.screen(this, Look.ORANGE);
+        final LinearLayout l = Look.screen(this);
         Look.text(l, android.text.format.DateFormat.getTimeFormat(this).format(new java.util.Date()), 72, true);
-        Look.text(l, timer ? "Time’s up" : Ring.label.isEmpty() ? "Alarm" : Ring.label, 24, false);
+        Look.text(l, timer ? T.t(this, "Time’s up") : Ring.label.isEmpty() ? T.t(this, "Alarm") : Ring.label, 24, false);
         Look.space(l);
-        Look.pill(l, "Stop", 0xffffffff, 0xff1b1e1d, 1, () -> send("stop"));
-        if (!timer) Look.pill(l, "Snooze 9 minutes", 0x33000000, 0xffffffff, 1, () -> send("snooze"));
+        if (!timer) Look.pill(l, T.t(this, "Snooze 9 minutes"), Look.ORANGE, 0xff2b1600, 1, () -> send("snooze"));
+        Look.pill(l, T.t(this, "Stop"), timer ? Look.ORANGE : Look.SOFT, timer ? 0xff2b1600 : 0xffffffff, 1, () -> send("stop"));
     }
+    @Override protected void onDestroy() { if (it == this) it = null; super.onDestroy(); }
     private void send(String a) { startService(new Intent(this, Ring.class).setAction(a)); finish(); }
     static void close() { final AlarmScreen a = it; it = null; if (a != null) App.main.post(a::finish); }
     @Override public void onBackPressed() { }

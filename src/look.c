@@ -23,41 +23,50 @@ static int showapp(int a){ if(a>=NAPP) return xhas(a)&&!xhid(a); return hasapp(a
 
 /* the look of one app icon: pack first, then the person's own choices */
 static Look packlook(int id,int pk){
-  Look k={sv.shape,ASYM[id],ACOL[id],AFG[id],AHI[id]}; u32 base=id==A_CAL?0xe5472d:id==A_EDIT?0x8d6e4a:id==A_TERM?0x2bb673:id==A_CLOCK?0x4a5a57:ACOL[id];
-  if(pk==1){ k.bg=0x1b1e1d; k.fg=0xffffff; k.hi=0x8f9894; } else if(pk==2){ k.bg=0xffffff; k.fg=mix(base,0,.18f); k.hi=mix(base,0xffffff,.35f); }
+  Look k={sv.shape,ASYM[id],ACOL[id],AFG[id],AHI[id],ACO2[id]}; u32 base=id==A_CAL?0xe5404f:id==A_EDIT?0xa98a5e:id==A_TERM?0x2fbf71:id==A_CLOCK||id==A_CAM?0x7f8aa3:ACOL[id]; if(pk) k.b2=0;
+  if(pk==1){ k.bg=0x2f323b; k.b2=0x14161b; k.fg=mix(base,0xffffff,.22f); k.hi=0xffffff; } else if(pk==2){ k.bg=0xffffff; k.b2=0xeceef3; k.fg=mix(base,0,.18f); k.hi=mix(base,0xffffff,.35f); }
   else if(pk==3){ k.bg=cAcc; k.fg=cOn; k.hi=mix(cOn,cAcc,.4f); } else if(pk==4){ k.bg=mix(base,0xffffff,.66f); k.fg=mix(base,0,.55f); k.hi=mix(base,0xffffff,.1f); }
-  else if(pk==5){ k.bg=0x10151b; k.fg=mix(base,0xffffff,.3f); k.hi=0xffffff; }
+  else if(pk==5){ k.bg=0x10131c; k.b2=mix(base,0x06080d,.62f); k.fg=mix(base,0xffffff,.3f); k.hi=0xffffff; }
   return k;
 }
-static Look tint(Look k){ if(sv.x.cib){ k.bg=sv.x.cib&0xffffff; k.fg=contrast(k.bg,0xffffff)>2?0xffffff:0x1b1e1d; k.hi=mix(k.fg,k.bg,.3f); } if(sv.x.cic){ u32 f=sv.x.cic&0xffffff; if(contrast(f,k.bg)<1.5f) f=contrast(k.bg,0xffffff)>2?0xffffff:0x1b1e1d; k.fg=f; k.hi=mix(f,k.bg,.32f); } return k; }
-static Look look(int id){ Look k=tint(packlook(id,sv.pack)); if(id<MAXAPP&&sv.ic[id].on){ int o=sv.ic[id].on; if(o&1) k.shape=sv.ic[id].shape; if(o&2){ k.sym=sv.ic[id].sym; } if(o&4) k.bg=sv.ic[id].bg; if(o&8){ k.fg=sv.ic[id].fg; k.hi=mix(k.fg,k.bg,.35f); } } return k; }
+static Look tint(Look k){ if(sv.x.cib){ k.b2=0; k.bg=sv.x.cib&0xffffff; k.fg=contrast(k.bg,0xffffff)>2?0xffffff:0x1b1e1d; k.hi=mix(k.fg,k.bg,.3f); } if(sv.x.cic){ u32 f=sv.x.cic&0xffffff; if(contrast(f,k.bg)<1.5f) f=contrast(k.bg,0xffffff)>2?0xffffff:0x1b1e1d; k.fg=f; k.hi=mix(f,k.bg,.32f); } return k; }
+static Look look(int id){ Look k=tint(packlook(id,sv.pack)); if(id<MAXAPP&&sv.ic[id].on){ int o=sv.ic[id].on; if(o&1) k.shape=sv.ic[id].shape; if(o&2){ k.sym=sv.ic[id].sym; } if(o&4){ k.bg=sv.ic[id].bg; k.b2=0; } if(o&8){ k.fg=sv.ic[id].fg; k.hi=mix(k.fg,k.bg,.35f); } } return k; }
 
 /* a picture from Files as an icon, cut to the icon's shape where that is a circle or a square */
 static Surf *thumb(int node);
 static void xicon(int id,float x,float y,float r);
 static int ipnode(int id){ return id<MAXAPP&&(u8)sv.x.ipic[id][0]>1?fs_find(D_PICS,sv.x.ipic[id]):-1; }
 static void cover(Surf *s,float x,float y,float w,float h,float r);
-static void icon(int id,float x,float y,float r){ if(id>=NAPP){ xicon(id,x,y,r); return; } if(id<MAXAPP&&sv.x.ipic[id][0]==1&&sv.x.ipic[id][1]){ Look k=look(id); float o=RK; RK=1; shape(k.shape,x,y,r,k.bg); RK=o; const char *q=sv.x.ipic[id]+1; int c=gcp(&q); float z=r*1.16f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,0xffffff,c); return; } int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
+static void icon(int id,float x,float y,float r){ if(id>=NAPP){ xicon(id,x,y,r); return; } if(id<MAXAPP&&sv.x.ipic[id][0]==1&&sv.x.ipic[id][1]){ Look k=look(id); float o=RK; RK=1; shape2(k.shape,x,y,r,k.bg,low(k)); RK=o; const char *q=sv.x.ipic[id]+1; int c=gcp(&q); float z=r*1.16f; gchar(x-cw(c,z,0)/2,y+z*.40f,z,0,0xffffff,c); return; } int n=ipnode(id); Surf *s=n>0?thumb(n):0; if(!s){ icon_draw(look(id),x,y,r); return; } int q=look(id).shape; float k=q==0?.47f:q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r; float o=RK; RK=1; cover(s,x-m,y-m,m*2,m*2,m*k-(q>2?0:.02f)); RK=o; }
 
 #ifdef PHONEAPP
-static void xicon(int id,float x,float y,float r){ int i=id-XB; if(id<XB||i>=XN||!xa[i].got){ disc(x,y,r,cSoft); return; } int q=sv.shape; float k=q==0||q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r,o=RK; RK=1; xa[i].s.px=xpx[i]; xa[i].s.w=xa[i].s.h=XI; cover(&xa[i].s,x-m,y-m,m*2,m*2,m*k-(q==0||q>2?0:.02f)); RK=o; }
+static void xicon(int id,float x,float y,float r){ int i=id-XB; if(id<XB||i>=XN||!xa[i].got){ shape(sv.shape,x,y,r,cSoft); return; } int q=sv.shape; float k=q==0?.47f:q>2?1:q==1?.62f:.40f,m=q==2?r*.92f:r,o=RK; RK=1; xa[i].s.px=xpx[i]; xa[i].s.w=xa[i].s.h=XI; cover(&xa[i].s,x-m,y-m,m*2,m*2,m*k-(q>2?0:.02f)); RK=o; }
 static void badge(int id,float x,float y,float r){ int n=xbadge(id); if(!n) return; char b[8]={0}; if(n>99) cat(b,"99"); else cati(b,n); float bx=x+r*.72f,by=y-r*.72f; disc(bx,by,9.5f,0xe5472d); utext(bx,by+4,11,1,0xffffff,1,b); }
 #else
 static void xicon(int id,float x,float y,float r){ (void)id; disc(x,y,r,cSoft); } static void badge(int id,float x,float y,float r){ (void)id; (void)x; (void)y; (void)r; }
 #endif
 /* ---------- wallpapers ---------- */
-static void wallpaper_draw(int id,float w,float h){
-  const Wall *q=WALL+id; float k=w/360,al=ALPHA; Clip c=clip(0,0,w,h); rect(0,0,w,h,q->bg);
-  if(id==0){ disc(330*k,h*1.0f,190*k,0x0e6b64); disc(330*k,h*.52f,166*k,0xff6b4a); disc(24*k,h*.71f,122*k,0xffd166); disc(330*k,h*.52f,64*k,0xfff1dc); disc(196*k,h*.70f,30*k,0xffb3c7); disc(24*k,h*.71f,48*k,0x0b5351); }
-  else if(id==1){ static const u16 st[]={30,52,96,40,150,57,344,12,330,56,46,33,334,30,24,44,196,31}; disc(268*k,h*.40f,84*k,0xffe7a3); disc(180*k,h*1.02f,290*k,0x2347b8); disc(60*k,h*1.02f,214*k,0x2f6fe0); disc(372*k,h*.98f,104*k,0x8fe3ff); for(unsigned i=0;i<sizeof st/2;i+=2) disc(st[i]*k,h*st[i+1]*.01f,(i%3?2.2f:3.6f)*k,0xffffff); }
-  else if(id==2){ disc(60*k,h*.62f,168*k,0xff7a2f); disc(60*k,h*.62f,118*k,0xfff1c9); disc(60*k,h*.62f,62*k,0xff7a2f); disc(330*k,h*.84f,140*k,0xf2385a); disc(300*k,h*.46f,44*k,0xfff1c9); }
-  else if(id==3){ float g=15*k; int nx=26,ny=(int)(h/g)+2; for(int y=0;y<ny;y++) for(int x=0;x<nx;x++){ float px=x*g-(y&1?g/2:0),py=y*g,dx=(px-w*.62f)/w,dy=(py-h*.64f)/w,d=sq(dx*dx+dy*dy),r=(1-fab(d-.46f)*2.6f)*g*.52f; if(r>.5f*k) disc(px,py,r,0xf4f4f4); } }
-  else if(id==4){ for(int i=0;i<6;i++){ float a=i*1.0472f+.3f; disc(262*k+fsin(a)*82*k,h*.50f-fcos(a)*82*k,58*k,i&1?0xf59bd0:0xe0559f); } disc(262*k,h*.50f,44*k,0xffd166); disc(40*k,h*.86f,150*k,0x7d3f95); for(int i=0;i<6;i++){ float a=i*1.0472f; disc(56*k+fsin(a)*40*k,h*.72f-fcos(a)*40*k,28*k,0xffc9e6); } disc(56*k,h*.72f,20*k,0xff8a4a); }
-  else if(id==5){ disc(246*k,h*.38f,66*k,0xf2785c); disc(330*k,h*1.06f,330*k,0xe2a184); disc(20*k,h*1.10f,310*k,0xc9704f); disc(300*k,h*1.24f,320*k,0x96432f); disc(96*k,h*.29f,9*k,0xc9704f); disc(122*k,h*.31f,6*k,0xc9704f); }
-  else if(id==6){ disc(300*k,h*.98f,200*k,0x0b2d21); shape(6,276*k,h*.44f,110*k,0x1f8a55); shape(6,120*k,h*.66f,92*k,0x2bb673); shape(6,330*k,h*.70f,74*k,0x86dba9); disc(210*k,h*.57f,34*k,0xff6b4a); disc(60*k,h*.50f,20*k,0xffd166); disc(320*k,h*.54f,13*k,0xffd166); }
-  else { static const u16 b[]={290,40,92,60,66,120,330,72,70,170,54,34,214,78,48,110,86,58,30,46,22,250,66,14,140,36,10}; static const u32 cl[]={0x5bb1e8,0x8fd0f5,0xff9db0,0xffffff,0x3f97d6,0xffffff,0xffd166,0x3f97d6,0xff9db0}; for(int i=0;i<9;i++){ float x=b[i*3]*k,y=h*b[i*3+1]*.01f,r=b[i*3+2]*k; disc(x,y,r,cl[i]); disc(x-r*.36f,y-r*.36f,r*.17f,i==3||i==5?0xbfe2f6:0xffffff); } }
-  ALPHA=al; unclip(c);
+/* Folded light: a soft field of colour with broad bands lying over each other. Every band is brightest along its upper edge and sinks into the one below. */
+typedef struct { u32 top,bot; struct { u32 a,b; signed char y,amp,ph,slope; u8 f,wd; } s[5]; } Wave;
+static const Wave WV[NWALL]={
+  {0x2a63ff,0x0b1f8f,{{0x8fb4ff,0x3b5bff,22,9,10,-16,9,46},{0xd9b8ff,0x7a4bff,42,11,70,14,8,44},{0xffb3d1,0xd94fd0,60,8,30,-22,10,38},{0xffd9a8,0xff6f91,76,9,90,18,8,34},{0x6fe3ff,0x1b62ff,92,7,50,-10,9,30}}},
+  {0x0a1030,0x141c52,{{0x3b5bd6,0x16205e,30,8,20,12,8,46},{0x5f8bff,0x1c2f8f,50,10,80,-14,9,40},{0x8fe0ff,0x1f5fd0,68,7,40,16,9,34},{0x6f6bff,0x241f7a,84,9,10,-12,8,34},{0x3f51c9,0x0c1238,98,6,60,8,9,30}}},
+  {0xffd75e,0xff9d2e,{{0xfff0b8,0xffc53d,26,8,40,14,8,46},{0xffd98a,0xff9a3d,46,10,10,-18,9,40},{0xffb27d,0xff6a3d,64,8,80,14,8,36},{0xff8f8f,0xf2385a,82,8,30,-12,9,34},{0xffc46b,0xff7a2f,98,6,60,10,9,30}}},
+  {0x2b2d33,0x0c0d10,{{0x5c616c,0x24262c,28,8,30,-14,8,46},{0x80868f,0x2c2f36,48,10,80,14,9,40},{0xa9aeb8,0x3a3d46,66,7,10,-16,8,34},{0x6a6f7a,0x1b1d22,84,8,50,12,9,34},{0x3c3f48,0x0a0b0d,98,6,20,-8,9,30}}},
+  {0x7a3cc9,0x3b1470,{{0xd59bff,0x8a46e0,26,8,60,16,8,46},{0xff9ad8,0xc43bb0,46,10,20,-14,9,40},{0xffc1e6,0xe0559f,64,8,90,18,8,36},{0xffb59b,0xd9487f,82,8,40,-12,9,34},{0xa96bff,0x4b1f95,98,6,70,10,9,30}}},
+  {0xf9e6da,0xe7b598,{{0xfff6ee,0xf3cdb4,34,6,20,10,7,46},{0xffe3d0,0xe2a184,52,8,70,-12,8,38},{0xf9c6a6,0xc9704f,68,6,30,14,7,34},{0xe69a78,0x96432f,84,7,80,-10,8,34},{0xc9704f,0x6f2b1e,99,5,40,8,7,30}}},
+  {0x0f6b4a,0x06281d,{{0x5fe0a0,0x14804f,26,8,10,-14,8,46},{0xa8f0b8,0x1f8a55,46,10,60,16,9,40},{0xe6f7a0,0x5fb04a,64,7,30,-16,8,34},{0x4fd3a8,0x0f6b5a,82,8,80,12,9,34},{0x1f8a55,0x04201a,98,6,50,-8,9,30}}},
+  {0xe9f6ff,0xa9d8f7,{{0xffffff,0xbfe3fb,28,8,40,12,8,46},{0xe3f4ff,0x8fcdf7,48,10,80,-14,9,40},{0xffe3ef,0xffb3cf,66,7,20,16,8,34},{0xc9ecff,0x5bb1e8,84,8,60,-12,9,34},{0xffffff,0x8fd0f5,99,5,30,8,9,30}}}};
+static void wave(int id,float x,float y,float w,float h){
+  if(RECORDING){ Cmd *m=rec(C_WAVE,ifl((x+OX)*S),ifl((y+OY)*S),ifl((x+w+OX)*S+1),ifl((y+h+OY)*S+1)); if(m){ m->i=id; m->a[0]=x; m->a[1]=y; m->a[2]=w; m->a[3]=h; } return; }
+  const Wave *q=WV+(id&7); float x0=(x+OX)*S,y0=(y+OY)*S,W_=w*S,H_=h*S; if(W_<1||H_<1) return; int ix0=(int)fmx(CX0,ifl(x0)),ix1=(int)fmn(CX1,ifl(x0+W_+.99f)),iy0=(int)fmx(CY0,ifl(y0)),iy1=(int)fmn(CY1,ifl(y0+H_+.99f)),al=(int)(ALPHA*255);
+  for(int ix=ix0;ix<ix1;ix++){ float u=(ix+.5f-x0)/W_,e[5],wd[5]; for(int k=0;k<5;k++){ const typeof(q->s[0]) *s=q->s+k; e[k]=(s->y+s->amp*fsin(u*s->f*.42f+s->ph*.0628f)+s->slope*(u-.5f)+s->amp*.35f*fsin(u*s->f*.9f+s->ph*.11f))*.01f; wd[k]=100.f/s->wd; }
+    for(int iy=iy0;iy<iy1;iy++){ float v=(iy+.5f-y0)/H_; u32 c=mix(q->top,q->bot,v); for(int k=0;k<5;k++){ float d=v-e[k]; if(d<-.05f) continue; float t=clampf(d*wd[k],0,1),s=1-(1-t)*(1-t); u32 b=mix(q->s[k].a,q->s[k].b,s); float a=clampf((d*H_+.5f*S)/(1.4f*S),0,1); if(d<0){ float sh=(d+.05f)*20; c=mix(c,0,sh*sh*.16f); } if(a>0){ float ed=clampf(1-d*H_/(3.4f*S),0,1); b=mix(b,0xffffff,ed*ed*.35f); c=mix(c,b,a*(.96f-.26f*t)); } }
+      int n=((ix*7+iy*13)^(ix*3+iy*5))&3; int r=(int)(c>>16&255)+n-1,g=(int)(c>>8&255)+n-1,bb=(int)(c&255)+n-1; r=r<0?0:r>255?255:r; g=g<0?0:g>255?255:g; bb=bb<0?0:bb>255?255:bb; blend(T->px+iy*T->w+ix,(u32)r<<16|(u32)g<<8|(u32)bb,al); } }
 }
+/* the small previews come from a ready picture, so scrolling past them costs nothing */
+static u32 wvS[NWALL][150*330]; static Surf wvs[NWALL];
+static void wallpaper_draw(int id,float w,float h){ if(w*S>420||!RECORD){ wave(id,0,0,w,h); return; } Surf *s=wvs+id; if(!s->w){ Surf *t=T; Clip c={CX0,CY0,CX1,CY1}; float s_=S,ox=OX,oy=OY,a=ALPHA; int r=RECORD; s->px=wvS[id]; s->w=150; s->h=330; RECORD=0; target(s); S=1; OX=OY=0; ALPHA=1; wave(id,0,0,150,330); RECORD=r; T=t; S=s_; OX=ox; OY=oy; ALPHA=a; CX0=c.a; CY0=c.b; CX1=c.c; CY1=c.d; s->gen=++sgen; } blit(s,0,0,w,h,0); }
 /* which: 0 home, 1 lock */
 static const char *wemo(int which){ const char *n=which?sv.picL:sv.picH; return (which?sv.wallL:sv.wallH)<0&&n[0]==1&&n[1]?n+1:0; }
 static void emo_pattern(const char *e,float w,float h){ rect(0,0,w,h,WALL[0].bg); int c[8],n=0; while(*e&&n<8){ int q=gcp(&e); if(q>126) c[n++]=q; } if(!n) return; float k=w/360,g=72*k,a=ALPHA; int i=0; for(float y=g*.2f;y<h+g;y+=g*.86f,i++) for(int x=-1;x<6;x++){ float z=(i+x)&1?34*k:26*k,px=x*g+(i&1?g*.5f:0)+g*.3f; ALPHA=a*((i+x)&1?.62f:.42f); int q=c[(unsigned)(i*3+x+7)%n]; gchar(px-cw(q,z,0)/2,y+z*.4f,z,0,0xffffff,q); } ALPHA=a; }
@@ -83,14 +92,15 @@ static const u8 DD[10][7]={{14,17,17,17,17,17,14},{4,12,4,4,4,4,14},{14,17,1,6,8
 static u32 clkc(u32 on,u32 bg){ u32 c=sv.clkcol==0?on:sv.clkcol==1?accent_raw():(u32)sv.clkcol&0xffffff; if(sv.clkcol&&contrast(c,bg)<1.7f) c=on; return c; }
 #include "clock6.c"
 /* returns the height used */
-static float lockclock0(int st,u32 on,u32 bg);
-static float lockclock(int st,u32 on,u32 bg){ int ch=sv.x.y.clkh; float dy=sv.x.y.clky; if(st<2&&(ch||sv.x.y.clkg||sv.x.y.clkf)){ u32 c=clkc(on,bg); Date d=civil(lt/86400); char dt[48]; dstr(dt,d,2); if(!sv.x.lkdate) utext(180,82+dy,18,1,on,1,dt); float h=clampf(ckhNow(),40,H/2),y=(sv.x.lkdate?74:104)+dy; bigclock(y,h,c,sv.x.y.clkg); return y+h+22; }
-  static const float D[5]={250,110,224,170,250}; float k=ch?clampf(ch/D[st%5],.4f,st==2?1.5f:1.12f):1,s=S,ox=OX,oy=OY; S=s*k; OX=(ox+180*(1-k))/k; OY=(oy+dy+60*(1-k))/k; float r=lockclock0(st,on,bg); S=s; OX=ox; OY=oy; ckbx=180-154*k; ckbw=304*k; ckby=60+dy+(st==1?36:36)*k; ckbh=(r-94)*k; return 60+(r-60)*k+dy; }
+static float lockclock0(int st,u32 on,u32 bg); static int clkF;
+static float lockclock(int st,u32 on,u32 bg){ int ch=sv.x.y.clkh; float dy=sv.x.y.clky; int fn=sv.x.y.clkfn; if(fn<0||fn>=NFONT) fn=0; if(st<2&&!fn&&(ch||sv.x.y.clkg||sv.x.y.clkf)){ u32 c=clkc(on,bg); Date d=civil(lt/86400); char dt[48]; dstr(dt,d,2); if(!sv.x.lkdate) utext(180,82+dy,18,1,on,1,dt); float h=clampf(ckhNow(),40,H/2),y=(sv.x.lkdate?74:104)+dy; bigclock(y,h,c,sv.x.y.clkg); return y+h+22; }
+  static const float D[5]={250,110,224,170,250}; float k=ch?clampf(ch/D[st%5],.4f,st==2?1.5f:1.12f):1,s=S,ox=OX,oy=OY; S=s*k; OX=(ox+180*(1-k))/k; OY=(oy+dy+60*(1-k))/k; clkF=fn; float r=lockclock0(st,on,bg); S=s; OX=ox; OY=oy; ckbx=180-154*k; ckbw=304*k; ckby=60+dy+(st==1?36:36)*k; ckbh=(r-94)*k; return 60+(r-60)*k+dy; }
 static float lockclock0(int st,u32 on,u32 bg){
   char b[48]; u32 c=clkc(on,bg); Date d=civil(lt/86400); clockstr(b,lt%86400); int i=0; while(b[i]!=':') i++;
   char dt[48]; dstr(dt,d,2); if(sv.x.lkdate) dt[0]=0;
-  if(st==0){ b[i]=0; utext(31,82,18,1,on,0,dt); utext(26,200,136,1,c,0,b); utext(26,314,136,1,c,0,b+i+1); return 330; }
-  if(st==1){ utext(180,82,18,1,on,1,dt); utext(180,176,104,1,c,1,b); return 200; }
+  if(st<2&&clkF) setfont(clkF);
+  if(st==0){ b[i]=0; setfont(sv.x.font); utext(31,82,18,1,on,0,dt); setfont(clkF?clkF:sv.x.font); utext(26,200,128,1,c,0,b); utext(26,312,128,1,c,0,b+i+1); setfont(sv.x.font); return 330; }
+  if(st==1){ float z=104; while(z>60&&utextw(z,1,b)>318) z-=3; utext(180,176,z,1,c,1,b); setfont(sv.x.font); utext(180,82,18,1,on,1,dt); return 200; }
   if(st==2){ for(int k=0;k<60;k++){ float a=k*.1047198f; disc(180+fsin(a)*112,196-fcos(a)*112,k%5?2.2f:5,c); } hands(180,196,112,c,on==c?0xff6b4a:on); utext(180,348,18,1,on,1,dt); return 366; }
   if(st==3){ char w[3][24]; words(w); utext(31,82,18,1,on,0,dt); float y=146; for(int k=0;k<3;k++) if(w[k][0]){ float z=58; while(z>30&&utextw(z,1,w[k])>304) z-=2; utext(29,y,z,1,k==2||(k==1&&!w[2][0])?c:on,0,w[k]); y+=60; } return y-20; }
   int t=lt%86400,h=t/3600; if(!sv.h24){ h%=12; if(!h) h=12; } int g[4]={h/10,h%10,t/600%6,t/60%10}; utext(33,82,18,1,on,0,dt); float al=ALPHA;

@@ -52,7 +52,7 @@ public final class Installer extends BroadcastReceiver {
             final File f = new File(App.it.getCacheDir(), "install.apk");
             try {
                 say(page, "Downloading");
-                Web.file(url, f, p -> say(page, "Downloading " + p + "%"));
+                Web.file(url, f, p -> say(page, T.f("Downloading %", p + "%")));
                 final PackageManager m = App.it.getPackageManager();
                 final PackageInfo n = m.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNING_CERTIFICATES);
                 if (n == null || !n.packageName.equals(pkg)) { say(page, "That file is not the right app, so it was not installed"); return; }
@@ -72,6 +72,6 @@ public final class Installer extends BroadcastReceiver {
     @Override public void onReceive(Context c, Intent i) {
         final int s = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
         if (s == PackageInstaller.STATUS_PENDING_USER_ACTION) { final Intent ask = i.getParcelableExtra(Intent.EXTRA_INTENT); if (ask != null && Host.it != null) Host.it.go(ask, true); return; }
-        say(app, s == PackageInstaller.STATUS_SUCCESS ? "Installed" : s == PackageInstaller.STATUS_FAILURE_ABORTED ? "Cancelled" : "Android did not install it: " + P.clean(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
+        say(app, s == PackageInstaller.STATUS_SUCCESS ? "Installed" : s == PackageInstaller.STATUS_FAILURE_ABORTED ? "Cancelled" : T.t("Android did not install it") + ": " + P.clean(i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)));
     }
 }

@@ -1,7 +1,7 @@
 Tap **DottiOS.apk** below on your phone, open it and tap **Install**. It installs over an older version and keeps your notes, files and settings.
 
-New in 0.5: your own apps on the DottiOS home screen, alarms that ring when DottiOS is closed, notifications of all apps, DottiPhone, DottiMessages, DottiCamera, your real contacts and calendar, and web searches in your own browser.
+New in 0.7: a new look with its own icons, wallpapers and font, a control centre with tiles you can move and resize, grouped notifications, a lock screen with widgets and quick buttons, home screen editing, 1,906 emoji, and many repairs to calls, alarms and backups.
 
-Needs Android 11 or newer. Tested in an Android emulator with made-up photos, not on every phone.
+Needs Android 11 or newer. Tested in Android emulators (Android 11 with the 32-bit build, 14 and 16) with made-up data, not on every phone.
 
 Built from the source on the main branch.

@@ -1,3 +1,4 @@
+#include "version.h"
 /* DottiOS graphics: every pixel on screen is drawn by this file, in software. */
 typedef unsigned int u32; typedef unsigned char u8; typedef unsigned short u16;
 
@@ -72,7 +73,8 @@ static void span(u32 *row,int a,int b,u32 c,int al){
    While RECORD is on, drawing calls for the screen are written down instead of drawn. At the end of the
    frame every small tile gets a fingerprint of the calls that touch it. Tiles whose fingerprint did not
    change since the last frame are left alone, and the calls are replayed for the rest. */
-enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE, C_FB, C_GLASS };
+enum { C_RECT, C_RING, C_LINE, C_SHADOW, C_BLIT, C_CHAR, C_POLY, C_SHAPE, C_FB, C_GLASS, C_WAVE };
+static int GR; static u32 GC2;                                          /* GR: the next shape runs from its colour at the top to GC2 at the bottom */
 typedef struct { int k; short x0,y0,x1,y1; u32 c; float a[7],S,ox,oy,al; int i,j; Surf s; } Cmd;
 #ifdef BARE
 #define NCMD 5000
@@ -115,16 +117,16 @@ static float RK=1;                                     /* corner setting: 1 roun
 static inline float rkd(float w,float h,float r){ return RK>=1||w<44||h<26||(w==h&&r*2>=w-.02f)?r:r*RK; }
 static void rrect(float x,float y,float w,float h,float r,u32 c){
   r=rkd(w,h,r);
-  if(RECORDING){ if(w<=0||h<=0) return; Cmd *m=rec(C_RECT,ifl((x+OX)*S-.5f),ifl((y+OY)*S-.5f),ifl((x+w+OX)*S+1.5f),ifl((y+h+OY)*S+1.5f)); if(m){ m->c=c; m->a[0]=x; m->a[1]=y; m->a[2]=w; m->a[3]=h; m->a[4]=r; } return; }
+  if(RECORDING){ if(w<=0||h<=0) return; Cmd *m=rec(C_RECT,ifl((x+OX)*S-.5f),ifl((y+OY)*S-.5f),ifl((x+w+OX)*S+1.5f),ifl((y+h+OY)*S+1.5f)); if(m){ m->c=c; m->a[0]=x; m->a[1]=y; m->a[2]=w; m->a[3]=h; m->a[4]=r; if(GR){ m->j=1; m->s.w=(int)GC2; } } return; }
   float x0=(x+OX)*S,y0=(y+OY)*S,x1=x0+w*S,y1=y0+h*S; r*=S;
   if(w<=0||h<=0) return;
   r=fmn(r,fmn(x1-x0,y1-y0)*.5f);
   float cx=(x0+x1)*.5f,cy=(y0+y1)*.5f,hw=(x1-x0)*.5f-r,hh=(y1-y0)*.5f-r;
   int iy0=(int)fmx(CY0,ifl(y0-.5f)),iy1=(int)fmn(CY1,ifl(y1+1.5f));
   int ix0=(int)fmx(CX0,ifl(x0-.5f)),ix1=(int)fmn(CX1,ifl(x1+1.5f));
-  int al=(int)(ALPHA*255+.5f); if(al<=0) return;
+  u32 c0=c; int al=(int)(ALPHA*255+.5f); if(al<=0) return;
   for(int iy=iy0;iy<iy1;iy++){
-    u32 *row=T->px+iy*T->w;
+    u32 *row=T->px+iy*T->w; if(GR) c=mix(c0,GC2,clampf((iy+.5f-y0)/(y1-y0),0,1));
     float qy=fab(iy+.5f-cy)-hh, in=1e9f; /* solid from cx-in to cx+in */
     if(qy<=0) in=hw+r-.5f;
     else { float k=(r-.5f)*(r-.5f)-qy*qy; if(k>0&&r>.5f) in=hw+sq(k); else in=-1; }
@@ -374,7 +376,14 @@ static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const ch
   float o=FS; if(z<=20) FS*=k; else z*=k; float Z=fz(z),ew=cw(0x2026,Z,f); w=ew; const char *q=s; while(*q){ const char *p=q; float a=cw(gcp(&p),Z,f); if(w+a>maxw) break; w+=a; q=p; }
   if(al) x-=w*(al==1?.5f:1); while(s<q) x+=gchar(x,y,Z,f,c,gcp(&s)); x+=gchar(x,y,Z,f,c,0x2026); FS=o; return x;
 }
-static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){ return ufit(x,y,z,f,c,al,maxw,tr(s)); }
+#ifdef DTEST
+void h_java(int op,int a,int b,const char *s); static int LANG;
+#endif
+static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){
+#ifdef DTEST
+  if(RECORD&&utextw(z,f,tr(s))*.8f>maxw+.5f) h_java(997,LANG,(int)maxw,tr(s));         /* the test lists every text that had to be cut */
+#endif
+  return ufit(x,y,z,f,c,al,maxw,tr(s)); }
 
 /* Filled polygon, points in units */
 static void poly(const float *p,int n,u32 c){
@@ -390,17 +399,18 @@ static float lum(u32 c){ float r=(c>>16&255)/255.f,g=(c>>8&255)/255.f,b=(c&255)/
 static float contrast(u32 a,u32 b){ float x=lum(a)+.05f,y=lum(b)+.05f; return x>y?x/y:y/x; }
 
 static void shape(int k,float cx,float cy,float r,u32 c);
+static void wave(int id,float x,float y,float w,float h);
 static void replay(Surf *t,float x0,float y0,float x1,float y1){
   Surf *ot=T; float s=S,ox=OX,oy=OY,al=ALPHA; int st=blitStride,r=RECORD; Clip o={CX0,CY0,CX1,CY1}; RECORD=0; T=t; float rk0=RK; RK=1;
   /* anything under the last opaque block that covers this whole area cannot be seen */
   int i0=0; if(lvR<=0) for(int i=ncmd-1;i>0;i--){ Cmd *m=cmds+i; if((lvR<0||!lvOf[i])&&m->k==C_RECT&&m->al>=1&&m->a[4]*m->S<1&&m->x0<=x0&&m->y0<=y0&&m->x1>=x1&&m->y1>=y1&&(m->a[0]+m->ox)*m->S<=x0+.01f&&(m->a[1]+m->oy)*m->S<=y0+.01f&&(m->a[0]+m->a[2]+m->ox)*m->S>=x1-.01f&&(m->a[1]+m->a[3]+m->oy)*m->S>=y1-.01f){ i0=i; break; } }
   for(int i=i0;i<ncmd;i++){ Cmd *m=cmds+i; if(m->x0>=x1||m->x1<=x0||m->y0>=y1||m->y1<=y0||(lvR>=0&&(lvOf[i]!=lvR||m->k==C_GLASS))) continue; S=m->S; OX=m->ox; OY=m->oy; ALPHA=m->al; CX0=fmx(x0,m->x0); CY0=fmx(y0,m->y0); CX1=fmn(x1,m->x1); CY1=fmn(y1,m->y1); float *a=m->a;
-    switch(m->k){ case C_GLASS: if(m->j){ const float *q=farena+m->s.w; for(int k=0;k<m->j;k++) line(q[k*4],q[k*4+1],q[k*4+2],q[k*4+3],a[4]*2,m->c); } else rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RECT: rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RING: ring(a[0],a[1],a[2],a[3],m->c); break; case C_LINE: line(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_SHADOW: shadow(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); break;
+    switch(m->k){ case C_GLASS: if(m->j){ const float *q=farena+m->s.w; for(int k=0;k<m->j;k++) line(q[k*4],q[k*4+1],q[k*4+2],q[k*4+3],a[4]*2,m->c); } else rrect(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_RECT: GR=m->j; GC2=(u32)m->s.w; rrect(a[0],a[1],a[2],a[3],a[4],m->c); GR=0; break; case C_WAVE: wave(m->i,a[0],a[1],a[2],a[3]); break; case C_RING: ring(a[0],a[1],a[2],a[3],m->c); break; case C_LINE: line(a[0],a[1],a[2],a[3],a[4],m->c); break; case C_SHADOW: shadow(a[0],a[1],a[2],a[3],a[4],a[5],a[6]); break;
       case C_BLIT: blitStride=m->i; blit(&m->s,a[0],a[1],a[2],a[3],a[4]); blitStride=0; break; case C_CHAR: gput(a[0],a[1],a[2],m->i,m->c,m->j); break; 
 #ifdef PHONEAPP
       case C_FB: fbput(a[0],a[1],a[2],m->c,m->i); break;
 #endif
-      case C_POLY: poly(farena+m->i,m->j,m->c); break; case C_SHAPE: shape(m->i,a[0],a[1],a[2],m->c); break; } }
+      case C_POLY: poly(farena+m->i,m->j,m->c); break; case C_SHAPE: GR=m->j; GC2=(u32)m->s.w; shape(m->i,a[0],a[1],a[2],m->c); GR=0; break; } }
   T=ot; S=s; OX=ox; OY=oy; ALPHA=al; blitStride=st; RECORD=r; RK=rk0; CX0=o.a; CY0=o.b; CX1=o.c; CY1=o.d;
 }
 /* too much on screen to write down: draw this frame the plain way */
@@ -417,7 +427,7 @@ static void levels(void){ nlv=1; if(!glassOn||recFull) return; static int gi[128
     if(!gl&&a==0&&b==0&&c==GCX-1&&d==GCY-1&&nlv==1){ lvOf[i]=0; continue; }
     for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ int q=y*GCX+x,u=gl?fmx(gnA[q]+1,glA[q]):gnA[q]>glA[q]?gnA[q]:glA[q]; if(u>l) l=u; }
     if(gl){ for(int k=0;k<gn;k++){ Cmd *q=cmds+gi[k]; float ox=fmn(x1,(q->a[0]+q->a[2]+q->ox)*q->S)-fmx(x0,(q->a[0]+q->ox)*q->S),oy=fmn(y1,(q->a[1]+q->a[3]+q->oy)*q->S)-fmx(y0,(q->a[1]+q->oy)*q->S); if(ox>8&&oy>8&&lvOf[gi[k]]+1>l) l=lvOf[gi[k]]+1; } if(gn<128) gi[gn++]=i; }        /* glass lying on glass, not beside it */
-    if(gl&&l>=GLAY){ m->k=C_RECT; gl=0; l=GLAY-1; } lvOf[i]=(u8)l; if(l>=nlv) nlv=l+1; for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ u8 *q=(gl?glA:gnA)+y*GCX+x; if(l>*q) *q=(u8)l; } } }
+    if(gl&&l>=GLAY){ if(m->j) m->j=0; m->k=C_RECT; gl=0; l=GLAY-1; } lvOf[i]=(u8)l; if(l>=nlv) nlv=l+1; for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ u8 *q=(gl?glA:gnA)+y*GCX+x; if(l>*q) *q=(u8)l; } } }
 #ifdef PHONEAPP
 /* paints one area of the layers above the first */
 static void layers(int k0,int k1,int x0,int y0,int x1,int y1){ int w=recT->w; Surf a={lt0,w,recT->h},b={lt1,w,recT->h};

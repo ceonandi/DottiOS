@@ -55,6 +55,7 @@ public final class Notes extends NotificationListenerService {
                 s.append(id).append('\t').append(k == null ? "0" : Apps.hash(k)).append('\t').append(t).append('\t').append((n.isClearable() ? 1 : 0) | (reply(o) != null ? 2 : 0)).append('\t').append(P.clean(app)).append('\t').append(P.clean(title)).append('\t').append(P.clean(text)).append('\n');
             }
         }
+        synchronized (now) { if (ids.size() > 300) { final java.util.HashSet<String> live = new java.util.HashSet<>(); for (StatusBarNotification x : now.values()) live.add(x.getKey()); ids.keySet().retainAll(live); } }
         Core.tell(3, s.toString());
     }
     private static Notification.Action reply(Notification o) {

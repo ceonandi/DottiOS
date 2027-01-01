@@ -44,6 +44,10 @@ final class Core {
 
     static void post(Runnable r) { todo.add(r); synchronized (bell) { bell.notify(); } }
     static native void feed(int k, byte[] d);
+    /** the settings without the PIN, or null when that is not a settings file */
+    static native byte[] clean(byte[] a);
+    /** checks both halves of a backup and puts the PIN of today into the settings. Only on the DottiOS thread */
+    static native byte[] checked(byte[] a, byte[] d);
     static native void icon(int i, int[] p);
     static native void wpic(int k, int w, int h, int[] p);
     static native byte[] nodes();

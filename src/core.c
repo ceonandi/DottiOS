@@ -87,7 +87,7 @@ typedef struct {
     u8 adv,sortf,noNt[4],noMic,noLoc,noFil[4],dndOn,dndA,dndB,nlOn,nlA,nlB,nlS,hc,rm,srch,askd,p2_[1];      /* files, permissions, do not disturb, night light, accessibility */
     u8 defs[8]; u32 gone,hide; char clips[8][200]; int nclip; char nfold[6][20]; Nm nm2[NOTES]; char home_[80]; int nbm,nhist; Bmk bm[24]; Bmk hist[40]; Pin pins[16]; int npin,mapx,mapy,mapz; Wx wx; short bat[144]; int batT; u8 bri2[4]; int upd;
     u8 rsv[8192-1280];
-    struct { u8 gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkw,clkf,fpoff,emoff,lklay,hpg,glq,ghid[8],p[5]; short clkh,clkx,clky,ckW; u32 gic; u32 emr[32],emf[32]; char emw[4][8]; struct { u8 on,gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkf; short clkh,clky; } thx[6]; u8 gico; u8 more[1280-32-12-256-32-6*20-1]; } y;      /* 0.6: glass, dock, clock, fingerprint, emoji. 0 is what 0.5 looked like, except for the glass */
+    struct { u8 gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkw,clkf,fpoff,emoff,lklay,hpg,glq,ghid[8],p[5]; short clkh,clkx,clky,ckW; u32 gic; u32 emr[32],emf[32]; char emw[4][8]; struct { u8 on,gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkf; short clkh,clky; } thx[6]; u8 gico; u8 ccn,cct[24],ccs[24],lw[4],clkfn,grp,pv,nopill; /* 0.7: control centre, lock screen */ u8 more[1280-32-12-256-32-6*20-1-57]; } y;      /* 0.6: glass, dock, clock, fingerprint, emoji. 0 is what 0.5 looked like, except for the glass */
    /*                                                                        room for later versions */
   } x;
 } Save;
@@ -100,15 +100,16 @@ typedef struct { u32 magic; int size; int wall,dark,sound,warm,h24,tz,best,bpm; 
 static void hset(int i,int t,int id,int pg,int x,int y,int w,int h){ sv.home[i]=(HI){(u8)t,(u8)id,(u8)w,(u8)h,(signed char)pg,(signed char)x,(signed char)y,0}; }
 enum { WG_DATE, WG_DIAL, WG_MONTH, WG_NOTE, WG_TODO, WG_PHOTO, WG_CLOCK, NWG };
 static int NAPPS;                                                         /* apps in this build */
+static int fput(int k,int f,const char *nm,const u8 *t,int n){ cat(sv.fold[f].name,nm); int m=0; for(int i=0;i<n;i++) if(t[i]!=12||(caps&CAP_MIC)) sv.fold[f].app[m++]=t[i]; sv.fold[f].n=m; (void)k; return m; }
 static void home_defaults(void){
-  int n=0; memset(sv.home,0,sizeof sv.home); memset(sv.fold,0,sizeof sv.fold);
-  for(int i=0;i<8;i++) hset(n++,1,i,-1,i&3,i>>2,1,1);
-  hset(n++,3,WG_DATE,0,0,0,4,2); hset(n++,3,WG_MONTH,1,0,0,4,3); hset(n++,3,WG_NOTE,1,0,3,4,1);
-  if(NAPPS>8){ static const u8 a[]={8,9,10,11}; for(int i=0;i<4;i++) hset(n++,1,a[i],2,i,0,1,1);
-    hset(n++,2,0,2,0,1,1,1); cat(sv.fold[0].name,"Tools"); static const u8 t[]={13,14,15,12}; int k=0; for(int i=0;i<4;i++) if(t[i]!=12||(caps&CAP_MIC)) sv.fold[0].app[k++]=t[i]; sv.fold[0].n=k; hset(n++,1,16,2,1,1,1,1); hset(n++,1,17,2,2,1,1,1); hset(n++,1,22,2,3,1,1,1); for(int i=0;i<4;i++) hset(n++,1,18+i,2,i,2,1,1); for(int i=0;i<6;i++) hset(n++,1,23+i,3,i&3,i>>2,1,1); }
-  sv.nhome=n; sv.cols=4;
+  int n=0,ph=!!(caps&CAP_PHONE); memset(sv.home,0,sizeof sv.home); memset(sv.fold,0,sizeof sv.fold); sv.cols=4; hset(n++,3,WG_DIAL,0,0,0,2,2);
+  if(NAPPS<=8){ hset(n++,3,WG_DATE,0,0,2,4,2); for(int i=0;i<8;i++) hset(n++,1,i,-1,i&3,i>>2,1,1); hset(n++,3,WG_MONTH,1,0,0,4,3); sv.nhome=n; return; }
+  sv.x.y.dk=1; static const u8 D[2][4]={{0,1,4,7},{29,30,31,7}},A[8]={9,5,0,4,26,27,8,28},B[16]={1,11,23,24,10,18,19,6,3,22,0,0,0,0,0,0}; for(int i=0;i<4;i++) hset(n++,1,D[ph][i],-1,i,0,1,1);
+  hset(n++,3,WG_TODO,0,2,0,2,2); for(int i=0;i<8;i++) if(ph||(A[i]!=0&&A[i]!=4)) hset(n++,1,A[i],0,i&3,2+(i>>2),1,1); for(int i=0;i<10;i++) if(ph||B[i]!=1) hset(n++,1,B[i],1,i&3,i>>2,1,1);
+  static const u8 T[]={13,14,15,12},G[]={2,16,17,20,21}; fput(0,0,"Tools",T,4); hset(n++,2,0,1,2,2,1,1); fput(0,1,"Games",G,5); hset(n++,2,1,1,3,2,1,1);
+  hset(n++,3,WG_MONTH,2,0,0,4,3); hset(n++,3,WG_NOTE,2,0,3,4,1); sv.nhome=n;
 }
-static void look_defaults(void){ sv.mode=0; sv.dark=0; sv.accent=-1; memset(sv.recent,0,sizeof sv.recent); sv.wallH=sv.wallL=0; sv.picH[0]=sv.picL[0]=0; sv.clk=0; sv.clkcol=0; sv.fsz=1; sv.anim=2; sv.labels=1; sv.pack=0; sv.shape=0; memset(sv.ic,0,sizeof sv.ic); int n=sv.x.nth,p=sv.x.plain,v=sv.x.v; memset(&sv.x,0,(u8*)sv.x.nm-(u8*)&sv.x); memset(sv.x.ipic,0,(u8*)&sv.x.nth-(u8*)sv.x.ipic); sv.x.nth=n; sv.x.plain=p; sv.x.v=v; }
+static void look_defaults(void){ sv.mode=0; sv.dark=0; sv.accent=-1; memset(sv.recent,0,sizeof sv.recent); sv.wallH=sv.wallL=0; sv.picH[0]=sv.picL[0]=0; sv.clk=1; sv.clkcol=0; sv.fsz=1; sv.anim=2; sv.labels=1; sv.pack=0; sv.shape=0; memset(sv.ic,0,sizeof sv.ic); int n=sv.x.nth,p=sv.x.plain,v=sv.x.v; memset(&sv.x,0,(u8*)sv.x.nm-(u8*)&sv.x); memset(sv.x.ipic,0,(u8*)&sv.x.nth-(u8*)sv.x.ipic); sv.x.nth=n; sv.x.plain=p; sv.x.v=v; }
 static const char *SEED[2]={"Welcome to DottiOS\nThis is a real note. Tap here and change it.\n\nHold a vowel on the keyboard for accents: á é ő ű.","Getting around\nSwipe up from the bottom edge to go home, or swipe up and hold for recent apps.\nSwipe down from the top edge for quick settings.\nSwipe down on the home screen to search.\nHold an icon to move it."};
 /* the two starter notes follow the language until they are edited */
 static void seed_notes(void){ for(int i=0;i<sv.nn&&i<4;i++) for(int k=0;k<2;k++){ int o=LANG,m=0; for(LANG=0;LANG<3;LANG++) m|=seq(sv.note[i],tr(SEED[k])); LANG=o; if(m){ memset(sv.note[i],0,NLEN); cat(sv.note[i],tr(SEED[k])); } } }
@@ -130,14 +131,14 @@ static int migrate1(const Save1 *o,int n){
 typedef struct { u32 bg,on,acc,accd; const char *name; } Wall;
 #define NWALL 8
 static const Wall WALL[NWALL]={
-  {0x0b5351,0xffffff,0xd9432a,0xff8f76,"Picnic"},
-  {0x121a45,0xffffff,0x2b62e3,0x8fb6ff,"Night swim"},
-  {0xffc83d,0x2b1a04,0xc2410c,0xffb454,"Lemonade"},
-  {0x151515,0xffffff,0x333333,0xeeeeee,"Ink"},
-  {0x5b2a6e,0xffffff,0xb5338a,0xf59bd0,"Orchid"},
-  {0xf6ddd0,0x3a1d14,0xb3472f,0xffab8f,"Dunes"},
-  {0x103c2c,0xffffff,0x1f8a55,0x86dba9,"Jungle"},
-  {0xd8ecf7,0x0f2b3d,0x1a6fa8,0x8fd0f5,"Bubbles"}};
+  {0x3b5bff,0xffffff,0x2f6bff,0x6ea0ff,"Aurora"},
+  {0x141c52,0xffffff,0x3a63f0,0x8fb6ff,"Night swim"},
+  {0xffb23d,0x2b1a04,0xd9540b,0xffb454,"Citrus"},
+  {0x24262c,0xffffff,0x4a4f5c,0xe6e8ee,"Graphite"},
+  {0x7a3cc9,0xffffff,0xa03cc9,0xe0a3ff,"Orchid"},
+  {0xf3cdb4,0x3a1d14,0xb3472f,0xffab8f,"Dunes"},
+  {0x0f6b4a,0xffffff,0x15803d,0x7fe3a8,"Fern"},
+  {0xc9ecff,0x0f2b3d,0x1a6fd0,0x8fd0f5,"Sky"}};
 static u32 cBg,cCard,cFg,cSub,cAcc,cOn,cSoft; static int darkUI; static float AK=1; static int glassCan(void){
 #ifdef PHONEAPP
   return glOK;
@@ -150,14 +151,14 @@ static u32 accent_raw(void){ return sv.accent>=0?(u32)sv.accent:sv.dark?WALL[sv.
 static int autodark(void){ int h=lt/3600%24; return h>=19||h<7; }
 static void theme(void){
   static const float F[4]={.9f,1,1.1f,1.22f},A[4]={60,1.7f,1,.6f}; FS=F[sv.fsz&3]; AK=sv.x.rm?60:A[sv.anim&3]; LANG=sv.lang; sv.dark=sv.mode==2?autodark():sv.mode;
-  if(sv.dark){ cBg=0x0f1110; cCard=0x1e2120; cFg=0xf3f5f4; cSub=0x9ba3a0; cSoft=0x303533; }
-  else { cBg=0xf1f3f2; cCard=0xffffff; cFg=0x161a19; cSub=0x65706c; cSoft=0xe1e5e3; }
-  int dk_=sv.dark; if(sv.x.cbg){ cBg=sv.x.cbg&0xffffff; dk_=contrast(cBg,0xffffff)>contrast(cBg,0x161a19); cCard=mix(cBg,0xffffff,dk_?.10f:.62f); cSoft=mix(cBg,dk_?0xffffff:0,dk_?.20f:.09f); cFg=dk_?0xf7f8f8:0x161a19; cSub=mix(cFg,cBg,.36f); }
-  if(sv.x.ctx){ cFg=sv.x.ctx&0xffffff; for(int i=0;i<14&&(contrast(cFg,cBg)<4.5f||contrast(cFg,cCard)<4.5f);i++) cFg=mix(cFg,dk_?0xffffff:0,.14f); cSub=mix(cFg,cBg,.34f); }   /* text always stays readable */
-  if(glassCan()&&sv.x.y.gl<2&&!sv.x.y.grm) cSub=mix(cSub,cFg,dk_?.5f:.38f);                       /* small print stays readable on glass */
-  if(sv.x.hc){ cBg=dk_?0:0xffffff; cCard=dk_?0x161616:0xf4f4f4; cFg=dk_?0xffffff:0; cSub=dk_?0xe0e0e0:0x2b2b2b; cSoft=dk_?0x3c3c3c:0xcfcfcf; }
+  if(sv.dark){ cBg=0x08090b; cCard=0x1b1d22; cFg=0xf5f6f8; cSub=0x9da2ad; cSoft=0x2e3139; }
+  else { cBg=0xf2f3f7; cCard=0xffffff; cFg=0x0d0f14; cSub=0x666b77; cSoft=0xe3e5ec; }
+  int dk_=sv.dark; if(sv.x.cbg){ cBg=sv.x.cbg&0xffffff; dk_=contrast(cBg,0xffffff)>contrast(cBg,0x161a19); cCard=mix(cBg,0xffffff,sv.dark?.10f:.62f); cSoft=mix(cBg,sv.dark?0xffffff:0,sv.dark?.20f:.09f); cFg=sv.dark?0xf7f8f8:0x161a19; cSub=mix(cFg,cBg,.36f); }
+  if(sv.x.ctx){ cFg=sv.x.ctx&0xffffff; for(int i=0;i<14&&(contrast(cFg,cBg)<4.5f||contrast(cFg,cCard)<4.5f);i++) cFg=mix(cFg,sv.dark?0xffffff:0,.14f); cSub=mix(cFg,cBg,.34f); }   /* text always stays readable */
+  if(glassCan()&&sv.x.y.gl<2&&!sv.x.y.grm) cSub=mix(cSub,cFg,sv.dark?.5f:.38f);                       /* small print stays readable on glass */
+  if(sv.x.hc){ cBg=sv.dark?0:0xffffff; cCard=sv.dark?0x161616:0xf4f4f4; cFg=sv.dark?0xffffff:0; cSub=sv.dark?0xe0e0e0:0x2b2b2b; cSoft=sv.dark?0x3c3c3c:0xcfcfcf; }
   static const float RD[3]={1,.5f,.12f}; RK=RD[sv.x.rnd%3]; setfont(sv.x.font); darkUI=dk_;
-  cAcc=accent_raw(); for(int i=0;i<16&&contrast(cAcc,cBg)<(sv.x.hc?7:dk_?3.6f:2.9f);i++) cAcc=mix(cAcc,dk_?0xffffff:0x000000,.12f);
+  cAcc=accent_raw(); for(int i=0;i<16&&contrast(cAcc,cBg)<(sv.x.hc?7:sv.dark?3.6f:2.9f);i++) cAcc=mix(cAcc,sv.dark?0xffffff:0x000000,.12f);
   cOn=contrast(cAcc,0xffffff)>2.9f?0xffffff:0x141414; dirty=1;
 }
 
@@ -210,21 +211,28 @@ static void pane_x(float x,float y,float w,float h,float r,u32 fg,u32 solid){ if
 #define panel(x,y,w,h,r,c) pane_x(x,y,w,h,r,cFg,c)
 /* a round knob that swells into clear glass under the finger */
 static void knob(float x,float y,float r,u32 c,int live){ if(!live||!glass(x-r*1.5f,y-r*1.1f,r*3,r*2.2f,r*1.1f,0,c)) disc(x,y,r,c); }
+static void spring(float *v,float *vel,float t,float k,float c){ if(AK>20){ *v=t; *vel=0; return; } float h=fdt/3; for(int i=0;i<3;i++){ *vel+=((t-*v)*k-*vel*c)*h; *v+=*vel*h; } if(fab(t-*v)<.002f&&fab(*vel)<.02f){ *v=t; *vel=0; } else anim=1; }
+/* switches, knobs and tabs glide to their new place. They are told apart by where they are */
+static int glApp; static float glide(float x,float y,int kind,float t){ static struct { int k; u32 at; float v,vel; } g[48]; if(!RECORD) return t; int key=((int)((x+OX)*2)*4099+(int)((y+OY)*2)*3+kind*131)*(glApp+3)|1,o=0; for(int i=0;i<48;i++){ if(g[i].k==key){ if(now-g[i].at>400){ g[i].v=t; g[i].vel=0; } g[i].at=now; spring(&g[i].v,&g[i].vel,t,420,34); return g[i].v; } if(g[i].at<g[o].at) o=i; } g[o].k=key; g[o].at=now; g[o].v=t; g[o].vel=0; return t; }
 static int button(float x,float y,float w,float h,const char *s,int main){
   int p=held(x,y,w,h); u32 c=main?cAcc:cSoft; if(p) c=mix(c,main?0:cFg,.15f);
   rrect(x,y,w,h,h/2,c); tfit(x+w/2,y+h/2+5.5f,16,1,main?cOn:cFg,1,w-20,s);
   if(tap(x,y,w,h)){ click(); return 1; } return 0;
 }
-static void toggle(float x,float y,int on){ rrect(x,y,50,28,14,on?cAcc:mix(cSoft,cSub,.35f)); knob(x+(on?36:14),y+14,10,on?cOn:0xffffff,held(x-10,y-10,70,48)); }
+static void toggle(float x,float y,int on){ float p=clampf(glide(x,y,1,on),-.06f,1.06f),q=clampf(p,0,1); int h=held(x-10,y-10,72,50); rrect(x,y,52,28,14,mix(mix(cSoft,cSub,.35f),cAcc,q)); float w=h?34:30,kx=x+2+p*(48-w); if(!h||!glass(kx-4,y-3,w+8,34,17,0,0xffffff)) rrect(kx,y+2,w,24,12,0xffffff); }
 static int hold(float x,float y,float w,float h,int ms){ if(!held(x,y,w,h)) return 0; anim=1; return (int)(now-In.t0)>=ms; }
-static int fabtn(void){ float x=300,y=H-86; int p=held(x-32,y-32,64,64); shadow(x-30,y-26,60,60,30,14,.28f); disc(x,y,p?28:30,cAcc); plus(x,y,10,3.6f,cOn); return tap(x-32,y-32,64,64); }
-static int seg(float y,int n,const char **l,int v){ float w=312.f/n; int r=-1; rrect(24,y,312,50,25,cSoft); rrect(24+v*w+4,y+4,w-8,42,21,cCard); for(int i=0;i<n;i++){ tfit(24+(i+.5f)*w,y+30,14,1,i==v?cFg:cSub,1,w-14,l[i]); if(tap(24+i*w,y,w,50)){ r=i; click(); } } return r; }
+static int fabtn(void){ float x=300,y=H-86; int p=held(x-32,y-32,64,64); if(!glassOn) shadow(x-28,y-22,56,56,28,14,.22f); float r=p?30:28; if(glass(x-r,y-r,r*2,r*2,r,cFg,cAcc)) plus(x,y,9,3,cAcc); else { disc(x,y,r,cAcc); plus(x,y,9,3,cOn); } return tap(x-32,y-32,64,64); }
+static int seg(float y,int n,const char **l,int v){ float w=312.f/n; int r=-1; rrect(24,y,312,44,22,cSoft); { float gx_=glide(24,y,2,(float)v); rrect(24+gx_*w+3,y+3,w-6,38,19,sv.dark?mix(cSoft,cFg,.22f):0xffffff); } for(int i=0;i<n;i++){ tfit(24+(i+.5f)*w,y+27,14,1,i==v?cFg:cSub,1,w-14,l[i]); if(tap(24+i*w,y,w,46)){ r=i; click(); } } return r; }
 static int segs(float y,int n,const char **l,int v){ return seg(y,n,l,v<n?v:0); }
-static float slider(float y,float v,int id){ static int own; rrect(24,y,312,46,23,cSoft); rrect(24,y,46+266*v,46,23,cAcc); knob(47+266*v,y+23,15,cOn,ion&&In.own==O_SLIDER&&own==id); if(press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-47)/266,0,1); return -1; }
+/* list rows that follow each other share one card. A row does not know what comes after it, so the last frame tells: nx[k] is set when row k had a follower */
+static u8 rjN[96]; static int rjK; static float rjE=-1e9f; static float rjO;
+static void rowcard(float *y,float h,int on){ int join=fab(*y-rjE)<.6f&&rjO==OX&&rjK>0; if(join) *y-=8; int k=rjK; if(k<95) rjK++; if(join&&k>0&&!rjN[k-1]){ rjN[k-1]=1; dirty=1; } static u8 seen[96]; (void)seen; int nx=rjN[k]; float yy=*y; u32 c=on?mix(cCard,cFg,.07f):cCard; rrect(20,yy,320,h,26,c); if(join) rect(20,yy-.3f,320,26.3f,c); if(nx) rect(20,yy+h-26,320,26.3f,c); if(join){ float a=ALPHA; ALPHA=a*.5f; rect(40,yy-.3f,300,.6f,mix(cCard,cSub,.45f)); ALPHA=a; } rjE=yy+h+8; rjO=OX; if(k>0&&!join&&rjN[k-1]){ rjN[k-1]=0; dirty=1; } }
+static void rows_begin(void){ if(rjK>0&&rjK<96&&rjN[rjK-1]){ rjN[rjK-1]=0; dirty=1; } rjK=0; rjE=-1e9f; }
+static float slider(float y,float v,int id){ static int own; { int lv=ion&&In.own==O_SLIDER&&own==id; float kx=42+276*v; rrect(24,y+19,312,8,4,cSoft); rrect(24,y+19,fmx(8,kx-24),8,4,cAcc); if(!lv||!glass(kx-25,y+6,50,34,17,0,0xffffff)){ if(!lv) shadow(kx-18,y+11,36,24,12,7,.20f); rrect(kx-18,y+11,36,24,12,0xffffff); } } if(press(24,y-6,312,58)){ In.own=O_SLIDER; own=id; } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-42)/276,0,1); return -1; }
 static void check(float x,float y,float r,u32 c){ line(x-r*.5f,y,x-r*.12f,y+r*.38f,r*.26f,c); line(x-r*.12f,y+r*.38f,x+r*.52f,y-r*.38f,r*.26f,c); }
 static void cross(float x,float y,float r,float th,u32 c){ line(x-r,y-r,x+r,y+r,th,c); line(x-r,y+r,x+r,y-r,th,c); }
 static void plus(float x,float y,float r,float th,u32 c){ line(x-r,y,x+r,y,th,c); line(x,y-r,x,y+r,th,c); }
-static void chev(float x,float y,float r,int dir,u32 c){ line(x-dir*r*.4f,y-r,x+dir*r*.6f,y,2.6f,c); line(x+dir*r*.6f,y,x-dir*r*.4f,y+r,2.6f,c); }
+static void chev(float x,float y,float r,int dir,u32 c){ line(x-dir*r*.4f,y-r,x+dir*r*.6f,y,2.3f,c); line(x+dir*r*.6f,y,x-dir*r*.4f,y+r,2.3f,c); }
 
 /* ---------- editable text ---------- */
 static char *fBuf; static int fCap,fCar,fLines;    /* the field that has focus */
@@ -326,7 +334,7 @@ static void keyboard(void){
 #endif
   if(kbA<=0) return;
   float y0=kbTop(); static int last; if(show&&!last){ kSym=0; autoshift(); } last=show;
-  panel(-20,y0,W+40,KBH+110,26,mix(cBg,cFg,.07f));
+  panel(-20,y0,W+40,KBH+110,28,sv.dark?0x24262c:0xd6d9e1);
   if(ion&&In.press&&!In.own&&In.sy>=y0){ In.own=O_KB; In.press=0; kKey=-1; }
 #ifdef PHONEAPP
   if(kbEmo==1&&show){ kemoji(y0); return; } if(kbEmo==2&&show) emstrip(y0); else kstrip(y0); y0+=42;
@@ -340,7 +348,7 @@ static void keyboard(void){
   for(int i=0;i<n;i++){
     float x=k[i].x,y=k[i].y,w=k[i].w; int over=live&&In.x>=x&&In.x<x+w&&In.y>=y-2&&In.y<y+48; if(over) cur=i;
     int sp=k[i].c<32||k[i].c==2; u32 kc=sp?mix(cBg,cFg,.16f):cCard; if(k[i].c==3||k[i].c=='\n') kc=cAcc; if(over||(k[i].c==1&&kShift)) kc=mix(kc,cFg,.22f);
-    rrect(x+2.6f,y+3,w-5.2f,43,11,kc); float cx=x+w/2,cy=y+24.5f;
+    rrect(x+2.6f,y+4.2f,w-5.2f,42.4f,9,sv.dark?0x0c0d10:0x9ba0ac); rrect(x+2.6f,y+3,w-5.2f,42.4f,9,kc); float cx=x+w/2,cy=y+24.5f;
     if(k[i].c==1){ line(cx-7,cy+1,cx,cy-7,2.4f,cFg); line(cx,cy-7,cx+7,cy+1,2.4f,cFg); line(cx,cy-5,cx,cy+8,2.4f,cFg); }
     else if(k[i].c==8){ line(cx-11,cy,cx-5,cy-7,2,cFg); line(cx-11,cy,cx-5,cy+7,2,cFg); line(cx-5,cy-7,cx+10,cy-7,2,cFg); line(cx-5,cy+7,cx+10,cy+7,2,cFg); line(cx+10,cy-7,cx+10,cy+7,2,cFg); cross(cx+2.5f,cy,2.8f,2,cFg); }
     else if(k[i].c=='\n'){ line(cx+9,cy-7,cx+9,cy+2,2.4f,cOn); line(cx+9,cy+2,cx-8,cy+2,2.4f,cOn); line(cx-8,cy+2,cx-3,cy-3,2.4f,cOn); line(cx-8,cy+2,cx-3,cy+7,2.4f,cOn); }

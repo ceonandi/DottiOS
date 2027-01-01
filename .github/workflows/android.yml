@@ -44,6 +44,28 @@ jobs:
           gradle --no-daemon --stacktrace assemble$T 2>&1 | tee ../results/build.log
           cp app/build/outputs/apk/*/*.apk ../results/DottiOS.apk
           ls -l ../results
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: results, retention-days: 7 }
+      - name: The build log, when it did not work
+        if: failure()
+        run: |
+          cd results && rm -f *.apk && git init -q -b test-results && git config user.name "DottiOS build" && git config user.email "actions@users.noreply.github.com"
+          echo "Run ${{ github.run_number }}, the build failed" > README.md; git add -A && git commit -qm "Results" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { api: 34, target: google_apis, script: ci/emulator.sh, out: test-results }
+          - { api: 36, target: google_apis, script: ci/emulator.sh, out: test-results-36 }
+          - { api: 30, target: google_apis, script: ci/emulator32.sh, out: test-results-32 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: results }
       - name: Let the emulator run fast
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -55,33 +77,44 @@ jobs:
           pip install --quiet --break-system-packages pillow || pip install --quiet pillow
           which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           sh ci/samples.sh
-          curl -fsSL -o /tmp/old.apk https://github.com/ceonandi/DottiOS/releases/download/v0.5.15/DottiOS.apk || true
+          curl -fsSL -o /tmp/old.apk https://github.com/ceonandi/DottiOS/releases/download/v0.6.24/DottiOS.apk || true
       - name: Try the app in an emulator
-        timeout-minutes: 40
+        timeout-minutes: 60
+        env: { API: '${{ matrix.api }}' }
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           profile: pixel_6
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front none
-          script: sh ci/emulator.sh
+          script: sh ${{ matrix.script }}
       - name: Keep screenshots and logs
         if: always()
         run: |
           mkdir -p results && cd results
-          rm -f DottiOS.apk.idsig; [ -f DottiOS.apk ] && mv DottiOS.apk "$RUNNER_TEMP/DottiOS.apk"
-          git init -q -b test-results && git config user.name "DottiOS build" && git config user.email "actions@users.noreply.github.com"
+          rm -f DottiOS.apk.idsig; rm -f DottiOS.apk
+          git init -q -b ${{ matrix.out }} && git config user.name "DottiOS build" && git config user.email "actions@users.noreply.github.com"
           echo "Run ${{ github.run_number }}, commit ${{ github.sha }}, result so far: ${{ job.status }}" > README.md
           git add -A && git commit -qm "Results of run ${{ github.run_number }}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-results
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ${{ matrix.out }}
+  publish:
+    needs: [build, try]
+    runs-on: ubuntu-latest
+    env:
+      HAVE_KEY: ${{ secrets.DOTTI_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: results }
       - name: Publish
         if: env.HAVE_KEY == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v0.6.${{ github.run_number }}" "$RUNNER_TEMP/DottiOS.apk" --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS 0.5 (build ${{ github.run_number }})" --notes-file ci/notes.md
+          V=$(sed -n 's/.*VER "\([^"]*\)".*/\1/p' src/version.h)
+          gh release create "v$V.${{ github.run_number }}" results/DottiOS.apk --repo "${{ github.repository }}" --target "${{ github.sha }}" --latest --title "DottiOS $V (build ${{ github.run_number }})" --notes-file ci/notes.md
       - name: No key yet
         if: env.HAVE_KEY != 'true'
         run: echo "::warning::The secret DOTTI_KEY is missing, so nothing was published."

@@ -283,7 +283,7 @@ static void texec(char *l){
   else if(IS("open")||IS("kill")){ int f=-1; char q[60]={0}; for(int i=1;i<n;i++){ if(i>1) cat(q," "); if(slen(q)+slen(a[i])<58) cat(q,a[i]); } if(q[0]) for(int i=0;i<NAPP;i++) if(hasapp(i)&&appmatch(i,q,1)) f=i; if(f<0) tln("no such app, try: apps"); else if(IS("open")){ if(f!=A_TERM) switch_app(f); } else if(f==A_TERM) tln("kill: close it from recent apps"); else { kill_app(f); tln("stopped"); } }
   else if(IS("apps")){ for(int i=0;i<NAPP;i++) if(hasapp(i)) tln(aname(i)); } else if(IS("ps")){ for(int i=0;i<NAPP;i++) if(isrun(i)) tln(aname(i)); }
   else if(IS("date")){ dstr(o,civil(lt/86400),2); cat(o," "); char t[12]; clockstr(t,lt%86400); cat(o,t); tln(o); } else if(IS("uptime")){ mmss(o,now/1000); tln(o); } else if(IS("df")||IS("free")){ fsize(o,dk.used); tput(o); tput(" of "); fsize(o,DSZ); tln(o); }
-  else if(IS("whoami")) tln(sv.name[0]?sv.name:"dotti"); else if(IS("uname")){ tput("DottiOS 0.6, "); tln(KNAME); }
+  else if(IS("whoami")) tln(sv.name[0]?sv.name:"dotti"); else if(IS("uname")){ tput("DottiOS " VER ", "); tln(KNAME); }
   else if(IS("accent")){ u32 v=0; int ok=0; const char *q=x; if(*q=='#') q++; for(;*q;q++){ int h=*q>='0'&&*q<='9'?*q-'0':(*q|32)>='a'&&(*q|32)<='f'?(*q|32)-87:-1; if(h<0){ ok=-9; break; } v=v*16+h; ok++; } if(ok==6){ sv.accent=v; theme(); changed(); } else tln("accent: use six hex digits, like ff6b4a"); }
   else if(IS("theme")){ int m=seq(x,"light")?0:seq(x,"dark")?1:seq(x,"auto")?2:-1; if(m<0) tln("theme light|dark|auto"); else { sv.mode=m; theme(); wallDirty=1; changed(); } }
   else if(IS("history")){ for(int i=thn-1;i>=0;i--) tln(thist[i]); } else if(IS("clear")){ tn=0; tb_[0]=0; } else if(IS("reboot")) offReq=2; else { tput(c); tln(": unknown command, try help"); }

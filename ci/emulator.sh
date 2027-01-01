@@ -13,6 +13,19 @@ open(){ swipe 180 300 180 520 180; adb shell input text "$1"; sleep 1; adb shell
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
 adb shell settings put global hide_error_dialogs 1
+adb shell settings put global dottios_reader 1       # DottiOS then tells the words on its screen, so this script can read them
+where(){ adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
+import re,sys
+t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
+for n in re.findall(r'<node[^>]*>',t):
+    if re.search(r'(text|content-desc)="[^"]*'+re.escape(sys.argv[1]),n,re.I):
+        a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+PY
+}
+press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
+see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
+fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 5; unl; sleep 1; }
+unl(){ if [ -n "$(where "Swipe up to open")" ]; then swipe 180 600 180 250; fi; }
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
 for i in 1 2 3; do F=0; for d in DCIM Download Pictures Documents Music; do adb push /tmp/ph/$d $S/ > /dev/null || F=1; done; [ $F = 0 ] && break; sleep 10; done; ok $F "sample files copied"
@@ -24,8 +37,8 @@ tap 180 $((H-104)) 4; shot android-page
 adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | tee $O/top.txt; grep -qi settings $O/top.txt; ok $? "Allow access opens Android's settings page"
 adb shell input keyevent 4; sleep 3; shot media-question
 adb shell input keyevent 4; sleep 2; adb shell am start -n $P/.Host; sleep 2; open files; shot files-refused; home
-adb shell pm grant $P android.permission.READ_MEDIA_IMAGES; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; sleep 1; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 6; swipe 180 600 180 250; open files; shot photos-only; home; open pics; sleep 2; shot photos-only-pics; home
-adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 9; swipe 180 600 180 250; shot home
+adb shell pm grant $P android.permission.READ_MEDIA_IMAGES; adb shell pm grant $P android.permission.READ_MEDIA_VIDEO; sleep 1; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 6; unl; open files; shot photos-only; home; open pics; sleep 2; shot photos-only-pics; home
+adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow; adb shell am force-stop $P; sleep 1; adb shell am start -W -n $P/.Host; sleep 9; unl; shot home
 open pics; sleep 4; shot pics; tap 180 131 3; shot albums; tap 97 240 2; shot album; tap 72 190 3; shot photo; adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1; tap 72 131 2
 # a new photo has to show up by itself
 adb push /tmp/ph/Pictures/Instagram/insta.jpg $S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell touch $S/DCIM/Camera/20270101_090000.jpg; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file://$S/DCIM/Camera/20270101_090000.jpg > /dev/null; adb shell content call --method scan_file --uri content://media --arg /storage/emulated/0/DCIM/Camera/20270101_090000.jpg > /dev/null 2>&1; sleep 8; shot new-photo; home
@@ -63,9 +76,9 @@ ring 25 Closed; adb shell input keyevent 3; adb shell pidof $P > /dev/null; [ $?
 ring 25 Screen; adb shell input keyevent 223; sleep 28; shot alarm-screen-off; rang "alarm rings with the screen off"; adb shell dumpsys power | grep -q 'mWakefulness=Awake'; ok $? "and turns the screen on"; hastop AlarmScreen "and shows the alarm screen"; hush; adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 1
 adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb shell dumpsys deviceidle force-idle > /dev/null; ring 25 Saver; adb shell input keyevent 223; sleep 30; rang "alarm rings with battery saver and deep sleep on"; hush; adb shell dumpsys deviceidle unforce > /dev/null; adb shell settings put global low_power 0; adb shell dumpsys battery reset; adb shell input keyevent 224; adb shell wm dismiss-keyguard
 ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; N2=$(adb shell date +%s | tr -d '\r'); L=$(( T/1000-N2 )); say "restarted, $L seconds before the alarm"; [ $L -gt 0 ] && sleep $((L+6)); shot alarm-after-restart; rang "alarm rings after a restart, before DottiOS was opened"; adb root > /dev/null; sleep 3; adb wait-for-device; hush
-adb shell input keyevent 82; adb shell wm dismiss-keyguard; adb shell svc power stayon true; adb shell settings put system screen_off_timeout 1800000; sleep 2; dotti 8; swipe 180 600 180 250; shot after-restart; adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
+adb shell input keyevent 82; adb shell wm dismiss-keyguard; adb shell svc power stayon true; adb shell settings put system screen_off_timeout 1800000; sleep 2; dotti 8; unl; shot after-restart; adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
 # notifications of all apps
-adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 180 6 180 500; sleep 1; shot notifications; tap 180 120 0.5; home
+adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 120 6 120 560; sleep 2; shot notifications; see "See you at six" "the notification centre shows notifications of other apps"; home; swipe 330 6 330 500; sleep 1; shot control-centre; see "Wi-Fi" "the control centre opens at the right corner"; press "Edit" 1; shot control-centre-edit; press "Done" 1; home
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
 R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
@@ -81,32 +94,21 @@ open dotticamera; sleep 6; shot camera; C0=$(adb shell ls $S/DCIM/Camera | grep 
 # sharing into DottiOS
 adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Shared-words" -n $P/.Receive > /dev/null; sleep 4; shot shared; home
 # this phone, updates, keyboard, store, weather
-open settings; tap 180 512 2; shot this-phone; swipe 180 700 180 250; shot this-phone2; home
+open settings; press "This phone" 2; shot this-phone; swipe 180 700 180 250; shot this-phone2; home
 open dottistore; sleep 1; shot store; tap 180 144 1; adb shell input text "calculator"; sleep 1; adb shell input keyevent 66; sleep 1; tap 97 208 8; shot store-found; tap 180 320 5; shot store-app; home
 open weather; tap 180 200 1; adb shell input text "Budapest"; sleep 1; adb shell input keyevent 66; sleep 8; shot weather; home
 open music; tap 180 200 4; adb shell input keyevent 3; sleep 4; adb shell dumpsys media_session | grep -A12 $P | grep -q 'state=PLAYING\|state=3\|PlaybackState {state=3'; ok $? "music goes on in the background"; adb shell cmd statusbar expand-notifications; sleep 2; shot music-controls; adb shell cmd statusbar collapse; dotti; open music; tap 180 640 1; home
 adb unroot > /dev/null; sleep 4; adb wait-for-device; adb logcat -d | grep -c 'Fatal signal'; home
 # data has to survive an update
 open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; sleep 2
-adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; swipe 180 600 180 250; open notes; shot notes-after-update
+adb shell input keyevent 3; sleep 2; adb install -r results/DottiOS.apk > /dev/null; ok $? "installs over the old version"; adb shell am start -W -n $P/.Host; sleep 7; unl; open notes; shot notes-after-update
 adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap' | head -3 | tee -a $O/checks.txt
 adb shell dumpsys role 2>/dev/null | grep -A2 HOME | head -4 >> $O/checks.txt
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; sleep 2; adb shell input keyevent 3; sleep 3; shot as-home-screen; open files; shot home-screen-still-works; home; adb shell dumpsys activity activities | grep -m1 -E 'topResumedActivity|mResumedActivity' | grep -q $P; ok $? "works as the home screen"
 adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; sleep 2; adb shell input keyevent 3; sleep 3; shot android-home-again; adb shell am start -n $P/.Host; sleep 3; open calc; shot back-again; home; open music; sleep 1; shot music-still-there
 # ---------- 0.6: the graphics chip, docks, fingerprint, emoji, and coming from 0.5 ----------
-where(){ adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
-import re,sys
-t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
-for n in re.findall(r'<node[^>]*>',t):
-    if re.search(r'(text|content-desc)="[^"]*'+re.escape(sys.argv[1]),n,re.I):
-        a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
-PY
-}
-press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
-see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
-fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 5; swipe 180 600 180 250; sleep 1; }
 adb logcat -d | grep 'glass:' | tee -a $O/checks.txt
-adb shell settings put global dottios_reader 1; fresh; shot glass-home; see "DottiNotes" "the screen can be read"
+fresh; shot glass-home; see "DottiNotes" "the screen can be read"
 # the phone's own fingerprint reader: a finger is saved in Android first
 adb shell locksettings set-pin 1111 >> $O/steps.txt; adb shell am start -a android.settings.FINGERPRINT_ENROLL > /dev/null; sleep 5; adb shell input text 1111; adb shell input keyevent 66; sleep 4; shot finger-enroll
 for w in "I agree" "More" "I agree" "Start" "Next" "Continue"; do XY=$(where "$w"); [ -n "$XY" ] && { adb shell input tap $XY; sleep 2; }; done
@@ -128,11 +130,34 @@ open settings; press "Home screen" 2; press "Off" 1; unpin; shot dock-off; see "
 open settings; press "Home screen" 2; press "2 rows" 1; unpin; shot dock-two-rows; see "DottiClock" "and they come back with the dock"
 open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; tap 83 $((H-272)) 1; shot emoji-page; tap 30 $((H-225)) 1; shot emoji-typed
 adb shell locksettings clear --old 1111 >> $O/steps.txt
-# somebody who comes from 0.5
+# ---------- 0.7 ----------
+adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 6; unpin 2>/dev/null; home
+press_hold(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($1*K)) $(($2*K)) 900; sleep 1.5; }
+press_hold 180 470; shot home-edit; see "Done" "holding an empty place edits the home screen"; press "Done" 1; home
+# the same PIN page as before, then the PIN is taken off so that the rest is quick
+open settings; press "Lock screen" 2; press "PIN" 2; pin 1 2 3 4; press "Remove PIN" 1; home
+# a backup: no PIN in it, the phone's own choices are in it, and it can be put back
+open settings; press "This phone" 2; press "Backups" 2; press "Back up now" 5; shot backup; B=$(adb shell ls $S/DottiOS/Backups | grep zip | tail -1 | tr -d '\r'); adb pull "$S/DottiOS/Backups/$B" /tmp/b.zip > /dev/null; python3 -c "import zipfile; z=zipfile.ZipFile('/tmp/b.zip'); n=z.namelist(); print(n); assert 'phone.txt' in n and 'slot0.dat' in n and z.testzip() is None"; ok $? "a backup is a whole file with the phone's choices in it"
+home; open notes; tap 300 $((H-86)) 2; adb shell input text "Afterbackup"; sleep 2; home; sleep 2; open settings; press "This phone" 2; press "Backups" 2; press "$(echo $B | cut -c9-18)" 2; press "Replace and restart" 9; unl; open notes; shot backup-restored; see "Survives" "notes from the backup are back"; [ -z "$(where Afterbackup)" ]; ok $? "and what was written later is gone"; home
+printf 'broken' > /tmp/bad.zip; adb push /tmp/bad.zip $S/DottiOS/Backups/DottiOS-2026-01-01-0000.zip > /dev/null; open settings; press "This phone" 2; press "Backups" 2; press "2026-01-01" 2; press "Replace and restart" 4; shot backup-broken; home; open notes; see "Survives" "a broken backup changes nothing"; home; adb shell rm $S/DottiOS/Backups/DottiOS-2026-01-01-0000.zip
+# the screen off and on: one lock screen, DottiOS's own
+adb shell input keyevent 223; sleep 2; adb shell input keyevent 224; sleep 3; shot woken; see "Swipe up to open" "after the screen was off there is one lock screen"; unl; see "DottiNotes" "and one swipe opens it"
+# calls, with DottiOS as the phone app for the moment
+OLD=$(adb shell cmd role get-role-holders android.app.role.DIALER | tr -d '\r'); adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $P 0; sleep 2
+"$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-incoming; see "Decline" "an incoming call can be declined"; press "Answer" 4; shot call-active; adb shell dumpsys telecom | grep -q ACTIVE; ok $? "and answered"; adb shell dumpsys power | grep -i 'DottiOS:ear' | tee -a $O/steps.txt | grep -q PROXIMITY; ok $? "the proximity sensor turns the screen off at the ear"
+press "Keypad" 1; shot call-keys; press "Keypad" 1; press "Speaker" 2; adb shell dumpsys power | grep -qi 'DottiOS:ear'; [ $? != 0 ]; ok $? "but not with the speaker on"; if [ -n "$(where Hold)" ]; then press "Hold" 3; shot call-held; see "Go on" "a call can be held"; press "Go on" 2; else say "      this network cannot hold calls, so there is no Hold button"; fi
+press "End call" 4; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
+# the same in Hungarian and German, and the alarm
+for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do open settings; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
+open settings; press "Sprache" 2; press "English" 2; home
+[ -n "$OLD" ] && adb shell cmd role add-role-holder --user 0 android.app.role.DIALER $OLD 0
+# the look: light, dark and frosted glass
+for p in "Wallpaper and colours" "Icons" "Liquid Glass" "Display" "Notifications" "Control centre"; do open settings; press "$p" 2; shot "page-$(echo $p | tr 'A-Z ' 'a-z-')"; home; done
+# somebody who comes from 0.6
 if [ -f /tmp/old.apk ]; then
-  adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.5 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti; fresh; shot old-start
-  open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.5; sleep 2; adb shell input keyevent 3; sleep 3
-  adb install -r results/DottiOS.apk > /dev/null; ok $? "0.6 installs over 0.5"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.6; open notes; shot new-0.6-notes; see "Zebra keeps this" "a note from 0.5 is still there"; fresh; shot new-0.6-navigation
+  adb uninstall $P > /dev/null; adb install /tmp/old.apk > /dev/null; ok $? "0.6 installed again"; adb shell am start -W -n $P/.Host; sleep 7; tap 180 $((H-128)) 2; for i in 1 2 3 4; do tap 180 $((H-52)) 1.5; done; tap 180 $((H-332)) 1.5; tap 180 $((H-44)) 1.5; tap 180 $((H-33)) 1.5; tap 180 $((H-74)) 2; tap 180 $((H-104)) 4; adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2; dotti; fresh; shot old-start
+  open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.6; sleep 2; adb shell input keyevent 3; sleep 3
+  adb install -r results/DottiOS.apk > /dev/null; ok $? "0.7 installs over 0.6"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.7; open notes; shot new-0.7-notes; see "Zebra keeps this" "a note from 0.6 is still there"; fresh; shot new-0.7-navigation
 fi
 adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
 ! grep -E 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in com.ceonandi' $O/logcat.txt; ok $? "no crash"
