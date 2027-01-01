@@ -1,0 +1,400 @@
+01-01 19:20:28.065  7164  7164 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:28.065  7164  7164 I AndroidRuntime: Using default boot image
+01-01 19:20:28.065  7164  7164 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:28.065  7164  7164 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:28.065  7164  7164 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:28.118  7164  7164 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:28.314  7164  7164 D AndroidRuntime: Shutting down VM
+01-01 19:20:30.038  7179  7179 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:30.049  7179  7179 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:30.049  7179  7179 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:30.049  7179  7179 I AndroidRuntime: Using default boot image
+01-01 19:20:30.049  7179  7179 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:30.049  7179  7179 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:30.049  7179  7179 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:30.113  7179  7179 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:30.116   498   608 D InputDispatcher: Waiting to send key to Window{cb67235 u0 com.ceonandi.dottios/com.ceonandi.dottios.Host} because there are unprocessed events that may cause focus to change
+01-01 19:20:30.127  7179  7179 D AndroidRuntime: Shutting down VM
+01-01 19:20:31.586  7192  7192 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:31.587  7192  7192 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:31.587  7192  7192 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:31.587  7192  7192 I AndroidRuntime: Using default boot image
+01-01 19:20:31.587  7192  7192 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:31.587  7192  7192 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:31.587  7192  7192 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:31.640  7192  7192 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:31.642  6544  6579 I DottiOS : app 23
+01-01 19:20:31.642  7192  7192 D AndroidRuntime: Shutting down VM
+01-01 19:20:34.131  7206  7206 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:34.132  7206  7206 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:34.132  7206  7206 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:34.132  7206  7206 I AndroidRuntime: Using default boot image
+01-01 19:20:34.132  7206  7206 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:34.132  7206  7206 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:34.132  7206  7206 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:34.187  7206  7206 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:34.192  7206  7206 D AndroidRuntime: Shutting down VM
+01-01 19:20:34.303   498  1173 I MediaFocusControl: requestAudioFocus() from uid/pid 10167/6544 clientId=android.media.AudioManager@52fcea1com.ceonandi.dottios.Media$$ExternalSyntheticLambda8@7d638c6 callingPack=com.ceonandi.dottios req=1 flags=0x0 sdk=35
+01-01 19:20:34.312   498   801 D MediaSessionService: Media button session is changed to com.ceonandi.dottios/DottiOS (userId=0)
+01-01 19:20:34.346   711   711 I AvrcpMediaPlayerList: Adding wrapped media player: com.ceonandi.dottios at key: 1
+01-01 19:20:34.346   711   711 I AvrcpMediaPlayerList: onMediaKeyEventSessionChanged: token=com.ceonandi.dottios
+01-01 19:20:34.354   711   711 D AvrcpMediaPlayerList: setActivePlayer(): setting player to com.ceonandi.dottios
+01-01 19:20:34.371   711   711 D AvrcpMediaPlayerList: onActiveSessionsChanged: controller: com.ceonandi.dottios
+01-01 19:20:34.372   711   711 D AvrcpMediaPlayerList: Already have a controller for the player: com.ceonandi.dottios, updating instead
+01-01 19:20:34.530   498   498 D NotificationService: 0|com.ceonandi.dottios|8|null|10167: granting content://settings/system/notification_sound
+01-01 19:20:34.530   498   498 D NotificationService: 0|com.ceonandi.dottios|8|null|10167: granting content://settings/system/notification_sound
+01-01 19:20:34.559   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=0, buffered position=0, speed=1.0, updated=253200, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:34.559   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:34.560   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:34.563   730   730 D InterruptionStateProvider: No alerting: filtered notification: 0|com.ceonandi.dottios|8|null|10167
+01-01 19:20:34.563   730   730 D InterruptionStateProvider: No alerting: filtered notification: 0|com.ceonandi.dottios|8|null|10167
+01-01 19:20:34.620   730   730 D MediaResumeListener: Checking for service component for com.ceonandi.dottios
+01-01 19:20:34.802   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=46, buffered position=0, speed=1.0, updated=253443, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:34.802   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:34.802   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:35.049   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=293, buffered position=0, speed=1.0, updated=253690, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:35.050   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:35.050   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:35.291   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=535, buffered position=0, speed=1.0, updated=253932, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:35.292   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:35.292   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:35.533   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=278, buffered position=0, speed=1.0, updated=254173, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:35.533   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:35.533   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:35.774   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=519, buffered position=0, speed=1.0, updated=254414, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:35.775   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:35.775   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:36.036   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=780, buffered position=0, speed=1.0, updated=254677, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:36.036   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:36.037   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:36.291   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=1037, buffered position=0, speed=1.0, updated=254932, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:36.291   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:36.292   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:36.539   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=1285, buffered position=0, speed=1.0, updated=255180, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:36.539   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:36.540   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:36.781   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=1527, buffered position=0, speed=1.0, updated=255422, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:36.782   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:36.782   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:37.024   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=1768, buffered position=0, speed=1.0, updated=255663, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:37.024   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:37.025   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:37.270   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=2012, buffered position=0, speed=1.0, updated=255909, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:37.270   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:37.270   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:37.512   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=2257, buffered position=0, speed=1.0, updated=256152, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:37.513   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:37.514   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:37.763   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=2509, buffered position=0, speed=1.0, updated=256404, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:37.764   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:37.764   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:38.010   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=2756, buffered position=0, speed=1.0, updated=256651, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:38.013   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:38.016   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:38.257   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=3002, buffered position=0, speed=1.0, updated=256897, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:38.257   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:38.259   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:38.504   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=3245, buffered position=0, speed=1.0, updated=257140, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:38.506   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:38.509   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:38.753   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=3497, buffered position=0, speed=1.0, updated=257392, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:38.756   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:38.756   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:38.998   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=3741, buffered position=0, speed=1.0, updated=257636, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:38.998   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:38.998   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:39.221  7241  7241 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:39.235  7241  7241 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:39.235  7241  7241 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:39.235  7241  7241 I AndroidRuntime: Using default boot image
+01-01 19:20:39.235  7241  7241 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:39.235  7241  7241 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:39.246   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=3984, buffered position=0, speed=1.0, updated=257879, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:39.246   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:39.247   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:39.253  7241  7241 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:39.374  7241  7241 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:39.409  7241  7241 D AndroidRuntime: Shutting down VM
+01-01 19:20:39.489   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=4233, buffered position=0, speed=1.0, updated=258128, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:39.490   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:39.490   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:39.732   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=4477, buffered position=0, speed=1.0, updated=258372, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:39.732   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:39.733   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:39.974   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=4720, buffered position=0, speed=1.0, updated=258615, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:39.975   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:39.975   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:40.219   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=4961, buffered position=0, speed=1.0, updated=258856, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:40.221   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:40.222   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:40.471   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=5217, buffered position=0, speed=1.0, updated=259112, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:40.472   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:40.472   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:40.713   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=5459, buffered position=0, speed=1.0, updated=259354, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:40.717   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:40.717   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:40.956   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=5699, buffered position=0, speed=1.0, updated=259594, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:40.957   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:40.957   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:40.977  7256  7256 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:40.996  7256  7256 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:40.996  7256  7256 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:40.996  7256  7256 I AndroidRuntime: Using default boot image
+01-01 19:20:40.997  7256  7256 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:40.997  7256  7256 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:40.997  7256  7256 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:41.068  7256  7256 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:41.196   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=5941, buffered position=0, speed=1.0, updated=259836, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:41.225   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:41.226   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:41.330  7256  7256 D AndroidRuntime: Shutting down VM
+01-01 19:20:41.437   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=6183, buffered position=0, speed=1.0, updated=260078, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:41.437   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:41.438   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:41.679   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=6424, buffered position=0, speed=1.0, updated=260319, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:41.679   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:41.680   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:41.920   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=6665, buffered position=0, speed=1.0, updated=260560, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:41.920   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:41.921   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:42.160   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=6906, buffered position=0, speed=1.0, updated=260801, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:42.161   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:42.161   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:42.401   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=7147, buffered position=0, speed=1.0, updated=261042, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:42.402   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:42.402   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:42.642   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=7387, buffered position=0, speed=1.0, updated=261282, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:42.642   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:42.642   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:42.883   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=7628, buffered position=0, speed=1.0, updated=261523, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:42.883   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:42.884   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:43.124   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=7869, buffered position=0, speed=1.0, updated=261765, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:43.124   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:43.124   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:43.367   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=8110, buffered position=0, speed=1.0, updated=262005, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:43.367   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:43.371   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:43.612   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=8358, buffered position=0, speed=1.0, updated=262253, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:43.612   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:43.612   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:43.853   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=8599, buffered position=0, speed=1.0, updated=262494, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:43.853   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:43.854   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:44.019  7269  7269 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:44.020  7269  7269 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:44.020  7269  7269 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:44.020  7269  7269 I AndroidRuntime: Using default boot image
+01-01 19:20:44.020  7269  7269 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:44.020  7269  7269 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:44.020  7269  7269 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:44.076  7269  7269 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:44.093   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=8839, buffered position=0, speed=1.0, updated=262734, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:44.094   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:44.094   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:44.264  7269  7269 D AndroidRuntime: Shutting down VM
+01-01 19:20:44.335   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=9080, buffered position=0, speed=1.0, updated=262975, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:44.335   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:44.336   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:44.576   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=9321, buffered position=0, speed=1.0, updated=263216, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:44.577   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:44.577   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:44.821   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=9564, buffered position=0, speed=1.0, updated=263459, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:44.822   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:44.822   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:45.061   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=9805, buffered position=0, speed=1.0, updated=263700, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:45.061   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:45.062   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:45.301   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=10047, buffered position=0, speed=1.0, updated=263942, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:45.302   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:45.303   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:45.543   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=10288, buffered position=0, speed=1.0, updated=264183, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:45.543   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:45.543   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:45.784   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=10529, buffered position=0, speed=1.0, updated=264424, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:45.784   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:45.784   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:45.996  7282  7282 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:45.997  7282  7282 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:45.997  7282  7282 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:45.997  7282  7282 I AndroidRuntime: Using default boot image
+01-01 19:20:45.998  7282  7282 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:45.998  7282  7282 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:45.998  7282  7282 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:46.025   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=10771, buffered position=0, speed=1.0, updated=264666, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:46.025   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:46.026   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:46.077  7282  7282 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:46.088  7282  7282 D AndroidRuntime: Shutting down VM
+01-01 19:20:46.266   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=11011, buffered position=0, speed=1.0, updated=264906, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:46.266   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:46.267   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:46.507   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=11252, buffered position=0, speed=1.0, updated=265147, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:46.508   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:46.508   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:46.748   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=11493, buffered position=0, speed=1.0, updated=265388, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:46.749   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:46.749   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:46.989   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=11735, buffered position=0, speed=1.0, updated=265630, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:46.989   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:46.990   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:47.230   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=11976, buffered position=0, speed=1.0, updated=265870, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:47.230   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:47.230   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:47.472   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=12217, buffered position=0, speed=1.0, updated=266112, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:47.473   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:47.473   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:47.557  7295  7295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:47.562  7295  7295 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:47.562  7295  7295 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:47.562  7295  7295 I AndroidRuntime: Using default boot image
+01-01 19:20:47.562  7295  7295 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:47.562  7295  7295 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:47.562  7295  7295 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:47.640  7295  7295 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:47.655  6544  6579 I DottiOS : app 31
+01-01 19:20:47.659  7295  7295 D AndroidRuntime: Shutting down VM
+01-01 19:20:47.719   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=12461, buffered position=0, speed=1.0, updated=266356, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:47.719   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:47.720   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:47.969   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=12715, buffered position=0, speed=1.0, updated=266610, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:47.970   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:47.970   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:48.211   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=12957, buffered position=0, speed=1.0, updated=266852, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:48.212   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:48.212   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:48.468   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=13213, buffered position=0, speed=1.0, updated=267108, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:48.468   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:48.470   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:48.719   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=13465, buffered position=0, speed=1.0, updated=267360, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:48.720   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:48.720   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:48.959   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=13705, buffered position=0, speed=1.0, updated=267600, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:48.959   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:48.960   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:49.201   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=13947, buffered position=0, speed=1.0, updated=267842, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:49.201   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:49.201   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:49.442   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=14188, buffered position=0, speed=1.0, updated=268083, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:49.442   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:49.442   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:49.683   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=14429, buffered position=0, speed=1.0, updated=268324, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:49.683   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:49.683   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:49.924   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=14670, buffered position=0, speed=1.0, updated=268565, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:49.924   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:49.924   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:50.165   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=14910, buffered position=0, speed=1.0, updated=268805, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:50.165   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:50.165   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:50.407   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=15152, buffered position=0, speed=1.0, updated=269047, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:50.407   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:50.407   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:50.648   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=15394, buffered position=0, speed=1.0, updated=269289, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:50.648   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:50.649   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:50.889   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=15634, buffered position=0, speed=1.0, updated=269529, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:50.889   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:50.890   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:51.130   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=15875, buffered position=0, speed=1.0, updated=269770, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:51.130   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:51.130   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:51.371   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=16116, buffered position=0, speed=1.0, updated=270011, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:51.371   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:51.372   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:51.611   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=16357, buffered position=0, speed=1.0, updated=270252, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:51.611   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:51.612   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:51.853   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=16598, buffered position=0, speed=1.0, updated=270493, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:51.853   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:51.853   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:52.094   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=16839, buffered position=0, speed=1.0, updated=270734, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:52.094   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:52.094   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:52.336   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=17080, buffered position=0, speed=1.0, updated=270976, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:52.336   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:52.336   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:52.577   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=17322, buffered position=0, speed=1.0, updated=271217, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:52.577   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:52.577   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:52.818   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=17564, buffered position=0, speed=1.0, updated=271459, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:52.819   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:52.819   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:53.059   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=17805, buffered position=0, speed=1.0, updated=271700, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:53.060   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:53.060   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:53.300   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=18046, buffered position=0, speed=1.0, updated=271941, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:53.300   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:53.301   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:53.540   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=18286, buffered position=0, speed=1.0, updated=272181, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:53.541   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:53.541   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:53.781   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=18527, buffered position=0, speed=1.0, updated=272422, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:53.782   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:53.782   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:54.023   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=18768, buffered position=0, speed=1.0, updated=272663, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:54.023   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:54.023   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:54.264   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=19009, buffered position=0, speed=1.0, updated=272904, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:54.264   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:54.265   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:54.504   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=19250, buffered position=0, speed=1.0, updated=273145, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:54.505   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:54.505   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:54.746   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=19491, buffered position=0, speed=1.0, updated=273386, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:54.746   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:54.746   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:54.987   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=19732, buffered position=0, speed=1.0, updated=273628, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:54.987   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:54.988   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:55.229   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=19974, buffered position=0, speed=1.0, updated=273869, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:55.230   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:55.230   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:55.369  7314  7314 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-01 19:20:55.371  7314  7314 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-01 19:20:55.371  7314  7314 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-01 19:20:55.371  7314  7314 I AndroidRuntime: Using default boot image
+01-01 19:20:55.371  7314  7314 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-01 19:20:55.371  7314  7314 I AndroidRuntime: Leaving lock profiling enabled
+01-01 19:20:55.371  7314  7314 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-01 19:20:55.429  7314  7314 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-01 19:20:55.475   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=20215, buffered position=0, speed=1.0, updated=274110, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:55.475   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:55.476   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:55.681  7314  7314 D AndroidRuntime: Shutting down VM
+01-01 19:20:55.719   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=20465, buffered position=0, speed=1.0, updated=274360, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:55.719   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:55.720   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:55.964   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=20710, buffered position=0, speed=1.0, updated=274605, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:55.965   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:55.965   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:56.206   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=20951, buffered position=0, speed=1.0, updated=274846, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:56.206   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:56.206   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:56.447   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=21193, buffered position=0, speed=1.0, updated=275088, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:56.447   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:56.448   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:56.688   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=21434, buffered position=0, speed=1.0, updated=275329, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:56.688   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:56.689   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:56.928   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=21674, buffered position=0, speed=1.0, updated=275569, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:56.928   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:56.929   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:57.168   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=21914, buffered position=0, speed=1.0, updated=275809, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:57.169   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:57.169   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:57.409   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=22155, buffered position=0, speed=1.0, updated=276050, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:57.409   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:57.410   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:57.650   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=22395, buffered position=0, speed=1.0, updated=276290, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:57.650   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:57.650   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:57.893   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=22636, buffered position=0, speed=1.0, updated=276531, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:57.893   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:57.894   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:58.134   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=22879, buffered position=0, speed=1.0, updated=276774, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:58.134   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:58.134   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios
+01-01 19:20:58.375   711   711 V AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios : PlaybackState {state=3, position=23120, buffered position=0, speed=1.0, updated=277015, actions=822, custom actions=[], active item id=-1, error=null}
+01-01 19:20:58.375   711   711 W AvrcpMediaPlayerWrapper: onPlaybackStateChanged(): com.ceonandi.dottios tried to update with no new data
+01-01 19:20:58.379   711   711 V AvrcpMediaPlayerWrapper: trySendMediaUpdate(): Metadata has been updated for com.ceonandi.dottios

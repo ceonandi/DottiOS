@@ -1,0 +1,15 @@
+x86_64,x86,arm64-v8a,armeabi-v7a,armeabi
+ok    0.6 as a 32-bit app
+ok    0.7 as a 32-bit app, over 0.6
+    primaryCpuAbi=armeabi-v7a
+ok    it really runs as 32-bit
+ok    the home screen is there
+ok    the note from 0.6 is still there
+01-01 19:17:36.801  4320  4424 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:17:55.973  4320  4424 I DottiOS : glass: 904 ms a frame, too slow here
+01-01 19:18:28.087  6021  6059 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:18:38.504  6021  6059 I DottiOS : glass: 634 ms a frame, too slow here
+01-01 19:18:57.821  6544  6579 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 19:19:00.272  6544  6579 I DottiOS : glass: 489 ms a frame, too slow here
+ok    no crash
+ok    still running at the end

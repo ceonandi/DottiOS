@@ -1,0 +1,13 @@
+19:18:56 old
+19:19:12 home
+19:19:20 notes
+19:19:30 files
+19:19:43 pics
+19:19:48 control-centre
+19:19:53 notification-centre
+19:20:03 settings
+19:20:07 icons
+19:20:16 calc
+19:20:25 clock
+19:20:39 music
+19:20:56 camera
