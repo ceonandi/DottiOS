@@ -102,7 +102,7 @@ for n in re.findall(r'<node[^>]*>',t):
         a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); break
 PY
 }
-press(){ XY=$(where "$1"); [ -n "$XY" ] || { swipe 180 600 180 330 400; XY=$(where "$1"); }; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
+press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
 see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
 fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 5; swipe 180 600 180 250; sleep 1; }
 adb logcat -d | grep 'glass:' | tee -a $O/checks.txt

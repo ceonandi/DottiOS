@@ -85,7 +85,7 @@ static u32 clkc(u32 on,u32 bg){ u32 c=sv.clkcol==0?on:sv.clkcol==1?accent_raw():
 /* returns the height used */
 static float lockclock0(int st,u32 on,u32 bg);
 static float lockclock(int st,u32 on,u32 bg){ int ch=sv.x.y.clkh; float dy=sv.x.y.clky; if(st<2&&(ch||sv.x.y.clkg||sv.x.y.clkf)){ u32 c=clkc(on,bg); Date d=civil(lt/86400); char dt[48]; dstr(dt,d,2); if(!sv.x.lkdate) utext(180,82+dy,18,1,on,1,dt); float h=clampf(ckhNow(),40,H/2),y=(sv.x.lkdate?74:104)+dy; bigclock(y,h,c,sv.x.y.clkg); return y+h+22; }
-  static const float D[5]={250,110,224,170,250}; float k=ch?clampf(ch/D[st%5],.4f,st==2?1.5f:1.12f):1,s=S,ox=OX,oy=OY; S=s*k; OX=(ox+180*(1-k))/k; OY=(oy+dy+60*(1-k))/k; float r=lockclock0(st,on,bg); S=s; OX=ox; OY=oy; ckbx=180-164*k; ckbw=328*k; ckby=60+dy+(st==1?36:36)*k; ckbh=(r-94)*k; return 60+(r-60)*k+dy; }
+  static const float D[5]={250,110,224,170,250}; float k=ch?clampf(ch/D[st%5],.4f,st==2?1.5f:1.12f):1,s=S,ox=OX,oy=OY; S=s*k; OX=(ox+180*(1-k))/k; OY=(oy+dy+60*(1-k))/k; float r=lockclock0(st,on,bg); S=s; OX=ox; OY=oy; ckbx=180-154*k; ckbw=304*k; ckby=60+dy+(st==1?36:36)*k; ckbh=(r-94)*k; return 60+(r-60)*k+dy; }
 static float lockclock0(int st,u32 on,u32 bg){
   char b[48]; u32 c=clkc(on,bg); Date d=civil(lt/86400); clockstr(b,lt%86400); int i=0; while(b[i]!=':') i++;
   char dt[48]; dstr(dt,d,2); if(sv.x.lkdate) dt[0]=0;

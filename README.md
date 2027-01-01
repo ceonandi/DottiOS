@@ -10,6 +10,11 @@ The same source runs in three places:
 | Browser (`web/`) | A preview without access to your storage | Works |
 | Samsung Galaxy A13, SM-A135F ([`a13/`](a13/README.md)) | Open-source Android with DottiOS as its home and system app | Never tested on a real phone |
 
+
+## New in 0.6
+
+Liquid Glass drawn by the graphics chip (real refraction, three levels, six sliders), four kinds of dock, a lock screen clock that stretches, fingerprint unlock, Nandi's own Dottimoji in every text, an emoji page with search in three languages, an edge panel and a live bar on the lock screen. What is done and what is not: [PLAN-0.6.md](PLAN-0.6.md).
+
 ## Install the Android app
 
 1. On your phone, open [the newest release](https://github.com/ceonandi/DottiOS/releases/latest) and tap **DottiOS.apk**.
