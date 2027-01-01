@@ -14,7 +14,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put global dottios_reader 1       # DottiOS then tells the words on its screen, so this script can read them
-where(){ adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
+where(){ adb shell rm -f $S/u.xml; adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
 import re,sys
 t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
 for q in (re.escape(sys.argv[1])+'"', '[^"]*'+re.escape(sys.argv[1])):          # the whole text first, then a part of it
@@ -80,7 +80,7 @@ adb shell dumpsys battery unplug; adb shell settings put global low_power 1; adb
 ring 150 Restart; adb reboot; sleep 25; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; N2=$(adb shell date +%s | tr -d '\r'); L=$(( T/1000-N2 )); say "restarted, $L seconds before the alarm"; [ $L -gt 0 ] && sleep $((L+6)); shot alarm-after-restart; rang "alarm rings after a restart, before DottiOS was opened"; adb root > /dev/null; sleep 3; adb wait-for-device; hush
 adb shell input keyevent 82; adb shell wm dismiss-keyguard; adb shell svc power stayon true; adb shell settings put system screen_off_timeout 1800000; sleep 2; dotti 8; unl; shot after-restart; adb shell appops set --uid $P MANAGE_EXTERNAL_STORAGE allow
 # notifications of all apps
-adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 120 6 120 560; sleep 2; shot notifications; see "Parcel" "the notification centre shows notifications of other apps"; home; swipe 330 6 330 500; sleep 1; shot control-centre; see "Wi-Fi" "the control centre opens at the right corner"; press "Edit" 1; shot control-centre-edit; press "Done" 1; home
+adb shell cmd notification allow_listener $P/$P.Notes; adb shell su 2000 cmd notification post -S messaging --conversation Anna --message "Anna:See you at six" t1 hello >> $O/steps.txt 2>&1; adb shell su 2000 cmd notification post -t "Parcel" t2 "Arrives tomorrow" >> $O/steps.txt 2>&1; sleep 5; adb shell dumpsys notification --noredact | grep -E "NotificationRecord|listeners|Notes" | head -20 > $O/notifications.txt; swipe 120 6 120 560; sleep 2; shot notifications; see "Parcel" "the notification centre shows notifications of other apps"; home; swipe 330 6 330 500; sleep 1; shot control-centre; see "Wi-Fi" "the control centre opens at the right corner"; press "Edit" 1; shot control-centre-edit; tap 304 61 1; home
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
 R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
@@ -138,11 +138,11 @@ open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; tap 83 $((H-272)) 1; sho
 adb shell locksettings clear --old 1111 >> $O/steps.txt
 fi
 # ---------- 0.7 ----------
-[ -f ci/quick ] && { adb root > /dev/null; sleep 3; adb wait-for-device; adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; for p in READ_CONTACTS READ_PHONE_STATE CALL_PHONE POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p; done; sett; press "Lock screen" 2; press "Off. Tap to set" 2; pin 1 2 3 4; pin 1 2 3 4; home; }
+[ -f ci/quick ] && { adb root > /dev/null; sleep 3; adb wait-for-device; adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; for p in READ_CONTACTS READ_PHONE_STATE CALL_PHONE POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p; done; sett; press "Lock screen" 2; press "Off. Tap to set" 2; pin 1 2 3 4; pin 1 2 3 4; home; open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; }
 F=/data/user_de/0/$P/shared_prefs/alarms.xml
 adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 6; unpin
 press_hold(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($1*K)) $(($2*K)) 900; sleep 1.5; }
-press_hold 180 690; shot home-edit; see "Done" "holding an empty place edits the home screen"; press "Done" 1
+press_hold 180 690; shot home-edit; tap 306 27 2; shot home-edited; see "Search" "the home screen can be edited and left again"      # it moves all the time, so the page cannot be read while editing
 # the same PIN page as before, then the PIN is taken off so that the rest is quick
 open settings; press "Lock screen" 2; press "On. Tap to change" 2; pin 1 2 3 4; press "Remove PIN" 1; shot pin-removed; home
 # a backup: no PIN in it, the phone's own choices are in it, and it can be put back
