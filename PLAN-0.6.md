@@ -22,10 +22,10 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 | Zárolási óra üvegből | Mindkettő | ✅ |
 | Kapcsolók és csúszkák gombja (érintésre üveg) | Mindkettő | ✅ |
 | Appok alsó sávja üvegből | Mindkettő | ⬜ |
-| Üveg ikoncsomag | Mindkettő | ⬜ |
+| Üveg ikonok (Beállítások > Ikonok) | Mindkettő | 🟡 a DottiOS saját appjainál; az Android-appok képe marad |
 | Ki / Matt / Liquid Glass, 6 csúszka, élő előnézet, Átlátszóság csökkentése | Mindkettő | ✅ |
 | Képidő mérése, lassúnál automatikus minőségcsökkentés | Mindkettő | ✅ a 60 képkocka/mp az A13-on még nincs megmérve |
-| Képernyőképen is üveg látszik | Mindkettő | 🟡 most tömör felület látszik a saját képernyőképen |
+| Képernyőképen is üveg látszik | Mindkettő | ✅ |
 
 ## B. Főképernyő és zárolási képernyő
 
@@ -44,7 +44,7 @@ Megjelenés: 2027. január 20. A 0.5-re épül; a kinézet, a nevek, a fájlok �
 | 5 rossz ujj vagy újraindítás után PIN | Mindkettő | ✅ |
 | Segélyhívás gomb a PIN-lapon | Mindkettő | ✅ a telefon saját tárcsázóját nyitja 112-vel |
 | Az Android saját zárolása helyett a DottiOS-é | Image | ⬜ saját Android-építés kell |
-| Oldalak hozzáadása, törlése, sorrendje, elrejtése | Mindkettő | ⬜ |
+| Oldalak hozzáadása, törlése, sorrendje, elrejtése | Mindkettő | 🟡 a sorrend kész; elrejtés nincs |
 | Több ikon mozgatása egyszerre | Mindkettő | ⬜ |
 | Nagy mappák, widgetcsomagok | Mindkettő | ⬜ |
 | Elrendezés zárolása | Mindkettő | ✅ |
@@ -119,7 +119,7 @@ A Samsung zárt szolgáltatásait (Bixby, Galaxy AI, Samsung Pay, Knox, SmartThi
 | Pontos build-szám a visszaállításhoz | ⬜ a tulajdonostól kell |
 | Frissebb alap | 🟡 találat: a TrebleDroid utolsó hivatalos kiadása Android 16, 2025. június (van arm32_binder64). Nem hivatalos LineageOS 23.2 arm32/binder64 van 2026. júniusi javítással. Egyik sincs A13-on kipróbálva |
 | Saját Android-építés a valódi zároláshoz és állapotsorhoz | ⬜ |
-| Magyar PC-s útmutató, első lépés EFS-mentés | ⬜ |
+| Magyar PC-s útmutató, EFS-mentéssel: `a13/UTMUTATO-HU.md` | ✅ megírva, telefonon senki nem járta végig |
 
 A bootloaderhez, az EFS-hez és a modemhez nem nyúlunk. Az A21s image-e soha nem kerül az A13-ra.
 
@@ -132,4 +132,4 @@ A bootloaderhez, az EFS-hez és a modemhez nem nyúlunk. Az A21s image-e soha ne
 | Ujjlenyomat: jó, rossz, 5 rossz, PIN | ✅ asztali (a szenzor szimulálva) |
 | Ujjlenyomat valódi Android-szenzorral az emulátorban | ⬜ |
 | Fénytörés képponton mérve (29 képpont), olvashatóság: 9,1 világos, 5,1 sötét üvegen | ✅ asztali |
-| 0.5 → 0.6 frissítés adatvesztés nélkül | ⬜ |
+| A valódi 0.5 által írt adat betöltése a 0.6-ba | ✅ asztali |

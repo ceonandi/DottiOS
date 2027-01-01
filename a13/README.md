@@ -1,5 +1,7 @@
 # DottiOS on a Galaxy A13 (SM-A135F)
 
+Magyarul, EFS-mentéssel: [UTMUTATO-HU.md](UTMUTATO-HU.md)
+
 **This image has never run on a real Galaxy A13.** The build checks that the file system is sound, and an emulator checks that Android accepts DottiOS as part of the system. Neither can say anything about touch, Wi-Fi, calls or the camera on the phone.
 
 ## What it is
@@ -37,7 +39,7 @@ There are two files. In DottiOS on your phone, open Settings, This phone, Update
 
 ## Install
 
-1. You need a TWRP recovery made for the SM-A135F and your Android version. TWRP is not part of DottiOS and is not in this repository. The XDA threads for the SM-A135F list unofficial builds; I have not tested any of them.
+1. You need a TWRP recovery made for the SM-A135F and your Android version. TWRP is not part of DottiOS and is not in this repository. TWRP has an [official page for the A13 4G (Exynos)](https://twrp.me/samsung/a13.html); I have not tested it.
 2. In Odin, flash the recovery (and the matching vbmeta) in the AP field, with Auto Reboot off. Then go straight into recovery: Volume up and Power, cable plugged in.
 3. In TWRP: **Backup**, and copy the backup to an SD card or PC.
 4. Wipe, Format Data, type yes. Reboot to recovery.
