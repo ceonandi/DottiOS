@@ -223,7 +223,7 @@ static void home_draw_(void){
   OX=o; if(lf>0){ int q=ion; ion=ion&&lf>.9f; OX=o+(1-lf)*W; library(); OX=o; ion=q; if(lf>.5f) return; } if(lowHome||!ion) return;
   if(sv.x.y.lklay&&In.moved){ if(mn.on&&In.down) mn.on=0; } else if(mn.on&&In.down&&In.moved&&In.own!=O_DRAG&&mn.idx<nrt&&mn.idx>=0&&(now-In.t0)>380){ HI it=rt[mn.idx]; for(int i=mn.idx;i<nrt-1;i++) rt[i]=rt[i+1]; nrt--; startdrag(mn.idx,it); }
   if(sv.x.y.p[0]&&press_<0&&!mn.on&&In.tap&&In.sy>50&&In.sy<gbot()){ static u32 t0; if(now-t0<380){ t0=0; lock_now(); return; } t0=now; }
-  if(press_<0&&!mn.on&&In.down&&!In.moved&&!In.own&&In.sy>50&&In.sy<gbot()+10){ anim=1; if(now-In.t0>480){ edm=1; hal_vib(18); In.own=O_CARD; } }
+  if(press_<0&&!mn.on&&In.down&&!In.moved&&!In.own&&In.sy>50&&In.sy<H-30){ anim=1; if(now-In.t0>480){ edm=1; hal_vib(18); In.own=O_CARD; } }
   if(edm){ if(button(16,10,92,34,"Add",0)){ sheetT=1; return; } if(button(W-108,10,92,34,"Done",1)){ edm=0; return; } if(In.tap&&press_<0&&In.sy>50){ In.tap=0; edm=0; dirty=1; } }
 }
 static void menu_draw(void){                                          /* long-press menu on a home item, or on an app in a list */

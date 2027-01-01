@@ -18,6 +18,7 @@ public final class CallScreen extends Activity {
     static boolean front;
     private boolean keys;
     private PowerManager.WakeLock ear;
+    private int told = -2;
     private final Runnable tick = new Runnable() { public void run() { final Call c = Calls.now(); if (time != null && c != null && c.getState() == Call.STATE_ACTIVE) { final long s = Math.max(0, (System.currentTimeMillis() - c.getDetails().getConnectTimeMillis()) / 1000); time.setText(s < 3600 ? String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60) : String.format(java.util.Locale.ROOT, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)); } App.main.postDelayed(this, 500); } };
 
     @Override protected void onCreate(Bundle b) { super.onCreate(b); it = this; draw(); answer(getIntent()); }
@@ -42,8 +43,9 @@ public final class CallScreen extends Activity {
     private void near() {
         final Call c = Calls.now(); final CallAudioState a = Calls.it == null ? null : Calls.it.getCallAudioState(); final int s = c == null ? -1 : c.getState();
         final boolean want = front && a != null && a.getRoute() == CallAudioState.ROUTE_EARPIECE && (s == Call.STATE_ACTIVE || s == Call.STATE_DIALING || s == Call.STATE_CONNECTING);
+        final int w = a == null ? -1 : a.getRoute() * 100 + (want ? 1 : 0);
+        if (w != told) { told = w; android.util.Log.i("DottiOS", "call: state " + s + ", route " + (a == null ? -1 : a.getRoute()) + " of " + (a == null ? 0 : a.getSupportedRouteMask()) + ", page in front " + front + ", sensor " + getSystemService(PowerManager.class).isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)); }
         if (want == (ear != null)) return;
-        android.util.Log.i("DottiOS", "ear: " + want + ", route " + (a == null ? -1 : a.getRoute()) + " of " + (a == null ? 0 : a.getSupportedRouteMask()) + ", sensor " + getSystemService(PowerManager.class).isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK));
         try {
             if (want) { final PowerManager p = getSystemService(PowerManager.class); if (!p.isWakeLockLevelSupported(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK)) return; ear = p.newWakeLock(PowerManager.PROXIMITY_SCREEN_OFF_WAKE_LOCK, "DottiOS:ear"); ear.setReferenceCounted(false); ear.acquire(4 * 3600000L); }
             else { ear.release(PowerManager.RELEASE_FLAG_WAIT_FOR_NO_PROXIMITY); ear = null; }
