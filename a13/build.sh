@@ -29,6 +29,8 @@ S=$(sudo find $R/bin $R/etc -name 'phh-on-boot.sh' | head -1); [ -n "$S" ]; X=$(
 sudo sh -c "sed -i '/^exit 0\$/d' $S; printf '\n# DottiOS\nsh /system/bin/dottios-home.sh &\n' >> $S"; sudo setfattr -n security.selinux -v "$X" $S; sudo sh -n $S
 sudo find $R/priv-app/DottiOS $R/bin/dottios-home.sh $R/etc/permissions/privapp-permissions-dottios.xml $R/media/bootanimation.zip $S -exec getfattr -n security.selinux {} + -exec ls -ldn {} + 2>&1 | tee out/added-$BITS.txt
 sudo cmp DottiOS.apk $R/priv-app/DottiOS/DottiOS.apk
+# Android's own phone app stays in the image: emergency calls go through it
+sudo find m -iname '*dialer*.apk' | tee -a out/base.txt | grep -q .
 sudo umount m; e2fsck -fy base.img || [ $? -le 1 ]; resize2fs -M base.img; e2fsck -fn base.img
 # the check that would have caught it: what kernel does this Android ask for?
 mkdir -p ap; C=$(debugfs -R 'ls /system/apex' base.img 2>/dev/null | tr ' ' '\n' | grep -m1 tethering); debugfs -R "dump /system/apex/$C ap/t" base.img 2>/dev/null; (cd ap && unzip -qo t && { [ -f original_apex ] && unzip -qo original_apex || true; }); debugfs -R 'dump /bin/netbpfload ap/nb' ap/apex_payload.img 2>/dev/null; strings ap/nb | grep -i 'requires kernel' | tee -a out/base.txt; ! strings ap/nb | grep -q 'requires kernel 5'; rm -rf ap

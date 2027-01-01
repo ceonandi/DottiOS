@@ -6,11 +6,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency: { group: a13, cancel-in-progress: true }
 jobs:
   image:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 170
     env: { GH_TOKEN: '${{ github.token }}' }
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +21,13 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq android-sdk-libsparse-utils attr xz-utils e2fsprogs
           pip install --quiet --break-system-packages pillow || pip install --quiet pillow
       - name: The newest DottiOS app
-        run: gh release download -R ${{ github.repository }} -p DottiOS.apk -O DottiOS.apk --clobber && ls -l DottiOS.apk && gh release view -R ${{ github.repository }} --json tagName -q .tagName | tee app-version.txt | grep -q '^v0\.'
+        # the signed app of the newest build, also while its tests are still running. Nothing is published before those have passed
+        run: |
+          R=$(gh run list -R ${{ github.repository }} -w android.yml -b main -L 1 --json databaseId,number -q '.[0]|(.databaseId|tostring)+" "+(.number|tostring)'); echo "$R" | tee app-run.txt
+          for i in $(seq 1 40); do gh run download ${R% *} -R ${{ github.repository }} -n apk -D apk && break; sleep 20; done
+          mv apk/DottiOS.apk DottiOS.apk; ls -l DottiOS.apk; echo "v$(sed -n 's/.*VER "\([^"]*\)".*/\1/p' src/version.h).${R#* }" | tee app-version.txt | grep -q '^v0\.'
+      - name: The version people have flashed before
+        run: gh release download v0.6.24 -R ${{ github.repository }} -p DottiOS.apk -O old.apk --clobber
       - name: Put DottiOS into open-source Android
         run: bash a13/build.sh 32 2>&1 | tee build.log
         shell: bash -eo pipefail {0}
@@ -32,7 +39,7 @@ jobs:
         timeout-minutes: 20
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 35
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -44,5 +51,8 @@ jobs:
           mkdir -p out; cp build.log app-version.txt out/ 2>/dev/null || true; cd out; git init -q -b a13-results; git config user.name "DottiOS build"; git config user.email "actions@users.noreply.github.com"
           echo "Run ${{ github.run_number }}, result so far: ${{ job.status }}" > README.md; git add -A; git commit -qm "A13 run ${{ github.run_number }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" a13-results
+      - name: Wait until the app has passed its own tests
+        run: |
+          R=$(cut -d' ' -f1 app-run.txt); for i in $(seq 1 150); do S=$(gh run view $R -R ${{ github.repository }} --json status,conclusion -q '.status+" "+.conclusion'); echo "$S"; case "$S" in completed*) break;; esac; sleep 30; done; [ "$S" = "completed success" ]
       - name: Publish as a test version
         run: V=$(sed 's/^v//; s/\.[0-9]*$//' app-version.txt); gh release create "a13-$V.${{ github.run_number }}" DottiOS-$V-A13-system-32bit.img.xz out/sha256.txt out/base.txt --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease --latest=false --title "DottiOS $V for Galaxy A13 SM-A135F (test ${{ github.run_number }})" --notes-file a13/notes.md
