@@ -1,0 +1,117 @@
+ok    sample files copied
+ok    installs
+ok    Allow access opens Android's settings page
+ok    nothing is deleted before the yes
+ok    deleted file is in the bin
+ok    and can be put back
+21
+ok    opens an Android app from Find
+ok    a web search opens in the default browser
+ok    an alarm made in DottiClock reaches Android
+ok    DottiOS is really closed before the alarm
+ok    alarm rings while DottiOS is closed
+ok    alarm rings with the screen off
+ok    and turns the screen on
+ok    and shows the alarm screen
+ok    alarm rings with battery saver and deep sleep on
+restarted, 120 seconds before the alarm
+ok    alarm rings after a restart, before DottiOS was opened
+ok    the notification centre shows notifications of other apps
+ok    the control centre opens at the right corner
+      volume: streamVolume:5 -> streamVolume:13
+ok    the volume slider changes the phone's volume
+ok    without a permission the brightness slider works in DottiOS
+      (no "Brightness in every app" on the screen)
+FAIL  and Android's page for the permission opens
+      brightness: 200 -> 5
+ok    with the permission it sets the phone's brightness
+ok    a text message is sent and stored
+ok    places a call
+ok    takes a photo
+ok    films a video
+ok    music goes on in the background
+ok    installs over the old version
+ok    a new note is still there after the update
+  Native Heap    44266    44256        0       36    45240    71668    26238    41818
+        TOTAL   103363    96168     1020      299   213456    77616    29212    44792
+         Native Heap:    44256                          45240
+        name=android.app.role.HOME
+        fallback_enabled=true
+        holders=com.google.android.apps.nexuslauncher
+ok    works as the home screen
+01-01 17:56:22.323  3594  3727 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 17:56:25.063  3594  3727 I DottiOS : glass: 441 ms a frame, too slow here
+01-01 17:57:53.375  4256  4288 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 17:57:56.075  4256  4288 I DottiOS : glass: 471 ms a frame, too slow here
+01-01 17:58:26.017  4580  4613 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 17:58:29.114  4580  4613 I DottiOS : glass: 570 ms a frame, too slow here
+01-01 18:02:19.359  5788  5816 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 18:02:22.116  5788  5816 I DottiOS : glass: 499 ms a frame, too slow here
+01-01 18:02:52.421  5939  6004 I DottiOS : glass: Android Emulator OpenGL ES Translator (Google SwiftShader)
+01-01 18:02:55.108  5939  6004 I DottiOS : glass: 509 ms a frame, too slow here
+ok    the screen can be read
+      saved fingers: "count":1
+FAIL  starts locked
+FAIL  the emergency call button is on the PIN page
+ok    a wrong PIN does not open
+FAIL  the PIN opens
+FAIL  the lock screen listens to the reader without a button
+FAIL  a wrong finger does not open
+ok    the right finger opens
+FAIL  after five wrong fingers the right one is not enough
+FAIL  but the PIN is
+      (no "Home screen" on the screen)
+      (no "Floating" on the screen)
+FAIL  the floating dock shows its apps
+      (no "Home screen" on the screen)
+      (no "Off" on the screen)
+FAIL  without a dock the apps are on the page
+FAIL  all of them
+      (no "Home screen" on the screen)
+      (no "2 rows" on the screen)
+FAIL  and they come back with the dock
+FAIL  the home screen can be edited and left again
+      (no "Lock screen" on the screen)
+      (no "On. Tap to change" on the screen)
+      (no "Remove PIN" on the screen)
+ok    a backup is a whole file with the phone's choices in it
+ok    notes from the backup are back
+ok    and what was written later is gone
+ok    a broken backup changes nothing
+ok    after the screen was off there is one lock screen
+ok    and one swipe opens it
+ok    an incoming call can be declined
+ok    and answered
+01-01 18:17:18.465 10033 10033 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:17:27.719 10033 10033 I DottiOS : call: state 4
+      this emulator only has a speaker for calls, so the proximity sensor cannot be tried here
+ok    the green pill in DottiOS leads back to the call
+ok    and it can be ended
+01-01 18:17:18.389 10033 10033 I DottiOS : call: added, state 2, can hold false
+01-01 18:17:18.465 10033 10033 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:17:27.719 10033 10033 I DottiOS : call: state 4
+01-01 18:17:58.938 10033 10033 I DottiOS : call: state 10
+01-01 18:17:58.944 10033 10033 I DottiOS : call: state 7
+01-01 18:17:58.945 10033 10033 I DottiOS : call: removed, cause 2
+01-01 18:17:59.201 10033 10033 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:18:00.952 10033 10033 I DottiOS : call: service gone, calls 0
+ok    then the call page is gone
+01-01 18:17:58.944 10033 10033 I DottiOS : call: state 7
+01-01 18:17:58.945 10033 10033 I DottiOS : call: removed, cause 2
+01-01 18:17:59.201 10033 10033 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:18:00.952 10033 10033 I DottiOS : call: service gone, calls 0
+01-01 18:18:08.903 10033 10033 I DottiOS : call: added, state 2, can hold false
+01-01 18:18:08.935 10033 10033 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:18:15.987 10033 10033 I DottiOS : call: state 4
+01-01 18:18:25.391 10033 10033 I DottiOS : call: state 3
+ok    a call can be held
+ok    and taken up again
+ok    the call screen speaks hu
+ok    the alarm speaks hu
+ok    the call screen speaks de
+ok    the alarm speaks de
+ok    0.6 installed again
+ok    0.7 installs over 0.6
+ok    a note from 0.6 is still there
+ok    no crash in the whole run
+ok    still running at the end

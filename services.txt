@@ -1,0 +1,180 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{504203c u0 com.ceonandi.dottios/.Ring c:com.ceonandi.dottios}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    baseDir=/data/app/~~5p61cqda1UiuM8r_YyEyXQ==/com.ceonandi.dottios-qVUAyxGoDpixtmeLYsxrkA==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{a5b9c0c 6198:com.ceonandi.dottios/u0a216}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=DENIED
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10216
+    mAllowStart_noBinding=ALARM_MANAGER_ALARM_CLOCK
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart_new=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{dd63069 u0 com.ceonandi.dottios/.Ring c:com.ceonandi.dottios}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    baseDir=/data/app/~~5p61cqda1UiuM8r_YyEyXQ==/com.ceonandi.dottios-qVUAyxGoDpixtmeLYsxrkA==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{d98c1ec 6320:com.ceonandi.dottios/u0a216}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=DENIED
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10216
+    mAllowStart_noBinding=ALARM_MANAGER_ALARM_CLOCK
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart_new=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{df5eef0 u0 com.ceonandi.dottios/.Ring c:com.ceonandi.dottios}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    baseDir=/data/app/~~5p61cqda1UiuM8r_YyEyXQ==/com.ceonandi.dottios-qVUAyxGoDpixtmeLYsxrkA==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{a15cc66 6523:com.ceonandi.dottios/u0a216}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=DENIED
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10216
+    mAllowStart_noBinding=ALARM_MANAGER_ALARM_CLOCK
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart_new=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{24e9c75 u0 com.ceonandi.dottios/.Ring c:com.ceonandi.dottios}
+    intent={cmp=com.ceonandi.dottios/.Ring}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    baseDir=/data/app/~~5p61cqda1UiuM8r_YyEyXQ==/com.ceonandi.dottios-qVUAyxGoDpixtmeLYsxrkA==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{5bc9d4e 3594:com.ceonandi.dottios/u0a216}
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=DENIED
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=DENIED
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=com.ceonandi.dottios
+    recentCallingUid=10216
+    mAllowStart_noBinding=ALARM_MANAGER_ALARM_CLOCK
+    mAllowStart_inBindService=DENIED
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart_new=ALARM_MANAGER_ALARM_CLOCK
+    getFgsAllowStart=ALARM_MANAGER_ALARM_CLOCK
+    startForegroundCount=1
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{339f55c u0 com.ceonandi.dottios/.Notes c:android}
+    intent={act=android.service.notification.NotificationListenerService cmp=com.ceonandi.dottios/.Notes}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE
+    baseDir=/data/app/~~A6ttP77NNSj7tHRbYwgyMA==/com.ceonandi.dottios-bqlbtDtCu2wFLhZ0y8gz5Q==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{5562dad 11270:com.ceonandi.dottios/u0a216}
+    allowlistManager=true
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=PROC_STATE_PERSISTENT
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=PROC_STATE_PERSISTENT
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=android
+    recentCallingUid=1000
+    mAllowStart_noBinding=DENIED
+    mAllowStart_inBindService=PROC_STATE_PERSISTENT
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=PROC_STATE_PERSISTENT
+    getFgsAllowStart_new=DENIED
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{4c5eb0c u0 com.ceonandi.dottios/.Notes c:android}
+    intent={act=android.service.notification.NotificationListenerService cmp=com.ceonandi.dottios/.Notes}
+    packageName=com.ceonandi.dottios
+    processName=com.ceonandi.dottios
+    targetSdkVersion=35
+    permission=android.permission.BIND_NOTIFICATION_LISTENER_SERVICE
+    baseDir=/data/app/~~A6ttP77NNSj7tHRbYwgyMA==/com.ceonandi.dottios-bqlbtDtCu2wFLhZ0y8gz5Q==/base.apk
+    dataDir=/data/user/0/com.ceonandi.dottios
+    app=ProcessRecord{96958a4 11802:com.ceonandi.dottios/u0a216}
+    allowlistManager=true
+    useNewWiuLogic_forCapabilities()=true
+    useNewWiuLogic_forStart()=true
+    useNewBfslLogic()=true
+    mAllowWiu_noBinding=DENIED
+    mAllowWiu_inBindService=PROC_STATE_PERSISTENT
+    mAllowWiu_byBindings=DENIED
+    getFgsAllowWiu_legacy=PROC_STATE_PERSISTENT
+    getFgsAllowWiu_new=DENIED
+    getFgsAllowWiu_forStart=DENIED
+    getFgsAllowWiu_forCapabilities=DENIED
+    allowUiJobScheduling=false
+    recentCallingPackage=android
+    recentCallingUid=1000
+    mAllowStart_noBinding=DENIED
+    mAllowStart_inBindService=PROC_STATE_PERSISTENT
+    mAllowStart_byBindings=DENIED
+    getFgsAllowStart_legacy=PROC_STATE_PERSISTENT
+    getFgsAllowStart_new=DENIED

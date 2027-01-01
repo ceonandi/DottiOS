@@ -1,0 +1,164 @@
+17:47:12 welcome
+17:47:29 why
+17:47:34 android-page
+17:47:37 media-question
+17:47:48 files-refused
+17:48:11 photos-only
+17:48:22 photos-only-pics
+17:48:39 home
+17:48:50 pics
+17:48:54 albums
+17:48:56 album
+17:48:59 photo
+17:49:13 new-photo
+17:49:22 files
+17:49:32 download
+17:49:33 selected
+17:49:34 asks
+17:49:36 deleted
+17:49:48 files-home
+17:49:50 bin
+17:49:53 restored
+17:50:05 videos
+17:50:11 video-playing
+17:50:13 video-controls
+17:50:28 music
+17:50:38 settings
+17:50:48 library
+17:50:49 library-your-apps
+17:50:55 find-android-app
+17:51:10 opened-chrome
+17:51:26 web-search
+17:51:42 alarm-tab
+17:51:44 alarm-new
+17:52:20 alarm-closed
+17:52:54 alarm-screen-off
+17:56:11 alarm-after-restart
+17:56:34 after-restart
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+posting:
+  Notification(channel=shell_cmd shortcut=null contentView=null vibrate=null sound=null defaults=0 flags=0 color=0x00000000 vis=PRIVATE)
+17:56:43 notifications
+17:56:50 control-centre
+17:56:55 control-centre-edit
+17:57:05 control-centre-volume
+17:57:08 control-centre-brightness
+17:58:41 contacts
+17:58:43 contact
+17:58:55 messages
+17:58:58 message
+17:59:00 message-typing
+17:59:04 message-sent
+17:59:18 phone
+17:59:35 calling
+17:59:52 calendar
+18:00:07 camera
+18:00:15 camera-after
+18:00:24 filming
+18:00:36 shared
+18:00:49 this-phone
+18:00:51 this-phone2
+18:01:01 store
+18:01:12 store-found
+18:01:18 store-app
+18:01:37 weather
+18:01:57 music-controls
+18:03:11 notes-after-update
+18:03:21 as-home-screen
+18:03:28 home-screen-still-works
+18:03:35 android-home-again
+18:03:46 back-again
+18:03:56 music-still-there
+18:04:12 glass-home
+Pin set to '1111'
+18:04:24 finger-enroll
+18:04:55 finger-saved
+18:05:41 pin-new
+18:05:48 pin-set
+18:05:50 pin-home
+18:06:02 locked
+18:06:08 pin-asked
+18:06:17 pin-opened
+18:06:32 finger-waiting
+18:06:35 finger-wrong
+18:06:39 finger-opened
+18:07:03 finger-five
+01-01 18:04:42.187   887   948 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{49954640 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish)/@0x5b63e79 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish opt={t=FROM_STYLE mUserId=0}},{m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{164998206 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling)/@0x37a7be sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling opt={t=FROM_STYLE mUserId=0}}]}
+01-01 18:04:42.188   583   674 I ActivityTaskManager: Displayed com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish for user 0: +117ms
+01-01 18:04:42.191   887   948 V WindowManagerShell: start default transition animation, info = {id=33 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{49954640 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish)/@0x5b63e79 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish opt={t=FROM_STYLE mUserId=0}},{m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{164998206 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling)/@0x37a7be sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling opt={t=FROM_STYLE mUserId=0}}]}
+01-01 18:04:42.216   583   674 V WindowManager: Sent Transition (#33) createdAt=01-01 18:04:42.069 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=14 effectiveUid=1000 displayId=0 isRunning=true baseIntent=Intent { act=android.settings.FINGERPRINT_ENROLL flg=0x10000000 cmp=com.android.settings/.biometrics.fingerprint.FingerprintEnroll } baseActivity=ComponentInfo{com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnroll} topActivity=ComponentInfo{com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnrollFinish} origActivity=null realActivity=ComponentInfo{com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnroll} numActivities=5 lastActiveTime=660824 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{3a7ff43 Task{77af20b #14 type=standard A=1000:com.android.settings}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{3c06503 com.android.settings.biometrics.fingerprint.FingerprintEnrollFinish} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 33 }
+01-01 18:04:42.216   583   674 V WindowManager:         {m=OPEN f=FILLS_TASK leash=Surface(name=ActivityRecord{49954640 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish)/@0x461e314 sb=Rect(0, 0 - 0, 0) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=-1->0 r=-1->0:-1 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollFinish opt={t=FROM_STYLE mUserId=0}},
+01-01 18:04:42.216   583   674 V WindowManager:         {m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{164998206 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling)/@0x3e3a0ee sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffffffff component=com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling opt={t=FROM_STYLE mUserId=0}}
+01-01 18:04:42.255  1107  1107 D VRI[FingerprintEnrollEnrolling]: visibilityChanged oldVisibility=true newVisibility=false
+01-01 18:04:42.350   583  3263 W ActivityTaskManager: Duplicate finish request for r=ActivityRecord{164998206 u0 com.android.settings/.biometrics.fingerprint.FingerprintEnrollEnrolling t14 f}}
+01-01 18:04:42.351  1107  1107 D FingerprintManager: Cancel fingerprint enrollment requested for: 2
+01-01 18:04:42.351   583  1690 D CoreBackPreview: Window{ad80e97 u0 com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnrollEnrolling}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@17f717b, mPriority=0, mIsAnimationCallback=true, mOverrideBehavior=0}
+01-01 18:04:42.352   583  1690 D CoreBackPreview: Window{ad80e97 u0 com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnrollEnrolling}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@7f8fb98, mPriority=-1, mIsAnimationCallback=false, mOverrideBehavior=0}
+01-01 18:04:42.353   583  3263 D CoreBackPreview: Window{ad80e97 u0 com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnrollEnrolling}: Setting back callback null
+01-01 18:04:56.258  1107  1107 D FingerprintEnrollFinish: com.android.settings.SetupFingerprintSuggestionActivity enabled state = true
+01-01 18:04:56.335  1107  1107 D FingerprintEnrollFindSensor: onActivityResult(requestCode=5, resultCode=1)
+01-01 18:04:56.473  1107  1107 D IntroFragment: collectPageStatusFlowIfNeed uiState:FingerprintEnrollIntroUiState@99e0{hasScrolledToBottom:true, enrollable:true}
+01-01 18:04:56.473  1107  1107 D IntroFragment: updateFooterButtons(FingerprintEnrollIntroUiState@99e0{hasScrolledToBottom:true, enrollable:true})
+01-01 18:04:56.474  1107  1107 D FingerprintEnrollmentActivity: get result ActivityResult{resultCode=1, data=null}, isSuw: false, hasEnrolledFingerprint: false
+01-01 18:04:56.864  1107  1107 D VRI[FingerprintEnrollFinish]: visibilityChanged oldVisibility=true newVisibility=false
+01-01 18:04:56.910   583   630 D CoreBackPreview: Window{1f32573 u0 com.android.settings/com.android.settings.biometrics.fingerprint.FingerprintEnrollFindSensor}: Setting back callback null
+01-01 18:04:58.251  6639  6639 W dumpsys : Thread Pool max thread count is 0. Cannot cache binder as linkToDeath cannot be implemented. serviceName: fingerprint
+18:09:03 dock-settings
+18:09:19 dock-floating
+18:10:36 dock-off
+18:11:56 dock-two-rows
+18:12:09 emoji-page
+18:12:11 emoji-typed
+Lock credential cleared
+18:12:38 home-edit
+18:12:41 home-edited
+18:14:09 pin-removed
+18:14:49 backup
+18:16:02 backup-restored
+18:16:50 backup-broken
+18:17:09 woken
+18:17:24 call-incoming
+18:17:32 call-active
+  mCallAudioManager:
+    CallAudioModeStateMachine:
+      Looper (CallAudioModeStateMachine, tid 211) {8960572}
+    mCallAudioRouteAdapter:
+      [ComponentInfo{com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS} supportsExternal? false supportsSelfMg?false]
+      CallAudioWatchdog:
+        Audio sessions Sessions:
+        [[X] PhoneAccount: ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0} Capabilities: CallProvider MultiUser PlaceEmerg SimSub  Audio Routes: BESW Schemes: tel voicemail  Extras: Bundle[{android.telecom.extra.SUPPORTS_VIDEO_CALLING_FALLBACK=true}] GroupId: *** SC Restrictions: [ ]]
+          name: com.google.android.as/com.google.android.apps.miphone.aiai.captions.tulip.audiosource.impl.CIS type: 4 is crashed: false service last time in ms: 7278
+      	[✅]: availableRoutesNeverUpdatedAfterSetSystemAudioState available_routes_never_updated_after_set_system_audio_state
+      	[✅]: cacheCallAudioCallbacks                             cache_call_audio_callbacks
+      	[✅]: callAudioCommunicationDeviceRefactor                call_audio_communication_device_refactor
+      	[❌]: callAudioRoutingPerformanceImprovemenent            call_audio_routing_performance_improvemenent
+      	[❌]: checkDeviceTypeOnRouteChange                        check_device_type_on_route_change
+      	[✅]: clearCommunicationDeviceAfterAudioOpsComplete       clear_communication_device_after_audio_ops_complete
+      	[✅]: earlyUpdateInternalCallAudioState                   early_update_internal_call_audio_state
+      	[✅]: enableCallAudioWatchdog                             enable_call_audio_watchdog
+      	[✅]: ensureAudioModeUpdatesOnForegroundCallChange        ensure_audio_mode_updates_on_foreground_call_change
+      	[✅]: fixAudioFlickerForOutgoingCalls                     fix_audio_flicker_for_outgoing_calls
+      	[✅]: fixUserRequestBaselineRouteVideoCall                fix_user_request_baseline_route_video_call
+18:17:39 call-ear
+18:17:44 call-keys
+18:17:51 call-pill
+18:18:04 call-ended
+18:18:30 call-held
+18:19:35 call-hu
+18:20:12 alarm-hu
+18:21:19 call-de
+18:21:56 alarm-de
+18:23:27 page-wallpaper-and-colours
+18:23:56 page-icons
+18:24:25 page-liquid-glass
+18:24:54 page-display
+18:25:28 page-notifications
+18:25:57 page-control-centre
+18:26:54 old-start
+18:27:00 old-notes
+18:27:05 old-note
+18:27:10 old-0.6
+18:27:40 new-0.7
+18:27:46 new-0.7-notes
+18:28:04 new-0.7-navigation

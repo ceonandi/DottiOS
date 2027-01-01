@@ -1,0 +1,29 @@
+01-01 18:17:18.389 10033 10033 I DottiOS : call: added, state 2, can hold false
+01-01 18:17:18.465 10033 10033 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:17:27.719 10033 10033 I DottiOS : call: state 4
+01-01 18:17:58.938 10033 10033 I DottiOS : call: state 10
+01-01 18:17:58.944 10033 10033 I DottiOS : call: state 7
+01-01 18:17:58.945 10033 10033 I DottiOS : call: removed, cause 2
+01-01 18:17:59.201 10033 10033 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:18:00.952 10033 10033 I DottiOS : call: service gone, calls 0
+01-01 18:18:08.903 10033 10033 I DottiOS : call: added, state 2, can hold false
+01-01 18:18:08.935 10033 10033 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:18:15.987 10033 10033 I DottiOS : call: state 4
+01-01 18:18:25.391 10033 10033 I DottiOS : call: state 3
+01-01 18:18:34.772 10033 10033 I DottiOS : call: state 4
+01-01 18:18:39.931 10033 10033 I DottiOS : call: state 7
+01-01 18:18:39.931 10033 10033 I DottiOS : call: removed, cause 3
+01-01 18:18:40.186 10033 10033 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:18:42.059 10033 10033 I DottiOS : call: service gone, calls 0
+01-01 18:19:29.120 10949 10949 I DottiOS : call: added, state 2, can hold false
+01-01 18:19:29.218 10949 10949 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:19:36.352 10949 10949 I DottiOS : call: state 7
+01-01 18:19:36.352 10949 10949 I DottiOS : call: removed, cause 5
+01-01 18:19:36.548 10949 10949 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:19:38.428 10949 10949 I DottiOS : call: service gone, calls 0
+01-01 18:21:13.586 11472 11472 I DottiOS : call: added, state 2, can hold false
+01-01 18:21:13.615 11472 11472 I DottiOS : call: state 2, route 8 of 8, page in front true, sensor true
+01-01 18:21:20.821 11472 11472 I DottiOS : call: state 7
+01-01 18:21:20.822 11472 11472 I DottiOS : call: removed, cause 5
+01-01 18:21:21.070 11472 11472 I DottiOS : call: state -1, route -1 of 0, page in front false, sensor true
+01-01 18:21:22.902 11472 11472 I DottiOS : call: service gone, calls 0
