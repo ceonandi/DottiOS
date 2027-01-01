@@ -1,5 +1,7 @@
 #!/bin/sh
-# Drives the app in an emulator with taps, like a person, and keeps a screenshot of every step
+# Drives the app in an emulator with taps, like a person, and keeps a screenshot of every step.
+# HALF=1 runs the older tests, HALF=2 the ones of 0.7, each in its own emulator at the same time. Without it everything runs in a row.
+[ "$HALF" = 2 ] && : > ci/quick
 P=com.ceonandi.dottios; S=/sdcard; O=results; BAD=0; N=10; mkdir -p $O
 say(){ echo "$1" | tee -a $O/checks.txt; }
 ok(){ if [ "$1" = 0 ]; then say "ok    $2"; else say "FAIL  $2"; BAD=1; fi; }
@@ -9,7 +11,8 @@ tap(){ adb shell input tap $(($1*K)) $(($2*K)); sleep ${3:-1}; }
 swipe(){ adb shell input swipe $(($1*K)) $(($2*K)) $(($3*K)) $(($4*K)) ${5:-200}; sleep 1.2; }
 shot(){ N=$((N+1)); echo "$(date +%T) $1" >> $O/steps.txt; adb exec-out screencap -p > $O/$N-$1.png; }
 home(){ swipe 180 $((H-6)) 180 400 250; sleep 1; }
-open(){ swipe 180 300 180 520 180; sleep 1; adb shell input text "$1"; sleep 1.5; adb shell input keyevent 66; sleep 2.5; }
+# finds an app by its name and opens it. DottiOS writes "app <number>" to the log when one opens; without that it is tried again
+open(){ for z in 1 2 3; do adb shell log -t DottiTest mark; swipe 180 300 180 520 180; sleep 1; adb shell input text "$1"; sleep 1.5; adb shell input keyevent 66; sleep 2.5; adb logcat -d -s DottiOS:I DottiTest:I | awk '/DottiTest/{n=0} /DottiOS *: app /{n=1} END{exit !n}' && return 0; echo "once more: $1" >> $O/steps.txt; home; done; }
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
 adb shell settings put global hide_error_dialogs 1
@@ -23,10 +26,15 @@ for q in (re.escape(sys.argv[1])+'"', '[^"]*'+re.escape(sys.argv[1])):          
             a=list(map(int,re.findall(r'\d+',re.search(r'bounds="([^"]*)"',n).group(1)))); print((a[0]+a[2])//2,(a[1]+a[3])//2); sys.exit()
 PY
 }
-press(){ XY=$(where "$1"); for j in 1 2 3 4 5; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
+press(){ XY=$(where "$1"); for j in 1 2 3 4 5 6 7 8; do [ -n "$XY" ] && break; swipe 180 600 180 330 400; sleep 1; XY=$(where "$1"); done; [ -n "$XY" ] || { say "      (no \"$1\" on the screen)"; return 1; }; adb shell input tap $XY; sleep ${2:-1.5}; }
 see(){ [ -n "$(where "$1")" ]; ok $? "$2"; }
 fresh(){ adb shell am force-stop $P; adb shell am start -W -n $P/.Host > /dev/null; sleep 10; unl; sleep 1; }      # the emulator draws glass very slowly until DottiOS turns it off by itself
 crashes(){ adb logcat -d | grep -E -A3 'FATAL EXCEPTION|Fatal signal|JNI DETECTED|ANR in ' | grep -E 'com\.ceonandi|android\.dottios|nandi\.dottios|JNI DETECTED|ANR in com\.ceonandi' >> $O/crashes.txt; adb logcat -d | grep 'DottiOS : call:' >> $O/calls.txt; }
+finish(){
+  adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
+  crashes; [ ! -s $O/crashes.txt ]; ok $? "no crash in the whole run"; cat $O/crashes.txt | head -20
+  adb shell pidof $P > /dev/null; ok $? "still running at the end"
+  exit $BAD; }
 unl(){ for w in "Swipe up to open" "Húzd fel" "hochwischen"; do if [ -n "$(where "$w")" ]; then swipe 180 600 180 250; break; fi; done; }
 # the storage is ready some time after the system says it has started
 for i in $(seq 1 60); do adb shell "echo a > $S/Download/.t && rm $S/Download/.t" 2>/dev/null && break; sleep 2; done; sleep 15
@@ -88,6 +96,11 @@ V0=$(vol); cc; swipe 303 395 303 285 500; sleep 1; V1=$(vol); shot control-centr
 swipe 221 285 221 385 500; sleep 1; shot control-centre-brightness; adb shell dumpsys window windows | grep -q 'sbrt='; ok $? "without a permission the brightness slider works in DottiOS"; home
 open settings; press "Display" 2; press "Brightness in every app" 3; hastop com.android.settings "and Android's page for the permission opens"; dotti; home
 adb shell appops set $P WRITE_SETTINGS allow; adb shell settings put system screen_brightness 200; fresh; L0=$(lit); cc; swipe 221 285 221 385 500; sleep 1; L1=$(lit); say "      brightness: $L0 -> $L1"; [ "$L1" -lt "$L0" ]; ok $? "with the permission it sets the phone's brightness"; home; adb shell settings put system screen_brightness 200
+# the other switches of every day
+zen(){ adb shell settings get global zen_mode | tr -d '\r'; }
+adb shell cmd notification allow_dnd $P; cc; press "No disturbance" 2; [ "$(zen)" != 0 ]; ok $? "No disturbance turns Android's own on"; press "No disturbance" 2; [ "$(zen)" = 0 ]; ok $? "and off again"; home
+cc; press "Battery saver" 3; hastop com.android.settings "the battery saver tile opens Android's page for it"; dotti; home
+cc; press "Screenshot" 6; shot screenshot-made; adb shell "ls $S/DCIM/Screenshots $S/Pictures/Screenshots 2>/dev/null" | grep DottiOS.png | tee -a $O/steps.txt | grep -q png; ok $? "a screenshot is a real picture on the phone"; home
 # contacts, messages, calls, calendar
 for p in READ_CONTACTS WRITE_CONTACTS READ_SMS SEND_SMS CALL_PHONE READ_CALL_LOG READ_CALENDAR CAMERA RECORD_AUDIO; do adb shell pm grant $P android.permission.$p || say "FAIL  could not allow $p"; done
 R=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n: 2>/dev/null); ID=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id | tail -1 | sed 's/.*_id=//' | tr -d '\r')
@@ -137,6 +150,8 @@ opened(){ see "DottiNotes" "$1"; } ; shut(){ [ -z "$(where "DottiNotes")" ]; ok 
 lockit; shot locked; shut "starts locked"; swipe 180 700 180 200; see "Emergency call" "the emergency call button is on the PIN page"; shot pin-asked; pin 4 3 2 1; shut "a wrong PIN does not open"; pin 1 2 3 4; shot pin-opened; opened "the PIN opens"
 lockit; see "Touch the fingerprint" "the lock screen listens to the reader without a button"; shot finger-waiting; finger 9; shot finger-wrong; shut "a wrong finger does not open"; finger 1; shot finger-opened; opened "the right finger opens"
 lockit; for i in 1 2 3 4 5; do finger 9; done; shot finger-five; finger 1; shut "after five wrong fingers the right one is not enough"; swipe 180 700 180 200; pin 1 2 3 4; opened "but the PIN is"
+# another app hands something over while DottiOS is locked
+lockit; adb shell am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT "Behind-the-PIN" -n $P/.Receive > /dev/null; sleep 5; shot shared-while-locked; [ -z "$(where "Behind-the-PIN")" ]; ok $? "a shared text does not get around the PIN"; pin 1 2 3 4; see "Behind-the-PIN" "and it is there after the PIN"; home
 adb logcat -d | grep -i 'fingerprint' | tail -20 >> $O/steps.txt; adb logcat -d | grep -c 'FATAL EXCEPTION'
 sleep 32; unpin; open settings; press "Home screen" 2; press "Floating" 1; shot dock-settings; adb shell am force-stop $P; unpin; shot dock-floating; see "DottiClock" "the floating dock shows its apps"
 open settings; press "Home screen" 2; press "Off" 1; unpin; shot dock-off; see "DottiClock" "without a dock the apps are on the page"; see "DottiNotes" "all of them"
@@ -144,6 +159,7 @@ open settings; press "Home screen" 2; press "2 rows" 1; unpin; shot dock-two-row
 open notes; tap 300 $((H-86)) 2; tap 28 $((H-272)) 1.5; tap 83 $((H-272)) 1; shot emoji-page; tap 30 $((H-225)) 1; shot emoji-typed
 adb shell locksettings clear --old 1111 >> $O/steps.txt
 fi
+[ "$HALF" = 1 ] && finish
 # ---------- 0.7 ----------
 [ -f ci/quick ] && { adb root > /dev/null; sleep 3; adb wait-for-device; adb shell cmd role add-role-holder --user 0 android.app.role.HOME $P 0; adb shell cmd role add-role-holder --user 0 android.app.role.HOME com.google.android.apps.nexuslauncher 0; for p in READ_CONTACTS READ_PHONE_STATE CALL_PHONE POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p; done; sett; press "Lock screen" 2; press "Off. Tap to set" 2; pin 1 2 3 4; pin 1 2 3 4; home; open notes; tap 300 $((H-86)) 2; adb shell input text "Survives"; sleep 2; home; }
 F=/data/user_de/0/$P/shared_prefs/alarms.xml
@@ -188,7 +204,4 @@ if [ -f /tmp/old.apk ]; then
   open notes; shot old-notes; tap 300 $((H-86)) 2; adb shell input text "Zebra%skeeps%sthis"; sleep 2; shot old-note; home; sleep 2; shot old-0.6; sleep 2; adb shell input keyevent 3; sleep 3
   adb install -r results/DottiOS.apk > /dev/null; ok $? "0.7 installs over 0.6"; adb shell am start -W -n $P/.Host; sleep 8; fresh; shot new-0.7; open notes; shot new-0.7-notes; see "Zebra keeps this" "a note from 0.6 is still there"; fresh; shot new-0.7-navigation
 fi
-adb logcat -d > $O/logcat-full.txt; grep -E 'DottiOS|dottios|AndroidRuntime|DEBUG   |libc    ' $O/logcat-full.txt | tail -400 > $O/logcat.txt; rm $O/logcat-full.txt
-crashes; [ ! -s $O/crashes.txt ]; ok $? "no crash in the whole run"; cat $O/crashes.txt | head -20
-adb shell pidof $P > /dev/null; ok $? "still running at the end"
-exit $BAD
+finish

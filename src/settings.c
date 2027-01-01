@@ -8,7 +8,7 @@ static void field(float y,const char *ph,char *b,int cap){ rrect(20,y,320,52,18,
 #ifdef PHONEAPP
 static void ns_about(int k);
 #endif
-static int small(float x,float y,int s,int on){ disc(x,y,held(x-22,y-22,44,44)?17:19,on?cAcc:cSoft); if(s<0){ ring(x-1.8f,y-1.8f,6.4f,2.6f,on?cOn:cFg); line(x+3.4f,y+3.4f,x+8,y+8,2.9f,on?cOn:cFg); } else sym(s,x,y,.62f,on?cOn:cFg,on?cOn:cFg,on?cAcc:cSoft); if(tap(x-23,y-23,46,46)){ click(); return 1; } return 0; }
+static int small(float x,float y,int s,int on){ disc(x,y,held(x-22,y-22,44,44)?17:19,on?cAcc:cSoft); if(s<0){ ring(x-1.8f,y-1.8f,6.4f,2.6f,on?cOn:cFg); line(x+3.4f,y+3.4f,x+8,y+8,2.9f,on?cOn:cFg); } else sym(s,x,y,.62f,on?cOn:cFg,on?cOn:cFg,on?cAcc:cSoft); if(s<0||s==Y_FILES||(s==Y_SWAP&&y==62)) a_label(x-20,y-20,40,40,s<0?"Search":s==Y_SWAP?"Sort by":"Save"); if(tap(x-23,y-23,46,46)){ click(); return 1; } return 0; }
 /* a one-line name dialog, a yes/no dialog and a list from the bottom, shared by several apps */
 static struct { int on; char t[40]; const char *ti; void (*cb)(const char*); } dlg;
 static struct { int on; const char *ti,*ok; void (*cb)(void); } ask;
@@ -68,7 +68,7 @@ static int row(float *y,const char *a,const char *b,int tg){ float mw=tg==-2?262
 static int rowi(float *y,int symb,u32 col,const char *a,const char *b){ const char *tb=tr(b); int n=FS>1&&two(tb,13,214)?lines(tb,13,214):1; float h=60+(n-1)*17*FS; rowcard(y,h,held(20,*y-(fab(*y-rjE)<.6f?8:0),320,h)); float yy=*y; chip(51,yy+h/2,15.5f,col); sym(symb,51,yy+h/2,15.5f/29,0xffffff,0xffffff,mix(col,0,.05f)); tfit(80,yy+27,16.5f,0,cFg,0,214,a); if(n>1) flow(tb,80,yy+32,214,13,17,0,cSub,-1,0,0,0,0); else ufit(80,yy+46,13,0,cSub,0,214,tb); chev(318,yy+h/2,5,1,mix(cSub,cCard,.3f)); int t=tap(20,yy,320,h); if(t) click(); *y+=h+8; return t; }
 static void head(float *y,const char *s){ *y+=8; tfit(38,*y+12,13.5f,0,cSub,0,304,s); *y+=22; }
 static void go(int p){ sPg=p; sS[p].y=sS[p].v=0; sAsk=0; }
-static int navB; static int back(void){ int t=tap(8,36,64,52)||(ion&&navB); if(t) navB=0; chev(34,62,8,-1,cFg); if(t) click(); return t; }
+static int navB; static int back(void){ a_label(16,44,40,36,"Back"); int t=tap(8,36,64,52)||(ion&&navB); if(t) navB=0; chev(34,62,8,-1,cFg); if(t) click(); return t; }
 static void acc_cb(void){ theme(); } static void icbg_cb(void){ sv.ic[sApp].on|=4; } static void icfg_cb(void){ sv.ic[sApp].on|=8; } static void clk_cb(void){ sv.clkcol|=0x1000000; }
 static void accentrow(float *y){
   float yy=*y; rrect(20,yy,320,112,20,cCard); int cur=sv.accent; for(int i=0;i<10;i++){ float x=50+(i%5)*65,yc=yy+31+(i/5)*50; u32 c=i==0?(sv.dark?WALL[widx(0)].accd:WALL[widx(0)].acc):ACC8[i-1]; int on=i==0?cur<0:cur==(int)c; disc(x,yc,19,c); if(i==0) text(x,yc+5,12,1,contrast(c,0xffffff)>2.6f?0xffffff:0x141414,1,"Auto"); if(on){ ring(x,yc,22.5f,2.6f,cFg); if(i) check(x,yc,12,contrast(c,0xffffff)>2.2f?0xffffff:0x141414); } if(tap(x-30,yc-25,60,50)){ sv.accent=i==0?-1:(int)c; theme(); changed(); click(); } }

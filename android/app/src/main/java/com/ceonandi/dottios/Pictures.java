@@ -105,4 +105,20 @@ final class Pictures {
         java.util.Arrays.sort(l, (a, b) -> Long.compare(a.lastModified(), b.lastModified()));
         for (int i = 0; i < l.length / 3; i++) l[i].delete();
     }
+
+    /** a screenshot becomes a real picture, next to the ones Android makes */
+    static void shot(int[] p, int w, int h) {
+        for (int i = 0; i < p.length; i++) p[i] |= 0xff000000;
+        final String n = "Screenshot_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(new java.util.Date()) + "_DottiOS.png";
+        final android.content.ContentResolver r = App.it.getContentResolver(); android.net.Uri u = null;
+        final boolean dcim = new File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DCIM), "Screenshots").isDirectory();       // Samsung keeps them there
+        try {
+            final android.content.ContentValues v = new android.content.ContentValues();
+            v.put("_display_name", n); v.put("mime_type", "image/png"); v.put("relative_path", (dcim ? android.os.Environment.DIRECTORY_DCIM : android.os.Environment.DIRECTORY_PICTURES) + "/Screenshots"); v.put("is_pending", 1);
+            u = r.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v); if (u == null) throw new java.io.IOException("no place");
+            final Bitmap b = Bitmap.createBitmap(p, w, h, Bitmap.Config.ARGB_8888);
+            try (java.io.OutputStream o = r.openOutputStream(u)) { if (o == null || !b.compress(Bitmap.CompressFormat.PNG, 100, o)) throw new java.io.IOException("not written"); }
+            v.clear(); v.put("is_pending", 0); r.update(u, v, null, null); Core.tell(28, "1\t" + n);
+        } catch (Exception e) { android.util.Log.w("DottiOS", "screenshot", e); if (u != null) try { r.delete(u, null, null); } catch (Exception ignored) { } Core.tell(28, "0\t"); }
+    }
 }

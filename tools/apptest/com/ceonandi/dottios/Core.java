@@ -8,6 +8,8 @@ final class Core {
   static final int BASE = 1|2|4|8|2048|32768|131072|262144, W = 720, H = 1604; static int t = 0; static final ArrayDeque<Runnable> later = new ArrayDeque<>(); static final List<String> ops = new ArrayList<>(); static byte[] b(String s) { return s.getBytes(StandardCharsets.UTF_8); }
   static final Set<String> cut = new HashSet<>();
   static void op(int op, int a, int c, byte[] s) { String x = new String(s, StandardCharsets.UTF_8); if (op == 280) { seq[a] = x; return; } if (op == 997) { if (cut.add(a + x)) System.out.println("CUT " + a + " " + c + " " + x); return; } if (op != 4 && op != 100) ops.add(op + ":" + a + ":" + c + ":" + x); if (op == 4) later.add(() -> pic(a, c, decodeNow(s, c, W * 1700))); if (op == 3) later.add(() -> { String[] q = x.split("\n"); boolean ok = false; try { Files.copy(Path.of(q[0]), Path.of(q[1])); ok = true; } catch (IOException e) { System.out.println("copy failed " + e); } done(c, ok ? 1 : 0, new File(q[1]).length()); }); }
+  static void picture(int[] p, int w, int h) { try { new File(ROOT + "/Pictures/Screenshots").mkdirs(); BufferedImage i = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB); i.setRGB(0, 0, w, h, p, 0, w); ImageIO.write(i, "png", new File(ROOT + "/Pictures/Screenshots/Screenshot_test_DottiOS.png")); feed(28, b("1\tScreenshot_test_DottiOS.png")); } catch (IOException e) { throw new RuntimeException(e); } }
+  static String ROOT = "/tmp";
   static native void feed(int k, byte[] d); static native byte[] clean(byte[] a); static native byte[] checked(byte[] a, byte[] d); static native void icon(int i, int[] p); static native void wpic(int k, int w, int h, int[] p); static native byte[] nodes();
   static final String[] seq = new String[256]; static final String EMO = System.getenv("EMO");
   static int[] glyph(int code) { int cp = code & 0x3fffffff, k = 1 + (code >> 30 & 1), n = 64 * k; String s = cp >= 0x200000 ? seq[cp - 0x200000] : new String(Character.toChars(cp)); StringBuilder q = new StringBuilder(); s.codePoints().filter(c -> c != 0xfe0f).forEach(c -> q.append(q.length() > 0 ? "-" : "").append(Integer.toHexString(c))); File f = new File(EMO + "/" + q + ".png"); if (!f.exists()) { if (k == 2) return new int[1]; return glyph0(cp >= 0x200000 ? 0x1f534 : cp); }
@@ -27,6 +29,8 @@ final class Core {
   static void page(String s) { feed(1, b(s)); run(300); }
   static void set(String k, int v) { feed(99, b(k + "\t" + v)); run(400); }
   static Set<String> apps() { ops.clear(); feed(98, b("")); String x = ops.get(0); return new TreeSet<>(Arrays.asList(x.substring(x.lastIndexOf(':') + 1).split(","))); }
+  static void digits(int hh) { for (int[] q : new int[][]{{0, 0}, {1, 0}, {2, 0}, {0, 1}}) tap(180 + (q[0] - 1) * 88, Math.max(74, (hh - 530) * .5 + 44) + 58 + 34 + 38 + q[1] * 78); run(900); }
+  static boolean sees(String w) { feed(15, b("2\t1")); run(100); final boolean r = new String(nodes(), StandardCharsets.UTF_8).contains(w); return r; }
   /** what is new in 0.6 */
   static void six() throws Exception {
     set("wall", 2); set("home", 1); pict("s_home"); int hh = H / 2; Set<String> all = apps(); System.out.println(all.size() + " things on the home screens");
@@ -39,7 +43,10 @@ final class Core {
     // fingerprint: a wrong finger, the right one, five wrong ones, then only the PIN
     ops.clear(); set("pin", 1); set("lock", 1); run(500); must(ops.contains("270:1:0:"), "the reader is asked as soon as the screen is locked"); feed(23, b("0")); run(300); pict("s_fp"); feed(23, b("2")); run(300); pict("s_fp2"); must(locked(), "a wrong finger does not open"); feed(23, b("1")); run(900); must(!locked(), "the right finger opens"); pict("s_fpok");
     set("lock", 1); run(400); for (int i = 0; i < 5; i++) { feed(23, b("2")); run(200); } feed(23, b("1")); run(600); must(locked(), "after five wrong fingers the right one is refused too"); drag(180, 700, 180, 200); pict("s_pin");
-    for (int[] q : new int[][]{{0, 0}, {1, 0}, {2, 0}, {0, 1}}) tap(180 + (q[0] - 1) * 88, Math.max(74, (hh - 530) * .5 + 44) + 58 + 34 + 38 + q[1] * 78); run(900); must(!locked(), "the PIN opens"); must(ops.stream().anyMatch(x -> x.startsWith("271")), "the PIN allows fingers again"); set("pin", 0);
+    digits(hh); must(!locked(), "the PIN opens");
+    // another app shares something or dials a number while the PIN is asked: nothing of DottiOS may be seen before the PIN
+    for (String q : new String[]{"22:8", "12:0\tshared words", "22:29"}) { set("lock", 1); run(500); feed(Integer.parseInt(q.substring(0, 2)), b(q.substring(3))); run(1200); pict("s_share" + q.charAt(1) + q.charAt(3)); must(locked() && !sees("DottiFiles") && !sees("shared words") && !sees("DottiPhone"), "the PIN comes before an app that was asked for from outside, " + q.substring(0, 4)); digits(hh); must(!locked(), "and it opens after the PIN"); }
+    must(sees("DottiPhone"), "the app that was asked for is there"); must(ops.stream().anyMatch(x -> x.startsWith("271")), "the PIN allows fingers again"); set("pin", 0);
     set("clkh", 0); set("clkg", 0); set("clk", 0); set("home", 1); open("settings"); set("go", 24); run(500); pict("s_glass"); drag(180, 239, 215, 262); pict("s_glass2"); set("home", 1); set("dark", 1); pict("s_dark"); drag(180, 5, 180, 500); run(400); pict("s_darkqs"); button(5); run(300); set("home", 1); set("dark", 0);
   }
   /** the new screens of 0.7, each in light, dark and with the picture of the day */
@@ -55,6 +62,18 @@ final class Core {
     touch(0, 26, (float) (y0 + 60) * 2); run(700); touch(2, 26, (float) (y0 + 60) * 2); run(300); drag(180, y0 + 200, 180, y0 + 60); pict("e_scroll"); tap(20 + 31.5, y0 + 20); pict("e_fav"); tap(340, y0 + 20); type("sziv"); run(300); pict("e_find"); tap(120, y0 + 21); run(200); type("\u0008\u0008\u0008\u0008tuzolto"); run(300); pict("e_find2"); key('\n'); run(300); pict("e_msg"); tap(340, y0 + 21); tap(290, hh - 294 + 252 + 18); run(300); pict("e_del"); set("home", 1);
     set("emo", 1); run(500); pict("e_wall"); set("wall", 2);
   }
+  /** the middle of what the screen reader calls w, or null */
+  static double[] at(String w) { for (String l : new String(nodes(), StandardCharsets.UTF_8).split("\n")) { String[] q = l.split("\t"); if (q.length > 5 && q[5].contains(w)) return new double[]{(Double.parseDouble(q[0]) + Double.parseDouble(q[2]) / 2) / 2, (Double.parseDouble(q[1]) + Double.parseDouble(q[3]) / 2) / 2}; } return null; }
+  static boolean tapOn(String w) { double[] p = at(w); if (p != null) tap(p[0], p[1]); return p != null; }
+  /** things of every day, all with a finger: recent apps, split screen, a screenshot, the switches of the control centre */
+  static void daily(String R) throws Exception { int hh = H / 2; feed(15, b("2\t1")); run(200); if (locked()) { drag(180, 600, 180, 250); run(600); } set("home", 1); set("dk", 0); set("lang", 0);
+    feed(22, b("4")); run(900); set("home", 1); feed(22, b("8")); run(900);
+    touch(0, 360, (hh - 5) * 2); run(16); for (int i = 1; i <= 10; i++) { touch(1, 360, (float) (hh - 5 - i * 20) * 2); run(16); } run(700); touch(2, 360, (float) (hh - 205) * 2); run(1100); pict("v_recents"); must(at("Close all") != null, "swipe up and hold shows the recent apps");
+    must(at("Split screen") != null, "and so has split screen"); tap(272, 93); run(700); must(tapOn("DottiNotes"), "the other half can be picked"); run(900); pict("v_split"); must(at("Welcome") != null && at("Brave") == null, "two apps share the screen");
+    tapOn("Welcome"); run(600); button(5); run(500); must(at("Welcome") != null && at("20261230") != null, "back closes the note, not the half"); button(5); run(600); must(at("20261230") != null && at("Welcome") == null, "and once more only that half");
+    set("home", 1); long a = count(R, "Screenshot"); set("qs", 1); run(600); ops.clear(); must(tapOn("Screenshot"), "the screenshot button has a name for the screen reader"); run(1500); for (int i = 0; i < 20; i++) run(200); pict("v_shot"); must(count(R, "Screenshot_test_DottiOS.png") == 1, "a screenshot becomes a real picture on the phone"); { BufferedImage q = ImageIO.read(new File(R + "/Pictures/Screenshots/Screenshot_test_DottiOS.png")); must(q.getWidth() == W && q.getHeight() == H, "in full size"); ImageIO.write(q, "png", new File("shots/v_shotfile.png")); }
+    set("qs", 0); set("home", 1); feed(15, b("2\t0")); }
+  static long count(String d, String n) throws IOException { try (java.util.stream.Stream<Path> s = Files.walk(Path.of(d))) { return s.filter(p -> p.getFileName().toString().contains(n)).count(); } }
   /** words drawn over each other: every word's place is asked from the app and compared with all the others */
   static final Set<String> laps = new TreeSet<>();
   static void lap(String where) { ops.clear(); feed(96, b("")); String x = ops.get(ops.size() - 1); x = x.substring(x.indexOf(':', x.indexOf(':', x.indexOf(':') + 1) + 1) + 1); List<String[]> w = new ArrayList<>(); for (String l : x.split("\n")) { String[] q = l.split("\t", 5); if (q.length == 5 && !q[4].isBlank()) w.add(q); }
@@ -81,7 +100,7 @@ final class Core {
     for (int k = 0; k < 3; k++) { home(); if (k == 1) { feed(22, b("7")); run(900); } if (k == 2) set("lock", 1); feed(27, b(k == 1 ? "1\t0" : "3\t65")); run(1300); pict("p_call" + k); ops.clear(); tap(40, 18); must(ops.contains("295:0:0:"), "the call pill opens the call again, place " + k); } feed(27, b("0\t0")); set("home", 1); ops.clear(); tap(40, 18); must(!ops.contains("295:0:0:"), "and it is gone after the call");
     feed(15, b("2\t1")); run(200); String z = new String(nodes(), StandardCharsets.UTF_8); System.out.println(z.lines().limit(12).toList()); must(z.contains("\t1\t"), "screen reader list"); System.out.println(ops.stream().filter(x -> x.startsWith("225")).toList()); }
   public static void main(String[] v) throws Exception {
-    String R = v[0], D = v[1]; boolean again = v.length > 2; int hh = H / 2, YES = hh - 70; new File(D).mkdirs(); surface("x"); start(b(D), b(D), b("Android test"), W, H, BASE | 524288, 7); surface("x");
+    String R = v[0], D = v[1]; ROOT = R; boolean again = v.length > 2; int hh = H / 2, YES = hh - 70; new File(D).mkdirs(); surface("x"); start(b(D), b(D), b("Android test"), W, H, BASE | 524288, 7); surface("x");
     if (again && v[2].equals("old")) { run(2500); caps(BASE | 524288); set("home", 1); must(!locked() || true, "data of 0.5 taken over"); drag(180, 600, 180, 250); run(900); pict("u_home"); open("notes"); pict("u_notes"); feed(97, b("")); System.out.println("0.6 sees: " + ops.get(ops.size() - 1)); System.exit(0); }
     if (!again) { run(3000); for (int q = 0; q < 5; q++) { pict("7h" + q); run(700); } if (Boolean.getBoolean("hello")) System.exit(0); tap(180, hh - 128); run(1200); for (int i = 0; i < 4; i++) { tap(180, hh - 52); run(500); } tap(180, hh - 332); run(1000); tap(180, hh - 44); run(1000); tap(180, hh - 33); run(1000); tap(180, hh - 74); run(1300); pict("a_ask"); tap(180, hh - 104); run(500); must(ops.contains("23:0:0:"), "Allow access opens Android's page"); open("files"); pict("a_no"); home(); open("pics"); pict("a_nopics"); home(); }
     else { run(3000); drag(180, 600, 180, 250); run(900); }
@@ -100,7 +119,8 @@ final class Core {
     tap(318, r1); tap(42 + 69 * 3, hh - 60); run(500); pict("a_more"); home();
     open("paint"); drag(60, 200, 300, 420); tap(310, 67); run(900); home(); open("20261230_000000"); run(900); tap(318, 62); run(1200); pict("a_heart"); home();
     if (Boolean.getBoolean("lap")) { phone(); lapall(); System.exit(0); }
-    phone(); emo(); seven(); if (Boolean.getBoolean("only7")) System.exit(0); six();
+    if (Boolean.getBoolean("daily")) { phone(); daily(R); System.exit(0); }
+    phone(); daily(R); emo(); seven(); if (Boolean.getBoolean("only7")) System.exit(0); six();
     { set("pin", 1); flush(); byte[] a = Files.readAllBytes(Path.of(D + "/slot0.dat")), d = Files.readAllBytes(Path.of(D + "/slot1.dat")), c = clean(a); must(c != null && !Arrays.equals(a, c), "the PIN is taken out of a backup"); byte[] r = checked(c, d); must(r != null && Arrays.equals(r, a), "and the PIN of today is put back on restore"); byte[] z = c.clone(); z[0] ^= 1; must(checked(z, d) == null, "a damaged backup is refused"); must(checked(c, Arrays.copyOf(d, d.length / 2)) == null, "a cut backup is refused"); must(clean(new byte[50]) == null, "an empty one too"); set("pin", 0); }
     must(true, "end"); flush(); System.exit(n > 0 ? 1 : 0);
   }

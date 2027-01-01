@@ -39,7 +39,7 @@ void os_feed(int k,char *d){ dirty=1; const char *p=d;
   else if(k==17){ /* which widgets are on the screens, so Android knows what to draw */ char b[200]={0}; for(int i=0;i<sv.nhome;i++) if(sv.home[i].type==3&&sv.home[i].id>=NWG){ int s=sv.home[i].id-NWG; cati(b,s); cat(b,"\t"); cati(b,xr()->wid[s]); cat(b,"\t"); cati(b,sv.home[i].h); cat(b,"\n"); } h_java(253,(int)(cellh()*2),0,b); }
   else if(k==18){ int v=xnum(d); kbIme=v>0?v/S:280; }
   else if(k==19){ char c[16]; p=cell(p,c,16); int ok=xnum(c),*q=(int*)qbuf; memset(qbuf,0,600); if(ok){ for(int i=0;i<34;i++){ p=cell(p,c,16); q[i]=xnum(c); } int n=slen(p); if(n>80)n=80; memcpy(qbuf+512,p,n); } os_wx(ok); }
-  else if(k==27){ char c[16]; p=cell(p,c,16); callSt=xnum(c); callAt=now-(u32)xnum(p)*1000; } else if(k==23) fp_said(xnum(d)); else if(k==24) torch=xnum(d); else if(k==25){ static int first=1; aSec=xnum(d); if(first&&aSec&&!sv.pinlen&&!setupOn){ unlocked=1; lockA=1; } first=0; } else if(k==26){ if(!setupOn&&unlocked) lock_now(); }
+  else if(k==28){ char c[8]; p=cell(p,c,8); if(xnum(c)) notify(A_GALLERY,tr("Screenshot saved"),p,0); else notify(A_FILES,tr("The screenshot could not be saved"),tr("Delete some files and try again"),0); } else if(k==27){ char c[16]; p=cell(p,c,16); callSt=xnum(c); callAt=now-(u32)xnum(p)*1000; } else if(k==23) fp_said(xnum(d)); else if(k==24) torch=xnum(d); else if(k==25){ static int first=1; aSec=xnum(d); if(first&&aSec&&!sv.pinlen&&!setupOn){ unlocked=1; lockA=1; } first=0; } else if(k==26){ if(!setupOn&&unlocked) lock_now(); }
   else if(k==20){ if(kbSys) blur(); }
   else if(k==21){ char c[12]; p=cell(p,c,12); notify(xnum(c),tr(p),"",0); }
   else if(k==22){ if(app>=0) nextApp=xnum(d); else switch_app(xnum(d)); }

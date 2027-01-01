@@ -18,7 +18,11 @@ final class Web {
         return c;
     }
     static byte[] bytes(String u, int max) throws IOException { final HttpURLConnection c = open(u); try (InputStream i = c.getInputStream()) { return i.readNBytes(max); } finally { c.disconnect(); } }
-    static String text(String u) throws IOException { return new String(bytes(u, 6 << 20), java.nio.charset.StandardCharsets.UTF_8); }
+    /** a second try after a moment: phones change networks all the time */
+    static String text(String u) throws IOException {
+        byte[] b; try { b = bytes(u, 6 << 20); } catch (IOException e) { android.os.SystemClock.sleep(1500); b = bytes(u, 6 << 20); }
+        return new String(b, java.nio.charset.StandardCharsets.UTF_8);
+    }
     interface Step { void at(int percent); }
     static void file(String u, File to, Step s) throws IOException {
         final HttpURLConnection c = open(u); final long n = c.getContentLengthLong(); long at = 0; int last = -1;

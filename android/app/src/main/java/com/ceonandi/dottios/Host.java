@@ -279,6 +279,7 @@ public final class Host extends Activity {
             case 290: Apps.volume(a); break;
             case 291: T.lang(a, b); break;
             case 292: App.run(App.bg, Apps::stats); break;
+            case 298: Log.i("DottiOS", "app " + a); break;                                  // only while a screen reader is on, or the test
             case 295: main.post(() -> { if (!Calls.all.isEmpty()) startActivity(new Intent(this, CallScreen.class)); }); break;
             case 293: main.post(() -> Apps.light(this, a, b != 0)); break;
             case 294: go(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())), true); break;

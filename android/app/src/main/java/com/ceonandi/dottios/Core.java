@@ -117,5 +117,7 @@ final class Core {
 
     /** What DottiOS asks of Android. Called on the DottiOS thread. */
     static void op(int op, int a, int b, byte[] s) { if (op == 280) { Emoji.seq[a & 255] = s(s); return; } if (op == 225) { Ring.set(App.it, s(s)); return; } Host h = Host.it; if (h != null) h.op(op, a, b, s(s)); }
+    /** a screenshot, every pixel of it */
+    static void picture(int[] p, int w, int h) { App.run(App.bg, () -> Pictures.shot(p, w, h)); }
     static int[] decodeNow(byte[] path, int slot, int max) { try { return Pictures.decode(s(path), slot, max); } catch (Throwable e) { return null; } }
 }

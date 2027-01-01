@@ -174,7 +174,7 @@ static int inside(float px,float py,float x,float y,float w,float h){
 }
 static int tap(float x,float y,float w,float h){
 #ifdef PHONEAPP
-  if(a11y&&ion&&RECORD&&natp<260&&ALPHA>.5f){ float X=(x+OX)*S,Y=(y+OY)*S,X2=fmn(X+w*S,CX1),Y2=fmn(Y+h*S,CY1); X=fmx(X,CX0); Y=fmx(Y,CY0); if(X2-X>8&&Y2-Y>8){ atp[natp].x=X; atp[natp].y=Y; atp[natp].w=X2-X; atp[natp++].h=Y2-Y; } }
+  if(a11y&&(ion&&RECORD||aPane)&&natp<260&&ALPHA>.5f){ float X=(x+OX)*S,Y=(y+OY)*S,X2=fmn(X+w*S,CX1),Y2=fmn(Y+h*S,CY1); X=fmx(X,CX0); Y=fmx(Y,CY0); if(X2-X>8&&Y2-Y>8){ atp[natp].x=X; atp[natp].y=Y+(aPane?aPaneY:0); atp[natp].w=X2-X; atp[natp++].h=Y2-Y; } }
 #endif
 
   if(!ion||!In.tap||!inside(In.sx,In.sy,x,y,w,h)) return 0;
@@ -215,7 +215,7 @@ static void pane_x(float x,float y,float w,float h,float r,u32 fg,u32 solid){ if
 static void knob(float x,float y,float r,u32 c,int live){ if(!live||!glass(x-r*1.5f,y-r*1.1f,r*3,r*2.2f,r*1.1f,0,c)) disc(x,y,r,c); }
 static void spring(float *v,float *vel,float t,float k,float c){ if(AK>20){ *v=t; *vel=0; return; } float h=fdt/3; for(int i=0;i<3;i++){ *vel+=((t-*v)*k-*vel*c)*h; *v+=*vel*h; } if(fab(t-*v)<.002f&&fab(*vel)<.02f){ *v=t; *vel=0; } else anim=1; }
 /* switches, knobs and tabs glide to their new place. They are told apart by where they are */
-static int glApp; static float glide(float x,float y,int kind,float t){ static struct { int k; u32 at; float v,vel; } g[48]; if(!RECORD) return t; int key=((int)((x+OX)*2)*4099+(int)((y+OY)*2)*3+kind*131)*(glApp+3)|1,o=0; for(int i=0;i<48;i++){ if(g[i].k==key){ if(now-g[i].at>400){ g[i].v=t; g[i].vel=0; } g[i].at=now; spring(&g[i].v,&g[i].vel,t,420,34); return g[i].v; } if(g[i].at<g[o].at) o=i; } g[o].k=key; g[o].at=now; g[o].v=t; g[o].vel=0; return t; }
+static int glApp; static float glide(float x,float y,int kind,float t){ static struct { int k; u32 at; float v,vel; } g[48]; if(!RECORD) return t; int key=(int)((((u32)(int)((x+OX)*2)*4099u+(u32)(int)((y+OY)*2)*3u+(u32)kind*131u)*(u32)(glApp+3))|1u),o=0; for(int i=0;i<48;i++){ if(g[i].k==key){ if(now-g[i].at>400){ g[i].v=t; g[i].vel=0; } g[i].at=now; spring(&g[i].v,&g[i].vel,t,420,34); return g[i].v; } if(g[i].at<g[o].at) o=i; } g[o].k=key; g[o].at=now; g[o].v=t; g[o].vel=0; return t; }
 static int button(float x,float y,float w,float h,const char *s,int main){
   int p=held(x,y,w,h); u32 c=main?cAcc:cSoft; if(p) c=mix(c,main?0:cFg,.15f);
   rrect(x,y,w,h,h/2,c); tfit(x+w/2,y+h/2+5.5f,16,1,main?cOn:cFg,1,w-20,s);
@@ -236,7 +236,7 @@ static float slider(float y,float v,int id){ static int own; { int lv=ion&&In.ow
   if(tap(24,y-6,312,58)){ click(); return clampf((In.x-OX-42)/276,0,1); } if(ion&&In.own==O_SLIDER&&own==id) return clampf((In.x-OX-42)/276,0,1); return -1; }
 static void check(float x,float y,float r,u32 c){ line(x-r*.5f,y,x-r*.12f,y+r*.38f,r*.26f,c); line(x-r*.12f,y+r*.38f,x+r*.52f,y-r*.38f,r*.26f,c); }
 static void cross(float x,float y,float r,float th,u32 c){ line(x-r,y-r,x+r,y+r,th,c); line(x-r,y+r,x+r,y-r,th,c); }
-static void plus(float x,float y,float r,float th,u32 c){ line(x-r,y,x+r,y,th,c); line(x,y-r,x,y+r,th,c); }
+static void plus(float x,float y,float r,float th,u32 c){ if(r>=6) a_label(x-9,y-9,18,18,"Add"); line(x-r,y,x+r,y,th,c); line(x,y-r,x,y+r,th,c); }
 static void chev(float x,float y,float r,int dir,u32 c){ line(x-dir*r*.4f,y-r,x+dir*r*.6f,y,2.3f,c); line(x+dir*r*.6f,y,x-dir*r*.4f,y+r,2.3f,c); }
 
 /* ---------- editable text ---------- */

@@ -54,14 +54,16 @@ jobs:
   try:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { api: 34, target: google_apis, script: ci/emulator.sh, out: test-results }
-          - { api: 36, target: google_apis, script: ci/emulator.sh, out: test-results-36 }
-          - { api: 30, target: google_apis, script: ci/emulator32.sh, out: test-results-32 }
+          - { api: 34, half: 1, target: google_apis, script: ci/emulator.sh, out: test-results-34a }
+          - { api: 34, half: 2, target: google_apis, script: ci/emulator.sh, out: test-results-34b }
+          - { api: 36, half: 1, target: google_apis, script: ci/emulator.sh, out: test-results-36a }
+          - { api: 36, half: 2, target: google_apis, script: ci/emulator.sh, out: test-results-36b }
+          - { api: 30, half: 0, target: google_apis, script: ci/emulator32.sh, out: test-results-32 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -79,8 +81,8 @@ jobs:
           sh ci/samples.sh
           curl -fsSL -o /tmp/old.apk https://github.com/ceonandi/DottiOS/releases/download/v0.6.24/DottiOS.apk || true
       - name: Try the app in an emulator
-        timeout-minutes: 60
-        env: { API: '${{ matrix.api }}' }
+        timeout-minutes: 75
+        env: { API: '${{ matrix.api }}', HALF: '${{ matrix.half }}' }
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

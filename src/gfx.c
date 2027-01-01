@@ -353,18 +353,21 @@ static float gchar(float x,float y,float z,int f,u32 c,int cp){
 }
 /* al: 0 left, 1 centre, 2 right. y is the baseline. utext draws a person's own words, text translates. */
 #ifdef PHONEAPP
-static int a11y; static struct { float x,y,w,h; short s; } atx[400]; static int natx; static char abuf[24000]; static int nabuf; static struct { float x,y,w,h; } atp[260]; static int natp;
-static void a_word(float x,float y,float w,float z,const char *s){ int n=0; while(s[n]) n++; if(!n||natx>=400||nabuf+n+1>=(int)sizeof abuf) return; float X=(x+OX)*S,Y=(y-z+OY)*S,X2=X+w*S,Y2=Y+z*1.3f*S; if(X2<=CX0||X>=CX1||Y2<=CY0||Y>=CY1) return; atx[natx].x=X; atx[natx].y=Y; atx[natx].w=X2-X; atx[natx].h=Y2-Y; atx[natx++].s=(short)nabuf; memcpy(abuf+nabuf,s,n+1); nabuf+=n+1; }
+static int a11y,aPane; static float aPaneY;      /* aPane: a half of split screen is being drawn, aPaneY pixels further down */
+static struct { float x,y,w,h; short s; } atx[400]; static int natx; static char abuf[24000]; static int nabuf; static struct { float x,y,w,h; } atp[260]; static int natp;
+/* a page now covers everything drawn before it: the screen reader forgets that */
+static void a_cover(float much){ if(much>.9f) natx=natp=nabuf=0; }
+static void a_word(float x,float y,float w,float z,const char *s){ int n=0; while(s[n]) n++; if(!n||natx>=400||nabuf+n+1>=(int)sizeof abuf) return; float X=(x+OX)*S,Y=(y-z+OY)*S,X2=X+w*S,Y2=Y+z*1.3f*S; if(X2<=CX0||X>=CX1||Y2<=CY0||Y>=CY1) return; atx[natx].x=X; atx[natx].y=Y+(aPane?aPaneY:0); atx[natx].w=X2-X; atx[natx].h=Y2-Y; atx[natx++].s=(short)nabuf; memcpy(abuf+nabuf,s,n+1); nabuf+=n+1; }
 #endif
 /* a picture without words: its name for a screen reader */
 static void say_(float x,float y,float w,float h,const char *s){
 #ifdef PHONEAPP
-  if(a11y&&RECORD&&T==recT&&ALPHA>.5f) a_word(x,y+h*.8f,w,h*.6f,s);
+  if(a11y&&(RECORD&&T==recT||aPane)&&ALPHA>.5f) a_word(x,y+h*.8f,w,h*.6f,s);
 #endif
 }
 static float utext(float x,float y,float z,int f,u32 c,int al,const char *s){
 #ifdef PHONEAPP
-  if(a11y&&RECORD&&T==recT&&ALPHA>.5f){ float w=utextw(z,f,s); a_word(al==0?x:al==1?x-w*.5f:x-w,y,w,z,s); }
+  if(a11y&&(RECORD&&T==recT||aPane)&&ALPHA>.5f){ float w=utextw(z,f,s); a_word(al==0?x:al==1?x-w*.5f:x-w,y,w,z,s); }
 #endif
   if(al) x-=utextw(z,f,s)*(al==1?.5f:1);
   z=fz(z); while(*s) x+=gchar(x,y,z,f,c,gcp(&s));
@@ -382,6 +385,8 @@ static float ufit(float x,float y,float z,int f,u32 c,int al,float maxw,const ch
 void h_java(int op,int a,int b,const char *s); static int LANG;
 #endif
 static void soft_edge(float k){ float a=ALPHA,x=CX0/S-OX,y=CY0/S-OY,w=(CX1-CX0)/S; for(int i=0;i<12;i++){ float q=1-i/12.f; ALPHA=a*k*q*q*(3-2*q); rect(x,y+i*1.5f,w,1.5f,edgeF.bg); } ALPHA=a; }
+/* a button that is only a sign gets a name for the screen reader. Called before its tap() */
+static void a_label(float x,float y,float w,float h,const char *name){ if(a11y&&(RECORD&&T==recT||aPane)&&ALPHA>.5f) a_word(x+w*.3f,y+h*.6f,w*.4f,h*.2f,tr(name)); }
 static float tfit(float x,float y,float z,int f,u32 c,int al,float maxw,const char *s){
 #ifdef DTEST
   if(RECORD&&utextw(z,f,tr(s))*(FS>1&&z<=20?.8f/FS:.8f)>maxw+.5f) h_java(997,LANG,(int)maxw,tr(s));         /* the test lists every text that had to be cut */
