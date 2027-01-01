@@ -30,6 +30,7 @@ final class Core {
   static void six() throws Exception {
     set("wall", 2); set("home", 1); pict("s_home"); int hh = H / 2; Set<String> all = apps(); System.out.println(all.size() + " things on the home screens");
     for (int m : new int[]{1, 3, 2, 0, 2, 3, 1, 0}) { set("dk", m); run(300); pict("s_dock" + m); Set<String> x = apps(); Set<String> y = new TreeSet<>(all); y.removeAll(x); must(y.isEmpty(), "dock mode " + m + " keeps every app " + y); }
+    Set<String> b4 = apps(); set("swap", 1); must(apps().equals(b4), "moving a page keeps everything"); pict("s_swap"); set("swap", 1); set("gico", 1); pict("s_gico"); set("shot", 1); open("pics"); run(1500); pict("s_shot"); set("home", 1); set("gico", 0);
     set("dk", 3); set("page", 2); run(900); pict("s_float2"); set("page", 0); set("dk", 0);
     set("clk", 1); for (int l = 0; l < 3; l++) { set("lang", l); for (int s : new int[]{40, 200, 402}) { set("clkh", s); set("clkg", s == 402 ? 1 : 0); set("lock", 1); run(600); pict("s_ck" + l + "_" + s); touch(0, 360, 1300); run(16); touch(1, 360, 700); run(16); touch(2, 360, 300); run(900); } } set("lang", 0);
     set("clkh", 230); set("lock", 1); run(500); touch(0, 360, 400); run(700); touch(2, 360, 400); run(500); pict("s_ckedit"); tap(286, hh - 278); run(500);

@@ -86,7 +86,8 @@ static const u32 AHI[NAPP]={0xff6b4a,0x5a2a00,0xffd23f,0xffd23f,0xe5472d,0xe5472
 static const char *PKN[NPACK]={"Dotti","Mono","Paper","Accent","Pastel","Glow"};
 typedef struct { int shape,sym; u32 bg,fg,hi; } Look;
 static Look look(int id);
-static void icon_draw(Look k,float x,float y,float r){
+static int glassico; static void icon_draw(Look k,float x,float y,float r){
+  if(glassico&&sv.x.y.gico&&r>12&&k.sym!=Y_CAL){ float q=k.shape==0?r:k.shape==1?r*.62f:r*.8f; if(glass(x-r,y-r,r*2,r*2,q,cFg,cCard)){ sym(k.sym,x,y,r/29,cFg,mix(cFg,k.bg,.55f),cCard); return; } }
   float rk0=RK; RK=1;
   shape(k.shape,x,y,r,k.bg);
   if(k.sym==Y_CAL&&k.hi!=k.fg&&k.shape==0){ Clip c=clip(x-r,y-r,r*2,r*.72f); disc(x,y,r,k.hi); unclip(c); }

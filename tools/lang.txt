@@ -1150,3 +1150,8 @@ Lock the layout|Elrendezés zárolása|Anordnung sperren
 Icons cannot be moved by accident|Az ikonok véletlenül nem mozdulnak el|Symbole lassen sich nicht versehentlich verschieben
 Double tap to lock|Dupla koppintásra zárol|Doppeltippen zum Sperren
 On an empty spot of the home screen|A főképernyő üres helyén|Auf einer freien Stelle des Startbildschirms
+Glass icons|Üveg ikonok|Glas-Symbole
+On the home screen, for DottiOS's own apps|A főképernyőn, a DottiOS saját appjainál|Auf dem Startbildschirm, für eigene DottiOS-Apps
+Order of the pages|Oldalak sorrendje|Reihenfolge der Seiten
+Move left|Balra|Nach links
+Move right|Jobbra|Nach rechts

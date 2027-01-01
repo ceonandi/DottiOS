@@ -405,11 +405,12 @@ static int tilex(int i){ return recT->w*i/TCX; } static int tiley(int i){ return
 #define GCX 40
 #define GCY 90
 static u8 gnA[GCX*GCY],glA[GCX*GCY];                                  /* highest layer so far in each small square: of drawings, and of glass */
-static void levels(void){ nlv=1; if(!glassOn||recFull) return; int any=0; for(int i=0;i<ncmd;i++) any|=cmds[i].k==C_GLASS; if(!any){ memset(lvOf,0,ncmd); return; } memset(gnA,0,sizeof gnA); memset(glA,0,sizeof glA); float qx=(float)GCX/recT->w,qy=(float)GCY/recT->h;
+static void levels(void){ nlv=1; if(!glassOn||recFull) return; static int gi[128]; int gn=0; int any=0; for(int i=0;i<ncmd;i++) any|=cmds[i].k==C_GLASS; if(!any){ memset(lvOf,0,ncmd); return; } memset(gnA,0,sizeof gnA); memset(glA,0,sizeof glA); float qx=(float)GCX/recT->w,qy=(float)GCY/recT->h;
   for(int i=0;i<ncmd;i++){ Cmd *m=cmds+i; float x0=m->x0,y0=m->y0,x1=m->x1,y1=m->y1; int gl=m->k==C_GLASS; if(gl){ x0=fmx(x0,(m->a[0]+m->ox)*m->S); y0=fmx(y0,(m->a[1]+m->oy)*m->S); x1=fmn(x1,(m->a[0]+m->a[2]+m->ox)*m->S); y1=fmn(y1,(m->a[1]+m->a[3]+m->oy)*m->S); }
     int a=(int)(x0*qx),b=(int)(y0*qy),c=(int)((x1-1)*qx),d=(int)((y1-1)*qy),l=0; if(a<0)a=0; if(b<0)b=0; if(c>GCX-1)c=GCX-1; if(d>GCY-1)d=GCY-1;
     if(!gl&&a==0&&b==0&&c==GCX-1&&d==GCY-1&&nlv==1){ lvOf[i]=0; continue; }
     for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ int q=y*GCX+x,u=gl?fmx(gnA[q]+1,glA[q]):gnA[q]>glA[q]?gnA[q]:glA[q]; if(u>l) l=u; }
+    if(gl){ for(int k=0;k<gn;k++){ Cmd *q=cmds+gi[k]; float ox=fmn(x1,(q->a[0]+q->a[2]+q->ox)*q->S)-fmx(x0,(q->a[0]+q->ox)*q->S),oy=fmn(y1,(q->a[1]+q->a[3]+q->oy)*q->S)-fmx(y0,(q->a[1]+q->oy)*q->S); if(ox>8&&oy>8&&lvOf[gi[k]]+1>l) l=lvOf[gi[k]]+1; } if(gn<128) gi[gn++]=i; }        /* glass lying on glass, not beside it */
     if(gl&&l>=GLAY){ m->k=C_RECT; gl=0; l=GLAY-1; } lvOf[i]=(u8)l; if(l>=nlv) nlv=l+1; for(int y=b;y<=d;y++) for(int x=a;x<=c;x++){ u8 *q=(gl?glA:gnA)+y*GCX+x; if(l>*q) *q=(u8)l; } } }
 #ifdef PHONEAPP
 /* paints one area of the layers above the first */

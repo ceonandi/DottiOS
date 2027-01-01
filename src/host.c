@@ -65,9 +65,8 @@ static ANativeWindow *win; static int wasV=-1;
 #define GSURFACE(w) (ANativeWindow_setBuffersGeometry(w,gw_,gh_,1),eglCreateWindowSurface(eD,eF,w,0))
 #define GSWAP eglSwapBuffers(eD,eS)
 #endif
-static int gw_,gh_;
+static int gw_,gh_; static GFrame gfr;
 #include "glass.c"
-static GFrame gfr;
 J(void,tilt,jfloat x,jfloat y){ tiltx=x; tilty=y; if(glUp&&win&&gfr.n>1) gl_draw(&gfr,wasV>0?wasV:0,1); }
 #ifdef GTEST
 __attribute__((visibility("default"))) void gl_shot(void){ if(glUp) gl_draw(&gfr,wasV>0?wasV:0,1); }

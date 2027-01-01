@@ -28,6 +28,7 @@ static u32 cpu[NAPP]; static float batt; static int battCh; static void switch_a
 static u32 miniEdge;
 /* the real home or lock screen, drawn small. k: scale */
 static int ckE; void ck_open(void);
+static int npages(void); static int pgcount(int p); static void pgswap(int a,int b);
 static void mini(float x,float y,float k,int lock){
   float s=S,ox=OX,oy=OY; int o=ion; ion=0; Clip c=clip(x,y,W*k,H*k); S=s*k; OX=(ox+x)/k; OY=(oy+y)/k;
   wall_any(lock,W,H); if(lock){ lock_face(1); } else { lowHome=1; home_draw(); lowHome=0; } text(24,24,14.5f,1,won(lock),0,"");
@@ -305,6 +306,7 @@ static void app_set(void){
       if(NAPPS>8){ int any=0; float x=24; head(&y,"Your pictures"); for(int i=1;i<FN&&any<8;i++) if(dk.nd[i].type==2&&!dk.nd[i].src&&dk.nd[i].parent==D_PICS&&dk.nd[i].name[0]!='.'&&fkind(i)==K_PIC){ Surf *s=thumb(i); if(s) cover(s,x,y,70,70,16); else rrect(x,y,70,70,16,cCard); if(tap(x,y,70,70)){ char *n=sWhich?sv.picL:sv.picH; memcpy(n,dk.nd[i].name,40); if(sWhich) sv.wallL=-1; else sv.wallH=-1; wallDirty=1; theme(); changed(); click(); } x+=80.6f; any++; if(any%4==0){ x=24; y+=80; } } if(!any){ tfit(24,y+16,14,0,cSub,0,312,"Your photos and drawings appear here."); y+=30; } else if(any%4) y+=80; y+=8; } resetbtn(&y,p);
     } else if(p==P_ICONS){
       rrect(20,y,320,208,30,cCard); for(int i=0;i<8;i++){ int a=i; icon(a,62+(i&3)*78.6f,y+52+(i>>2)*96,28); ufit(62+(i&3)*78.6f,y+98+(i>>2)*96,12,0,cFg,1,74,aname(a)); } y+=222;
+      if(glassCan()&&sv.x.y.gl<2){ if(row(&y,"Glass icons","On the home screen, for DottiOS's own apps",sv.x.y.gico)){ sv.x.y.gico=!sv.x.y.gico; changed(); } y+=4; }
       head(&y,"Icon pack"); for(int i=0;i<NPACK;i++){ float x=24+(i%3)*106,yy=y+(i/3)*92; int on=sv.pack==i; rrect(x,yy,100,84,20,on?mix(cCard,cAcc,.22f):cCard); if(on) ring(x+86,yy+14,3,6,cAcc); for(int q=0;q<3;q++){ static const u8 A[3]={A_NOTES,A_SNAKE,A_BEATS}; Look l=packlook(A[q],i); icon_draw(l,x+25+q*25,yy+34,14.5f); } text(x+50,yy+70,13.5f,on,cFg,1,PKN[i]); if(tap(x,yy,100,84)){ sv.pack=i; changed(); click(); } } y+=196;
       head(&y,"Shape"); rrect(20,y,320,68,20,cCard); for(int i=0;i<NSHAPE;i++){ float x=46+i*44.6f; shape(i,x,y+34,17,sv.shape==i?cAcc:mix(cSoft,cSub,.4f)); if(tap(x-22,y,44,68)){ sv.shape=i; changed(); click(); } } y+=84;
       head(&y,"Size"); { static const char *Z[3]={"Small","Normal","Large"}; static const u8 M[3]={1,0,2}; int c=sv.x.isz==1?0:sv.x.isz==2?2:1,q=seg(y,3,Z,c); if(q>=0){ sv.x.isz=M[q]; changed(); } y+=62; } if(row(&y,"Names under icons",0,sv.labels)){ sv.labels=!sv.labels; changed(); } y+=6;
@@ -324,6 +326,7 @@ static void app_set(void){
       if(button(20,y,320,48,"Reset this icon",0)){ sv.ic[sApp].on=0; memset(sv.x.ipic[sApp],0,40); memset(sv.x.nm[sApp],0,24); blur(); changed(); } y+=66; if(fBuf) y+=KBH;
     } else if(p==P_HOME){ if(caps&CAP_PHONE){ if(row(&y,"Use DottiOS as home screen","The same page switches back",-2)) hal_x(XPERM,2,0,0,0); tfit(24,y+8,13,0,cSub,0,312,"Your Android apps are in the App Library and in Find."); y+=26; }
       float k=.42f; mini((W-W*k)/2,y,k,0); y+=H*k+20; static const char *G[3]={"3 across","4 across","5 across"}; head(&y,"Grid"); int q=seg(y,3,G,sv.cols-3); if(q>=0){ sv.cols=q+3; layout_fix(); changed(); } y+=64;
+      if(npages()>1){ static int ps; if(ps>=npages()) ps=0; head(&y,"Order of the pages"); int n=npages(); float w=320.f/n; if(w>64) w=64; for(int i=0;i<n;i++){ float x=180-n*w/2+i*w; int cnt=pgcount(i); rrect(x+3,y,w-6,62,12,i==ps?cAcc:cCard); char b[8]={0}; cati(b,i+1); utext(x+w/2,y+27,17,1,i==ps?cOn:cFg,1,b); b[0]=0; cati(b,cnt); utext(x+w/2,y+48,12,0,i==ps?cOn:cSub,1,b); if(tap(x,y,w,62)){ ps=i; click(); } } y+=72; if(button(20,y,156,44,"Move left",0)&&ps>0){ pgswap(ps,ps-1); ps--; } if(button(184,y,156,44,"Move right",0)&&ps<n-1){ pgswap(ps,ps+1); ps++; } y+=58; }
       if(row(&y,"Lock the layout","Icons cannot be moved by accident",sv.x.y.lklay)){ sv.x.y.lklay=!sv.x.y.lklay; changed(); }
       if(row(&y,"Double tap to lock","On an empty spot of the home screen",sv.x.y.p[0])){ sv.x.y.p[0]=!sv.x.y.p[0]; changed(); }
       if(row(&y,"App names","Show names under icons",sv.labels)){ sv.labels=!sv.labels; changed(); }

@@ -17,3 +17,4 @@ void a_root(int v,const char *path); void a_gone(int v); int a_gen(void); int a_
 #include "gl.h"
 void a_gl(int on); void a_glms(float ms,int q); void a_gframe(GFrame *f);
 void h_glretry(void);
+int h_grab(unsigned *o,int w,int h);

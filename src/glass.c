@@ -6,7 +6,7 @@
 #include <GLES3/gl3.h>
 #include "gl.h"
 static EGLDisplay eD; static EGLContext eC; static EGLSurface eS; static EGLConfig eF; static int glUp,glBad; static float tiltx,tilty;
-static GLuint tLay[GLAY],tA[2],fA[2],tB[5],fB[5],pCopy,pDown,pUp,pGlass,vao; static int tw_,th_,glQ=3; static float glMs=-1; static int glSlow; static int glSm,glFr,glFresh=1;
+static GLuint tLay[GLAY],tA[2],fA[2],tB[5],fB[5],pCopy,pDown,pUp,pGlass,vao; static int tw_,th_,glQ=3; static float glMs=-1; static int glSlow,glLast; static int glSm,glFr,glFresh=1;
 #define VS "#version 300 es\nvoid main(){ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2)); gl_Position=vec4(p*2.-1.,0.,1.); }"
 #define HD "#version 300 es\nprecision highp float; precision highp int; out vec4 o; uniform sampler2D t; uniform vec2 sz;\n"
 /* mode 0: into a texture, 1: to the screen, 2: video shows through black, 3: camera shows through black. sw: 1 the core's blue-first pixels, 2 the same with see-through parts */
@@ -57,16 +57,19 @@ static GLuint blurred(int s,float amt,int w,int h){                         /* a
   if(amt<.02f) return tA[s]; float v=amt*4.2f; int n=(int)v+1; if(n>4) n=4; if(glQ<2&&n<3) n=3; float r=.8f+1.5f*(v-(n-1)); if(r<.8f) r=.8f; GLuint src=tA[s]; int lo=n>2||glQ<2;
   for(int i=1;i<=n;i++){ full(pDown,src,fB[i],w>>i,h>>i); glUniform1f(ul(pDown,"r"),r); glDrawArrays(GL_TRIANGLES,0,3); src=tB[i]; }
   for(int i=n-1;i>=lo;i--){ full(pUp,src,fB[i],w>>i,h>>i); glUniform1f(ul(pUp,"r"),r); glDrawArrays(GL_TRIANGLES,0,3); src=tB[i]; } return src; }
-static void lenses(const GFrame *f,int lv,int s){
-  int w=f->w,h=f->h; float U=w/360.f; GLuint src=blurred(s,f->mode==2?f->set[2]*.7f+.3f:f->set[2],w,h),P=pGlass; full(P,src,fA[!s],w,h); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_SCISSOR_TEST);
+/* panels that cover other panels and words are blurred more: pass 1 */
+static int thick(const GGlass *g,float U){ return g->lv>1&&g->w>100*U&&g->h>50*U; }
+static void lenses1(const GFrame *f,int lv,int s,int pass){
+  int w=f->w,h=f->h; float U=w/360.f; int any=0; for(int i=0;i<f->ng;i++) any|=f->g[i].lv==lv&&thick(f->g+i,U)==pass; if(!any) return; float bl=f->mode==2?f->set[2]*.7f+.3f:f->set[2]; if(pass&&bl<.62f) bl=.62f; GLuint src=blurred(s,bl,w,h),P=pGlass; full(P,src,fA[!s],w,h); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); glEnable(GL_SCISSOR_TEST);
   float re=f->mode==2||glQ<1?0:f->set[1],melt=10*U*f->set[5]; unsigned char done[GMAX]={0}; glUniform4f(ul(P,"k"),re,re>0?f->set[6]:0,f->set[3],f->set[4]); glUniform4f(ul(P,"k2"),1,U,(float)glQ,0); glUniform2f(ul(P,"tilt"),tiltx,tilty); glUniform1f(ul(P,"melt"),melt);
-  for(int i=0;i<f->ng;i++){ if(done[i]||f->g[i].lv!=lv) continue; int id[6],n=1,ns=f->g[i].ns; if(ns>64) ns=64; id[0]=i; done[i]=1; for(int k=0;k<n&&melt>1&&!ns;k++) for(int j=0;j<f->ng&&n<6;j++) if(!done[j]&&!f->g[j].ns&&f->g[j].lv==lv&&f->g[j].light==f->g[i].light&&f->g[j].al==f->g[i].al&&gapof(f->g+id[k],f->g+j)<melt){ done[j]=1; id[n++]=j; }
+  for(int i=0;i<f->ng;i++){ if(done[i]||f->g[i].lv!=lv||thick(f->g+i,U)!=pass) continue; int id[6],n=1,ns=f->g[i].ns; if(ns>64) ns=64; id[0]=i; done[i]=1; for(int k=0;k<n&&melt>1&&!ns;k++) for(int j=0;j<f->ng&&n<6;j++) if(!done[j]&&!f->g[j].ns&&thick(f->g+j,U)==pass&&f->g[j].lv==lv&&f->g[j].light==f->g[i].light&&f->g[j].al==f->g[i].al&&gapof(f->g+id[k],f->g+j)<melt){ done[j]=1; id[n++]=j; }
     float b[24],q[24]={0},m=15*U; int a=w,c=h,d=0,e=0; for(int k=0;k<n;k++){ const GGlass *g=f->g+id[k]; b[k*4]=g->x+g->w/2; b[k*4+1]=g->y+g->h/2; b[k*4+2]=g->w/2; b[k*4+3]=g->h/2; q[k*4]=g->r; q[k*4+1]=g->al; q[k*4+2]=(float)g->light; int x0=(int)(g->x-m),y0=(int)(g->y-m),x1=(int)(g->x+g->w+m),y1=(int)(g->y+g->h+m); if(x0<g->c[0]) x0=g->c[0]; if(y0<g->c[1]) y0=g->c[1]; if(x1>g->c[2]) x1=g->c[2]; if(y1>g->c[3]) y1=g->c[3]; if(x0<a) a=x0; if(y0<c) c=y0; if(x1>d) d=x1; if(y1>e) e=y1; }
     if(a<0) a=0; if(c<0) c=0; if(d>w) d=w; if(e>h) e=h; if(d<=a||e<=c) continue; glScissor(a,c,d-a,e-c); glUniform1i(ul(P,"n"),n); glUniform1i(ul(P,"ns"),ns);
     if(ns){ float s4[256]; const GGlass *g=f->g+i; for(int k=0;k<ns*2;k++){ s4[k*2]=(g->seg[k*2]+g->sx)*g->sk; s4[k*2+1]=(g->seg[k*2+1]+g->sy)*g->sk; } glUniform4fv(ul(P,"sg"),ns,s4); }
     glUniform4fv(ul(P,"b"),n,b); glUniform4fv(ul(P,"q"),n,q); glDrawArrays(GL_TRIANGLES,0,3); }
   glDisable(GL_SCISSOR_TEST); glDisable(GL_BLEND);
 }
+static void lenses(const GFrame *f,int lv,int s){ lenses1(f,lv,s,0); lenses1(f,lv,s,1); }
 static void upl(int k,const GFrame *f,int all){ glBindTexture(GL_TEXTURE_2D,tLay[k]); glPixelStorei(GL_UNPACK_ROW_LENGTH,f->w); if(all) glTexSubImage2D(GL_TEXTURE_2D,0,0,0,f->w,f->h,GL_RGBA,GL_UNSIGNED_BYTE,f->px[k]); else for(int i=0;i<f->nr;i++){ const int *r=f->rc+i*4; glTexSubImage2D(GL_TEXTURE_2D,0,r[0],r[1],r[2]-r[0],r[3]-r[1],GL_RGBA,GL_UNSIGNED_BYTE,f->px[k]+r[1]*f->w+r[0]); } }
 static double msnow(void){ struct timespec t; clock_gettime(CLOCK_MONOTONIC,&t); return t.tv_sec*1e3+t.tv_nsec/1e6; }
 /* again: nothing was painted, only the light moved */
@@ -77,9 +80,11 @@ static int gl_draw(const GFrame *f,int video,int again){
 #endif
   static const float one[3]={1,1,1},WG[3][2]={{225/256.f,165/256.f},{238/256.f,205/256.f},{205/256.f,115/256.f}}; float mul[3]={f->bright,f->bright,f->bright}; if(f->warm){ mul[1]*=WG[(f->warm-1)%3][0]; mul[2]*=WG[(f->warm-1)%3][1]; }
   int fm=video?video+1:1; if(f->n<2) copy(tLay[0],0,w,h,fm,1,mul);
-  else { int s=0; copy(tLay[0],fA[0],w,h,0,1,one); for(int k=1;k<f->n;k++){ copy(tA[s],fA[!s],w,h,0,0,one); lenses(f,k,s); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); copy(tLay[k],fA[!s],w,h,0,2,one); glDisable(GL_BLEND); s=!s; } copy(tA[s],0,w,h,fm,0,mul); }
+  else { int s=0; copy(tLay[0],fA[0],w,h,0,1,one); for(int k=1;k<f->n;k++){ copy(tA[s],fA[!s],w,h,0,0,one); lenses(f,k,s); glEnable(GL_BLEND); glBlendFunc(GL_ONE,GL_ONE_MINUS_SRC_ALPHA); copy(tLay[k],fA[!s],w,h,0,2,one); glDisable(GL_BLEND); s=!s; } glLast=s; copy(tA[s],0,w,h,fm,0,mul); }
   if(probe||(f->n>1&&glSm<4&&!again)){ if(!probe) glFinish(); glFinish(); glMs=(float)(msnow()-t0); if(f->n>1){ static float av; av=glSm?av*.7f+glMs*.3f:glMs; glSm++; if(glSm>=3&&av>GLIM*9){ glSlow=1; int f=open(glSl,O_CREAT|O_TRUNC|O_WRONLY,0600); if(f>=0){ if(write(f,__DATE__ __TIME__,strlen(__DATE__ __TIME__))<0) { } close(f); } LOG("glass: %.0f ms a frame, too slow here",av); } if(glSm>=5&&av>GLIM&&glQ>0){ glQ--; glSm=0; LOG("glass: %.1f ms a frame, quality %d",av,glQ); } } }
   int ok=GSWAP; if(ok&&++glOkFr==3) unlink(glMark); return ok;
 }
 /* somebody chose glass again in Settings: give the chip another chance */
 void h_glretry(void){ if(glBad){ unlink(glSl); glBad=glSlow=0; glSm=0; glQ=3; } }
+/* the picture with its glass, for a screenshot. 0 when the last frame had none */
+int h_grab(unsigned *o,int w,int h){ if(!glUp||gfr.n<2||gfr.w!=w||h>gfr.h) return 0; gl_draw(&gfr,wasV>0?wasV:0,1); glBindFramebuffer(GL_FRAMEBUFFER,fA[glLast]); glReadPixels(0,0,w,h,GL_RGBA,GL_UNSIGNED_BYTE,o); glBindFramebuffer(GL_FRAMEBUFFER,0); for(int i=0;i<w*h;i++){ unsigned c=o[i]; o[i]=(c&0xff00)|(c&255)<<16|(c>>16&255); } return 1; }

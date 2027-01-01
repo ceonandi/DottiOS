@@ -10,6 +10,9 @@
 static u32 fbuf_[SMAX],snap_[SMAX],wall_[2][SMAX];
 static Surf scr={fbuf_,0,0},snap={snap_,0,0},wal[2]={{wall_[0],0,0},{wall_[1],0,0}};
 
+#ifdef PHONEAPP
+int h_grab(unsigned *o,int w,int h); void h_glretry(void);
+#endif
 static void wallpaper_cache(void){ Surf *t=T; float ox=OX,oy=OY,a=ALPHA; Clip c={CX0,CY0,CX1,CY1}; for(int i=0;i<2;i++){ target(&wal[i]); OX=OY=0; ALPHA=1; wall_any(i,W,H); wal[i].gen=++sgen; } T=t; OX=ox;OY=oy;ALPHA=a; CX0=c.a;CY0=c.b;CX1=c.c;CY1=c.d; wallDirty=0; }
 
 /* ---------- state ---------- */
@@ -119,6 +122,7 @@ static void layout_fix(void){
   for(int i=0;i<nrt;i++) if(rt[i].page+1>npage) npage=rt[i].page+1; if(pageT>npage) pageT=npage; dirty=1;
 }
 static void layout_save(void){ memset(sv.home,0,sizeof sv.home); memcpy(sv.home,rt,nrt*sizeof(HI)); sv.nhome=nrt; layout_fix(); changed(); }
+static int npages(void){ return npage; } static int pgcount(int p){ int n=0; for(int i=0;i<nrt;i++) n+=rt[i].page==p; return n; } static void pgswap(int a,int b){ for(int i=0;i<nrt;i++) if(rt[i].page==a) rt[i].page=b; else if(rt[i].page==b) rt[i].page=a; layout_save(); }
 static Box cellbox(const HI *a){ float cw=cellw(); if(a->page<0){ float iw=(sv.x.y.dk==3?300.f:328.f),dw=iw/pcols(-1); return (Box){180-iw/2+a->x*dw,dtop()+1+a->y*dcellh(),a->w*dw,dcellh()}; } return (Box){16+a->x*cw+a->page*W,50+a->y*cellh(),a->w*cw,a->h*cellh()}; }
 static float lsz(void){ return cols()==5?11:sv.x.plain?13:12.1f; }      /* names under icons: one size for all */
 static float irad(void){ static const float Z[3]={1,.84f,1.15f}; return (cols()==5?25:29)*Z[sv.x.isz%3]; }
@@ -183,7 +187,8 @@ static void library(void){
 
 /* ---------- home ---------- */
 static void lock_now(void);
-static void home_draw(void){
+static void home_draw_(void); static void home_draw(void){ glassico=!lowHome; home_draw_(); glassico=0; }
+static void home_draw_(void){
   u32 on=won(0); float o=OX,pg=lowHome?0:page; static float p0; static int was;
   if(ion&&In.down&&!In.own&&In.moved&&!mn.on&&fab(In.x-In.sx)>fab(In.y-In.sy)) In.own=O_PAGE;
   if(ion&&In.down&&!In.own&&In.moved&&!mn.on&&fab(In.y-In.sy)>fab(In.x-In.sx)&&page<npage-.5f){ In.own=O_DRAWER; dwS.y=0; }
@@ -541,7 +546,11 @@ int os_frame(u32 ms,int local){
   fp_run(!unlocked&&sv.pinlen&&!sv.x.y.fpoff&&fpBad<5&&fpS<4);
   if(ban>0&&nnt){ float o=OY; OY=(ban-1)*110; if(!glassOn) shadow(16,30,328,66,28,16,.3f); panel(16,30,328,66,28,cCard); if(nts[0].app>=0) icon(nts[0].app,51,63,20); else { disc(51,63,20,cAcc); disc(51,63,7,cOn); } ufit(82,59,16,1,cFg,0,246,nts[0].a); if(nts[0].app>=0){ float e=ufit(82,79,13.5f,1,cSub,0,120,aname(nts[0].app)); if(nts[0].b[0]) ufit(e+7,79,13.5f,0,cSub,0,328-e-7,nts[0].b); } else ufit(82,79,14,0,cSub,0,246,nts[0].b); OY=o; }
   if(bt<2500){ ALPHA=1-(bt-2000)/500.f; rect(0,0,W,H,bbg); logo(172,H*.45f,1.25f,0xffffff,0xff6b4a,bbg,1); utext(180,H*.45f+92,26,1,0xffffff,1,"DottiOS"); ALPHA=1; anim=1; }
-  if(shot&&pm<=0&&qs<=0){ shot=0; Surf t={picb[2],0,0}; picId[2]=-1; int sh_=snap.h; snap.h=scr.h; if(!recFull) replay(&snap,0,0,scr.w,scr.h); half(recFull?&scr:&snap,&t); snap.h=sh_; int i=save_picture(&t,"Screenshot"); flash=1; if(i>0) notify(A_GALLERY,tr("Screenshot saved"),fnm(i),i); else notify(A_FILES,tr("Storage is full"),tr("Delete some files and try again"),0); }
+  if(shot&&pm<=0&&qs<=0){ shot=0; Surf t={picb[2],0,0}; picId[2]=-1; int sh_=snap.h; snap.h=scr.h; int grab=0;
+#ifdef PHONEAPP
+    grab=glassOn&&h_grab(snap.px,scr.w,scr.h);
+#endif
+    if(!recFull&&!grab) replay(&snap,0,0,scr.w,scr.h); half(recFull&&!grab?&scr:&snap,&t); snap.h=sh_; int i=save_picture(&t,"Screenshot"); flash=1; if(i>0) notify(A_GALLERY,tr("Screenshot saved"),fnm(i),i); else notify(A_FILES,tr("Storage is full"),tr("Delete some files and try again"),0); }
   if(flash>0){ ease(&flash,0,9); ALPHA=flash*.8f; rect(0,0,W,H,0xffffff); ALPHA=1; }
   if(offSt){ ALPHA=offA; rect(0,0,W,H,0); ALPHA=1; anim=1; }
   return endframe();

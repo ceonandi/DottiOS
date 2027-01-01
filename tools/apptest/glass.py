@@ -15,4 +15,5 @@ def con(f,box,fg):
     p=np.asarray(Image.open(f).convert('RGB')).astype(float); x0,y0,x1,y1=box; l=L(p[y0:y1,x0:x1]).ravel(); t=float(L(np.array([[fg]],float))[0,0]); b=np.percentile(l,3) if t<.2 else np.percentile(l,97); return (max(t,b)+.05)/(min(t,b)+.05)
 # a strip of the dock without icons or words, on the busiest wallpaper
 for f,fg,n in (('shots/s_home.png',(22,26,25),'light'),('shots/s_dark.png',(243,245,244),'dark')): c=con(f,(60,1068,660,1096),fg); ok(c>=4.5,'words on %s glass: contrast %.1f'%(n,c))
+h=np.asarray(Image.open('shots/s_home.png').convert('RGB')).astype(int)[1068:1096,60:660]; ok(h.reshape(-1,3).std(0).max()>12,'the wallpaper can be seen through the dock')
 sys.exit(bad)

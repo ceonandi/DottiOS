@@ -87,7 +87,7 @@ typedef struct {
     u8 adv,sortf,noNt[4],noMic,noLoc,noFil[4],dndOn,dndA,dndB,nlOn,nlA,nlB,nlS,hc,rm,srch,askd,p2_[1];      /* files, permissions, do not disturb, night light, accessibility */
     u8 defs[8]; u32 gone,hide; char clips[8][200]; int nclip; char nfold[6][20]; Nm nm2[NOTES]; char home_[80]; int nbm,nhist; Bmk bm[24]; Bmk hist[40]; Pin pins[16]; int npin,mapx,mapy,mapz; Wx wx; short bat[144]; int batT; u8 bri2[4]; int upd;
     u8 rsv[8192-1280];
-    struct { u8 gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkw,clkf,fpoff,emoff,lklay,hpg,glq,ghid[8],p[5]; short clkh,clkx,clky,ckW; u32 gic; u32 emr[32],emf[32]; char emw[4][8]; struct { u8 on,gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkf; short clkh,clky; } thx[6]; u8 more[1280-32-12-256-32-6*20]; } y;      /* 0.6: glass, dock, clock, fingerprint, emoji. 0 is what 0.5 looked like, except for the glass */
+    struct { u8 gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkw,clkf,fpoff,emoff,lklay,hpg,glq,ghid[8],p[5]; short clkh,clkx,clky,ckW; u32 gic; u32 emr[32],emf[32]; char emw[4][8]; struct { u8 on,gl,gset[6],grm,dk,dkn,dkr,dka,dkl,clkg,clkf; short clkh,clky; } thx[6]; u8 gico; u8 more[1280-32-12-256-32-6*20-1]; } y;      /* 0.6: glass, dock, clock, fingerprint, emoji. 0 is what 0.5 looked like, except for the glass */
    /*                                                                        room for later versions */
   } x;
 } Save;
