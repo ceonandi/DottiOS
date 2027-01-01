@@ -6,7 +6,7 @@ Magyarul, EFS-mentéssel: [UTMUTATO-HU.md](UTMUTATO-HU.md)
 
 ## What it is
 
-Open-source Android 16 (AOSP, built by [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations)) with DottiOS inside it: as a system app, as the home screen, and with its own start animation. The apps, notifications, alarms and settings are the same as in the Android app. Samsung's own part of the phone, with the drivers, stays where it is.
+Open-source Android 15 (AOSP, built by [TrebleDroid](https://github.com/TrebleDroid/treble_experimentations)) with DottiOS inside it: as a system app, as the home screen, and with its own start animation. The apps, notifications, alarms and settings are the same as in the Android app. Samsung's own part of the phone, with the drivers, stays where it is.
 
 It has no Google Play. Banking apps and Google Wallet usually refuse to work on an unlocked phone.
 
@@ -18,44 +18,13 @@ It has no Google Play. Banking apps and Google Wallet usually refuse to work on 
 - People who put this kind of image on this phone before [reported that calls and mobile data did not work](https://github.com/phhusson/treble_experimentations/wiki/Samsung-Galaxy-A13-(Exynos-850)). Do not use it as your only phone.
 - DottiOS's image only goes into the *system* part. Never flash anything to the bootloader (BL), EFS or modem (CP) yourself.
 
-## 32-bit or 64-bit
+## Which file
 
-There are two files. In DottiOS on your phone, open Settings, This phone, Updates: the last line says which one fits. Do this before unlocking. The guide linked above used the 32-bit kind on an SM-A135F, so if DottiOS says 64-bit, first make sure that the same line also says SM-A135F. The Android version on the phone must not be newer than 16.
+The **32-bit** one (`arm32_binder64`). Samsung's drivers on this phone are 32-bit, even though its processor is 64-bit. The phone's own kernel is 4.19, so the image is made from Android 15: Android 16 asks for 5.4.
 
-## Before you start
+## How to install, go back, and what to do when it does not start
 
-1. Copy photos, contacts, messages and two-factor codes to another place.
-2. Write down the build number (Settings, About phone, Software information).
-3. Download **Samsung's own firmware for exactly that build or a newer one**, for your region. That is the way back. Samsung does not allow going back to an older one.
-4. Charge to at least 60%. Use a Windows PC, Samsung's USB driver, Odin and a good cable.
-
-## Unlock
-
-1. Settings, About phone, Software information: tap Build number seven times.
-2. Settings, Developer options: turn on OEM unlocking. If it is missing, stay connected to the internet for up to 7 days.
-3. Turn the phone off. Hold Volume up and Volume down, and plug in the cable.
-4. Hold Volume up for the unlock page and confirm. **The phone erases itself.**
-5. Set it up without an account, connect to the internet and check that OEM unlocking is grey and on.
-
-## Install
-
-1. You need a TWRP recovery made for the SM-A135F and your Android version. TWRP is not part of DottiOS and is not in this repository. TWRP has an [official page for the A13 4G (Exynos)](https://twrp.me/samsung/a13.html); I have not tested it.
-2. In Odin, flash the recovery (and the matching vbmeta) in the AP field, with Auto Reboot off. Then go straight into recovery: Volume up and Power, cable plugged in.
-3. In TWRP: **Backup**, and copy the backup to an SD card or PC.
-4. Wipe, Format Data, type yes. Reboot to recovery.
-5. Unpack the right `DottiOS-0.6-A13-system-…bit.img.xz` on the PC (7-Zip) and copy the `.img` to the SD card. Check its SHA-256 against `sha256.txt`.
-6. Install, Install Image, pick the file, choose **System Image**, swipe.
-7. Many guides for this phone also flash Samsung's "multidisabler" so that the phone does not put its own software back.
-8. Wipe Dalvik and Cache, then Reboot, System. The first start can take 10 minutes.
-
-## Back to Samsung's software
-
-Hold Volume up and Volume down with the phone off, plug in the cable, and flash Samsung's full firmware with Odin (BL, AP, CP and CSC from the same package). That erases the phone again and puts everything back except Knox.
-
-## If it does not start
-
-- Longer than 15 minutes on the start animation: hold Volume down and Power for 10 seconds, go back to TWRP, Format Data again.
-- Still nothing: flash Samsung's firmware as above.
+The full and current steps are in the Hungarian guide: [UTMUTATO-HU.md](UTMUTATO-HU.md). In short: back up EFS first, patched `vbmeta.tar` from your own firmware in Odin's USERDATA field ([vbmeta.html](vbmeta.html) makes it), TWRP in AP, then `fastboot flash system` from TWRP's fastbootd. Never use TWRP's "Install Image > System Image" on this phone: the system lives inside the super partition.
 
 ## Licences
 

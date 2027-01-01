@@ -117,7 +117,7 @@ A Samsung zárt szolgáltatásait (Bixby, Galaxy AI, Samsung Pay, Knox, SmartThi
 |---|---|
 | 32 vagy 64 bit | 🟡 a telefon 64-et írt. Az image-et ehhez kell választani, de a Samsung-rendszer bitszámát a Beállítások lap teljes utolsó sora dönti el |
 | Pontos build-szám a visszaállításhoz | ⬜ a tulajdonostól kell |
-| Frissebb alap | 🟡 találat: a TrebleDroid utolsó hivatalos kiadása Android 16, 2025. június (van arm32_binder64); a 0.6-os image erre épül. Nem hivatalos LineageOS 23.2 arm32/binder64 van 2026. júniusi javítással. Egyik sincs A13-on kipróbálva |
+| Frissebb alap | 🟡 találat: a TrebleDroid utolsó hivatalos kiadása Android 16, 2025. június (van arm32_binder64); ez 5.4-es kernelt kér, az A13-é 4.19, ezért az image Android 15-re épül. Nem hivatalos LineageOS 23.2 arm32/binder64 van 2026. júniusi javítással. Egyik sincs A13-on kipróbálva |
 | Saját Android-építés a valódi zároláshoz és állapotsorhoz | ⬜ |
 | Magyar PC-s útmutató, EFS-mentéssel: `a13/UTMUTATO-HU.md` | ✅ megírva, telefonon senki nem járta végig |
 
