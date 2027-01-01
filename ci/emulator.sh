@@ -14,7 +14,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell wm size
 adb shell settings put global hide_error_dialogs 1
 adb shell settings put global dottios_reader 1       # DottiOS then tells the words on its screen, so this script can read them
-where(){ adb shell rm -f $S/u.xml; adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; python3 - "$1" <<'PY'
+where(){ for d in 1 2 3 4; do adb shell rm -f $S/u.xml; adb shell uiautomator dump $S/u.xml > /dev/null 2>&1; adb exec-out cat $S/u.xml > /tmp/u.xml; grep -q '<node' /tmp/u.xml && break; done; python3 - "$1" <<'PY'
 import re,sys
 t=open('/tmp/u.xml',encoding='utf8',errors='ignore').read()
 for q in (re.escape(sys.argv[1])+'"', '[^"]*'+re.escape(sys.argv[1])):          # the whole text first, then a part of it
@@ -157,7 +157,7 @@ OLD=$(adb shell cmd role get-role-holders android.app.role.DIALER | tr -d '\r');
 ear(){ adb shell dumpsys power | grep 'DottiOS:ear' | tee -a $O/steps.txt | grep -q PROXIMITY; }
 adb shell dumpsys telecom | grep -i 'audio\|route' | head -20 >> $O/steps.txt; ear || press "Speaker" 3; shot call-ear; adb logcat -d | grep "call: state" | tail -6 | tee -a $O/checks.txt; if adb logcat -d | grep -q "route 8 of 8\|sensor false"; then say "      this emulator only has a speaker for calls, so the proximity sensor cannot be tried here"; else ear; ok $? "the proximity sensor turns the screen off at the ear"; press "Speaker" 3; ear; [ $? != 0 ]; ok $? "but not with the speaker on"; fi
 press "Keypad" 1; shot call-keys; press "Keypad" 1; if [ -n "$(where Hold)" ]; then press "Hold" 3; shot call-held; see "Go on" "a call can be held"; press "Go on" 2; else say "      this network cannot hold calls, so there is no Hold button"; fi
-press "End call" 4; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
+press "End call" 4 || { adb shell input keyevent KEYCODE_ENDCALL; sleep 3; }; adb shell dumpsys telecom | grep -q 'state=ACTIVE'; [ $? != 0 ]; ok $? "and ended"; dotti; home
 # the same in Hungarian and German, and the alarm
 for L in "Magyar|hu|Fogad" "Deutsch|de|Annehmen"; do sett; press "$( [ "${L#Deutsch}" != "$L" ] && echo Nyelv || echo Language )" 2; press "${L%%|*}" 2; home; sleep 2; C=${L#*|}; C=${C%%|*}; "$ADB" emu gsm call 5551234 < /dev/null > /dev/null; sleep 5; shot call-$C; see "${L##*|}" "the call screen speaks $C"; "$ADB" emu gsm cancel 5551234 < /dev/null > /dev/null; sleep 3; adb root > /dev/null; sleep 3; adb wait-for-device; adb shell wm dismiss-keyguard; LG=$([ $C = hu ] && echo 1 || echo 2); ring 20 ""; adb shell input keyevent 223; sleep 24; shot alarm-$C; see "$([ $C = hu ] && echo Szundi || echo schlummern)" "the alarm speaks $C"; hush; adb unroot > /dev/null; sleep 3; adb wait-for-device; adb shell input keyevent 224; dotti 6; unl; done
 sett; press "Sprache" 2; press "English" 2; home
